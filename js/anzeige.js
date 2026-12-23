@@ -260,8 +260,17 @@ function stockung(){
         go:()=>{ switchView("turm"); guide({tower:firstEmptyAfterAsm, opt:'[data-b="seal"]', optT:TX.take_the_sealing_machine,
           done:()=>S.floors.some(F=>F.slots.some(m=>m&&m.t==="seal"))},
           TX.a_sealing_machine_fits); }}; }
+  // 7. Alles läuft und Geld liegt herum: auf das zeigen, was es noch besser macht
+  { const lab=findM(m=>m.t==="lab"&&(m.lvl||0)<MACH.lab.t.length-1), nl=lab&&(S.floors[lab[0]].slots[lab[1]].lvl||0)+1;
+    if(lab&&!allResearched()&&S.money>=MACH.lab.up[nl]*RUHEGELD)
+      return {t:TX.x_melder_labor, zeig:{art:"platz", f:lab[0], i:lab[1]},
+        go:()=>{ switchView("turm"); guide({tower:()=>lab, opt:"[data-tr]", optT:TX.upgrade, done:()=>(((S.floors[lab[0]]||{slots:[]}).slots[lab[1]]||{}).lvl||0)>=nl},TX.x_melder_labor_hier); }};
+    const po=S.posts.find(p=>!p.away&&(p.lvl||0)<2&&S.money>=POST_STUFEN[(p.lvl||0)+1].c*RUHEGELD);
+    if(po) return {t:TX.x_melder_posten, zeig:{art:"stadt", ziel:po, text:TX.x_post_kurz},
+      go:()=>{ switchView("stadt"); guideCity(po,TX.x_melder_posten_hier); }}; }
   return null;
 }
+const RUHEGELD=2;   // erst empfehlen, wenn doppelt so viel da ist, wie der Ausbau kostet
 // Der Melder für die Manufaktur: sagt, welches Glied der Kette fehlt
 function stockungUhren(){ const W=aktivesWerk(), U=S.uhr;
   const hat=t=>W.floors.some(F=>F.slots.some(m=>m&&m.t===t));

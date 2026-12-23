@@ -179,7 +179,7 @@ function cityStep(){
   S.shots=S.shots.filter(s=>(s.ttl-=DT)>0);
   for(const po of S.posts){ if(po.hp<=0||po.away) continue; po.cd-=DT; if(po.cd>0) continue;
     let t=null,td=1e9; const rng2=RES().fern?3.4:2.6; for(const r of S.raiders){ const d=dist(po,r); if(d<rng2&&d<td){td=d;t=r;} }
-    if(t){ if(po.stock>0){ po.stock--; stat('ammoUse'); po.dry=false; t.hp-=RES().netze?3:2; t.hitT=S.t; { const dd=dist(po,t)||1; t.x+=(t.x-po.x)/dd*0.08; t.y+=(t.y-po.y)/dd*0.08; } S.shots.push({a:{x:po.x,y:po.y},b:{x:t.x,y:t.y},ttl:0.25,max:0.25}); po.cd=0.45; } else po.dry=true; } }
+    if(t){ if(po.stock>0){ po.stock--; stat('ammoUse'); po.dry=false; t.hp-=(RES().netze?3:2)*postStufe(po).netz; t.hitT=S.t; { const dd=dist(po,t)||1; t.x+=(t.x-po.x)/dd*0.08; t.y+=(t.y-po.y)/dd*0.08; } S.shots.push({a:{x:po.x,y:po.y},b:{x:t.x,y:t.y},ttl:0.25,max:0.25}); po.cd=0.45; } else po.dry=true; } }
   for(const po of S.posts){ if(inRange(po)&&po.stock<postMax()&&S.ammo>0){ po.tick=(po.tick||0)+DT; if(po.tick>=0.3){ po.tick=0; po.stock++; S.ammo--; stat('ammoOut'); } } }
   const roadY=p=>ROADY.reduce((a,b)=>Math.abs(b-p.y)<Math.abs(a-p.y)?b:a);
   // Über der alten Stadt gibt es keine Querstraßen. Dorthin fährt er erst auf einer Längsstraße hoch,

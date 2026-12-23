@@ -57,6 +57,7 @@ function openSlot(f,i){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;   //
     uhrwerk:[TX.movement,TX.movements_2],fertig:W.name==="uhren"?[TX.finished_watch,TX.finished_watches]:[TX.finished_shoe,TX.finished_shoes]};
   const teilName=(k,n)=>(TEILE[k]||[k,k])[n===1?0:1];
   const bufTxt=Object.entries(m.buf||{}).filter(([k,v])=>v>0).map(([k,v])=>v+" "+(W.models[k]?W.models[k].n:teilName(k,v))).join(", ");
+  const wert=M.cost+(M.up||[]).slice(0,(m.lvl||0)+1).reduce((a,b)=>a+b,0);   // beim Abbauen kommt auch der Ausbau zurück
   let h=`<h3>${M.n}</h3><p>${M.d}</p>`;
   // Kein verschachteltes Backtick weiter unten: der Textextraktor für die englische Fassung bricht daran ab
   const vorrangSatz = fehlt.some(k=>meisterVorrang(W,k)) ? TX.the_order_in_your : "";
@@ -78,7 +79,7 @@ function openSlot(f,i){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;   //
   if(Object.keys(bedarfVon(W,m)||{}).some(k=>W.lager[k]!==undefined)) h+=`${TX.vorrang}${m.prio?TX.remove_priority:TX.give_priority}</b><span>${m.prio?TX.currently_gets_twice_as:TX.gets_twice_as_much}</span></div><em>${m.prio?TX.on:""}</em></div>`;
   if(m.t==="lab"||m.t==="atelier") h+=`${TX.open_research_this_is}`;
   h+=`${TX.move_then_tap_a}`;
-  h+=`${TX.remove_you_get_everything}${M.cost}</em></div>`;
+  h+=`${TX.remove_you_get_everything}${wert}</em></div>`;
   openSheet(h,()=>{
     const tr=document.querySelector("[data-tr]"); if(tr) tr.onclick=()=>{ const c=(M.up||[0,60,300])[(m.lvl||0)+1]; if(S.money<c) return; S.money-=c; m.lvl=(m.lvl||0)+1; $("sheet").innerHTML=""; };
     document.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>{ m.model=b.dataset.mo; m.buf={}; m.busy=false; $("sheet").innerHTML=""; });
@@ -86,7 +87,7 @@ function openSlot(f,i){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;   //
     document.querySelector("[data-mv]").onclick=()=>{ moving={f,i,haus:aktivesHaus().id}; $("sheet").innerHTML=""; };
     const pr=document.querySelector("[data-pr]"); if(pr) pr.onclick=()=>{ m.prio=!m.prio; $("sheet").innerHTML=""; };
     document.querySelectorAll("[data-band]").forEach(b=>b.onclick=()=>{ S.bandAnteil=+b.dataset.band/100; openSlot(f,i); });
-    document.querySelector("[data-se]").onclick=()=>{ S.money+=M.cost; W.floors[f].slots[i]=null; $("sheet").innerHTML=""; };
+    document.querySelector("[data-se]").onclick=()=>{ S.money+=wert; W.floors[f].slots[i]=null; $("sheet").innerHTML=""; };
   });
 }
 

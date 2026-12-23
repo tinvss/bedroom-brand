@@ -18,9 +18,15 @@ const k3Gesperrt=b=>(S.k3.g[b.id].sperreT||0)>S.t;
 const k3Kaufbar=b=>b.typ!=="turm"&&S.k3.g[b.id].o!=="du"&&!(S.k3.auktion&&S.k3.auktion.id===b.id)&&!k3Gesperrt(b);
 function k3Preis(b){ const G=S.k3.g[b.id]; if(!G.o) return G.wert;
   return Math.round(G.wert*k3Aufschlag()*(k3Skandal(G.o)?0.75:1)/1000)*1000; }
+const k3ImViertel=v=>K3_GEB.filter(b=>b.v===v&&b.typ!=="turm");
+const k3ViertelKomplett=v=>{ const H=k3ImViertel(v); return H.length>1&&H.every(b=>S.k3.g[b.id].o==="du"); };
+const k3RenoPreis=b=>{ const f=K3_RENO[S.k3.g[b.id].reno||0]; return f===undefined||b.typ==="turm"||K3_TYPEN[b.typ].waffe?null:Math.round(S.k3.g[b.id].wert*f/1000)*1000; };
+function k3Renovieren(id){ const b=k3Geb(id), G=S.k3.g[id], p=k3RenoPreis(b); if(G.o!=="du"||p===null||!k3Zahlen(p)) return false;
+  G.reno=(G.reno||0)+1; k3Hoch(4); k3Pop(b,TX.k3_pop_reno,"#F2B441"); return true; }
 // Was ein Gebäude pro Minute bringt
 function k3Rate(b){ const G=S.k3.g[b.id], T=K3_TYPEN[b.typ]; if(b.typ==="tech"&&G.aus>S.t) return 0;
   let r=T.rate; if(b.typ==="parkhaus") r+=0.08*k3Meine().filter(x=>x.v===b.v&&x!==b).length;
+  r*=(1+K3_RENO_PLUS*(G.reno||0))*(k3ViertelKomplett(b.v)?K3_VIERTEL_PLUS:1);
   // Trophäen rentieren sich langsamer: ein kleines Haus verdient sein Geld schnell, ein Prestigeturm nicht
   r*=Math.pow(S.k3.budget/G.wert,0.8);
   return G.wert*r*k3HypeFaktor(); }
@@ -46,6 +52,7 @@ function k3Kaufen(id,preis){ const b=k3Geb(id), G=S.k3.g[id], p=preis||k3Preis(b
   G.o="du"; G.kaufT=S.t; G.zahlT=S.t; G.topf=0; S.k3.kaeufe=(S.k3.kaeufe||0)+1;
   k3Hoch((vorher?18:12)+Math.min(10,4*p/S.k3.budget));
   k3Pop(b,vorher?TX.k3_pop_uebernommen:TX.k3_pop_gekauft,"#F2B441");
+  if(k3ViertelKomplett(b.v)){ const v=K3_VIERTEL.find(x=>x.id===b.v).n; k3Pop(b,TX.k3_pop_viertel(v),"#7CE0A6"); k3Erklaer("k3viertel",TX.k3_viertel_titel,TX.k3_viertel(v)); }
   if(K3_TYPEN[b.typ].waffe) once("k3w_"+b.typ,K3_TYPEN[b.typ].n,TX["k3_waffe_"+b.typ]);
   return true; }
 function k3Verkaufen(id){ const b=k3Geb(id), G=S.k3.g[id]; if(G.o!=="du"||b.typ==="turm") return;

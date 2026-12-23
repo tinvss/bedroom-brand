@@ -164,6 +164,7 @@ function drawCity(){
     c.fillStyle=po.away?"#8E877A":"#1F7A55"; c.fillRect(x-T*0.28,y-T*0.26,T*0.56,T*0.1);
     if(!po.away){ c.fillStyle="#1F7A55"; c.beginPath(); c.arc(x,y-T*0.02,T*0.07,0,7); c.fill(); c.fillRect(x-T*0.08,y+T*0.05,T*0.16,T*0.12); }
     c.fillStyle="rgba(0,0,0,.25)"; c.fillRect(x+T*0.3,y-T*0.2,4,T*0.42); c.fillStyle=po.stock>5?"#C98A1B":"#B8432F"; const sh=T*0.42*po.stock/postMax(); c.fillRect(x+T*0.3,y-T*0.2+T*0.42-sh,4,sh);
+    for(let k=0;k<(po.lvl||0);k++){ c.fillStyle="#F2B441"; c.beginPath(); c.arc(x-T*0.16+k*T*0.13,y-T*0.21,T*0.045,0,7); c.fill(); }
     if(po.stock<=0){ c.fillStyle="#B8432F"; c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; c.fillText(TX.x_leer,x,y-T*0.34); }
     if(po.hp<po.max){ c.fillStyle="rgba(0,0,0,.25)"; c.fillRect(x-T*0.28,y+T*0.28,T*0.56,4); c.fillStyle="#B8432F"; c.fillRect(x-T*0.28,y+T*0.28,T*0.56*po.hp/po.max,4); } });
   // Transporter, in Fahrtrichtung gedreht

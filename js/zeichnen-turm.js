@@ -186,6 +186,7 @@ function drawTower(dt){
         const lamp=state==="run"?"#2FA36B":state==="block"?"#D6452E":state==="full"?"#C98A1B":"#E8B429";
         c.fillStyle=lamp; c.beginPath(); c.arc(x+13,laneY-60,4.5,0,7); c.fill(); c.strokeStyle="#1B1A17"; c.lineWidth=.8; c.stroke();
         if(m.prio){ c.fillStyle="#E4572E"; c.font="800 11px Archivo, system-ui, sans-serif"; c.textAlign="center"; c.fillText("★",x+SLW-13,laneY-56); }
+        if(m.t!=="bench") for(let k=0;k<(m.lvl||0);k++){ c.fillStyle="#F2B441"; c.beginPath(); c.arc(x+24+k*8,laneY-60,3,0,7); c.fill(); }
         m._state=state; m._miss=miss;
         if(m.t==="bench"){ c.fillStyle="#8A6A4A"; c.fillRect(x+10,laneY-34,SLW-20,4); drawWorker(c,x+SLW/2-6,laneY-44,m.busy);
           c.fillStyle="#7A7366"; c.font="800 8px Archivo, system-ui, sans-serif"; c.textAlign="right"; c.fillText(TX.level_2+((m.lvl||0)+1),x+SLW-9,laneY-58); }

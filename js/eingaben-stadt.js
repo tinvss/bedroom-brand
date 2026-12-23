@@ -53,7 +53,7 @@ function cityTap(x,y){
       ()=>{ const w=document.querySelector("[data-wf]"); if(w) w.onclick=()=>{ werferSchuss(nest); if(nest.alive) cityTap(x,y); else $("sheet").innerHTML=""; };
         const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=cost; S.razzias++; S.razziaT=S.t; const ni=S.nests.indexOf(nest);
         avail.forEach(po=>{ po.away=true; const eq=po.stock>=10; if(eq) po.stock-=10;   // Ausrüstung kommt mit
-          S.squads.push({x:po.x,y:po.y,home:{x:po.x,y:po.y},post:po,nest:ni,hp:eq?14:10,eq}); }); $("sheet").innerHTML=""; }; });
+          S.squads.push({x:po.x,y:po.y,home:{x:po.x,y:po.y},post:po,nest:ni,hp:(eq?14:10)*postStufe(po).trupp,eq}); }); $("sheet").innerHTML=""; }; });
     return; }
   const mann=S.squads.find(q=>dist(q,{x,y})<0.6);
   if(mann){ const trupp=S.squads.filter(q=>q.nest===mann.nest&&!q.back), n2=S.nests[mann.nest], mit=trupp.filter(q=>q.eq).length;
@@ -77,13 +77,16 @@ function cityTap(x,y){
     const kaputt=S.posts.filter(q=>q.hp<q.max), rcAll=Math.round(kaputt.reduce((a2,q)=>a2+(q.max-q.hp)*3,0)), okAll=rcAll>0&&S.money>=rcAll;
     // Eigene Variable statt Backtick im Backtick, sonst zerschneidet der Textextraktor die englische Fassung
     const alleZeile = kaputt.length>1 ? `<div class="opt ${okAll?"":"off"}" ${okAll?'data-all="1"':""}${TX.repair_every_guard_post}${kaputt.length}${TX.posts_are_damaged_after}${rcAll}</em></div>` : "";
+    const nx=(post.lvl||0)+1, P2=POST_STUFEN[nx], okA=P2&&S.money>=P2.c;
+    const ausbau = P2 ? `<div class="opt ${okA?"":"off"}" ${okA?'data-ausbau="1"':""}><div><b>${TX.x_post_ausbau(nx+1)}</b><span>${TX.x_post_ausbau_d(P2.hp)}</span></div><em>${P2.c}</em></div>` : `<p><b>${TX.x_voll_ausgebaut}</b></p>`;
     openSheet(`${TX.guard_post_condition}${Math.round(post.hp)}${TX.of_2}${post.max}${TX.supply}${post.stock}${TX.of_2}${postMax()}, ${inRange(post)?TX.refilled_directly:TX.needs_a_supply_van}.${post.away?TX.the_people_are_out:""}</p>
       ${post.away?`${TX.call_the_squad_back}`:""}
       <div class="opt ${ok?"":"off"}" ${ok?'data-go="1"':""}${TX.repair}${rc||""}</em></div>
-      ${alleZeile}${TX.move_then_tap_an}`,
+      ${alleZeile}${ausbau}${TX.move_then_tap_an}`,
       ()=>{ const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=rc; post.hp=post.max; $("sheet").innerHTML=""; };
         const ab=document.querySelector("[data-all]"); if(ab) ab.onclick=()=>{ if(S.money<rcAll) return; S.money-=rcAll; kaputt.forEach(q=>q.hp=q.max); pop(post,TX.all_repaired,"#1F7A55"); $("sheet").innerHTML=""; };
         const rcb=document.querySelector("[data-rc]"); if(rcb) rcb.onclick=()=>{ S.squads.forEach(q=>q.back=true); $("sheet").innerHTML=""; };
+        const au=document.querySelector("[data-ausbau]"); if(au) au.onclick=()=>{ postAusbauen(post); $("sheet").innerHTML=""; };
         const mv=document.querySelector("[data-mv]"); if(mv) mv.onclick=()=>{ S.movePost=post; $("sheet").innerHTML=""; pop(post,TX.tap_an_empty_square,"#1F7A55"); };
         const sl=document.querySelector("[data-sell]"); if(sl) sl.onclick=()=>{ S.money+=60; S.ammo=Math.min(S.ammoCap,S.ammo+post.stock); S.posts=S.posts.filter(o=>o!==post); $("sheet").innerHTML=""; }; });
     return; }
@@ -96,6 +99,8 @@ function cityTap(x,y){
     ()=>{ const dcb=document.querySelector("[data-dc]"); if(dcb) dcb.onclick=()=>{ S.money-=120; S.decoys=S.decoys||[]; S.decoys.push({x:Math.floor(x)+.5,y:Math.floor(y)+.5,hp:40,max:40}); $("sheet").innerHTML=""; };
       const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ postBauen(x,y); $("sheet").innerHTML=""; }; });
 }
+function postAusbauen(po){ const nx=(po.lvl||0)+1, P=POST_STUFEN[nx]; if(!P||S.money<P.c) return false;
+  S.money-=P.c; po.lvl=nx; po.max=P.hp; po.hp=P.hp; pop(po,TX.x_post_stufe(nx+1),"#1F7A55"); return true; }
 // Wachposten bauen, von der Karte aus oder aus dem Viertel heraus
 function postBauen(x,y){ const c=postCost(); if(S.money<c) return;
   const p={x:Math.floor(x)+.5, y:Math.floor(y)+.5};

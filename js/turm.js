@@ -15,6 +15,10 @@ const sattVonForschung=m=>(m.t==="lab"&&allResearched())||(m.t==="atelier"&&alle
 // Ist das Teilelager mit einem Teil voll, pausiert die Maschine dafür. Vorher lief sie weiter, der Überschuss
 // verstopfte Bänder und Aufzüge und landete oben im Nichts: mit halb so vielen Schäften stand Sohle still.
 const teilVoll=(W,k)=>W.teile.includes(k)&&(W.parts[k]||0)>=W.lagerCap;
+// Liegen auf dem Band der Etage schon BAND_SATT gleiche Teile, macht die Maschine kurz Pause. Eine schnelle Presse
+// legte sonst das ganze Band mit Sohlen voll, und kein Schaft kam mehr durch.
+const BAND_SATT=3;
+const bandSatt=(W,F,k)=>W.teile.includes(k)&&F.lane.reduce((n,x)=>n+(x&&x.k===k?1:0),0)>=BAND_SATT;
 // Was eine Maschine gerade braucht. "modell" heißt: steht beim gewählten Modell.
 const bedarfVon=(W,m)=>{ const M=W.mach[m.t]; if(!M) return {};   // Maschine gehört nicht in dieses Haus
   if(sattVonForschung(m)) return {};                              // nimmt nichts mehr, auch nicht vom Band
@@ -31,6 +35,14 @@ function musterVor(W,m,f,i,k){ if(m.t!=="seal"&&m.t!=="zert") return false;
   const uhren=W.name==="uhren", T=uhren?resTech2():resTech(), prog=(uhren?S.uhr.resProg:S.resProg)||{}, ziel=uhren?"atelier":"lab";
   if(!T||(prog[k]||0)>=(T.cost[k]||0)) return false;
   return W.floors.some((F,g)=>g>=f&&F.slots.some((s,j)=>s&&s.t===ziel&&(g>f||(dirOf(f)===1?j>i:j<i)))); }
+// Steht weiter hinten auf der Etage noch eine Maschine, die dieses Teil gerade braucht? Ohne Teilen nahm die erste
+// Montage fast alle Schäfte: gemessen 1900 Paare vorne, 116 hinten, ein Hightop auf dem zweiten Platz kam nie.
+const hungrigDahinter=(W,F,f,i,k)=>F.slots.some((s,j)=>s&&(dirOf(f)===1?j>i:j<i)&&(s.buf[k]||0)<((bedarfVon(W,s)||{})[k]||0));
+// Jedes zweite Teil geht nach hinten. vorbei merkt sich am Teil, wer es schon durchgelassen hat, falls das Band kurz steht.
+function gibtAb(W,F,f,i,m,x){ if(!W.teile.includes(x.k)||!hungrigDahinter(W,F,f,i,x.k)){ m.gibAb=null; return false; }
+  const ich=f+"/"+i; if(x.vorbei===ich) return true;
+  if(m.gibAb===x.k){ m.gibAb=null; x.vorbei=ich; return true; }
+  m.gibAb=x.k; return false; }
 const PASS_WARTET=2;   // so lange hat das Arbeitsband Vorrang, dann ist das Durchgangsband dran
 // Ein Werk ist eine Fabrik: Etagen, Aufzüge, Annahmen, eigenes Lager, eigene Maschinen und Modelle.
 // Sohle arbeitet weiter auf denselben Feldern in S, Kapitel 2 bekommt ein zweites Werk daneben.
@@ -52,11 +64,11 @@ function werkStep(W){
       const cap=(W.mach[m.t]||{}).puffer||2;   // Eingangspuffer: Material für die nächste Runde darf schon warten
       const takes=x=>need[cat(x.k)] && !(cat(x.k)==="fertig"&&musterVor(W,m,f,i,x.k)) && (m.buf[cat(x.k)]||0)<need[cat(x.k)]*cap && mine(x) && !meisterVorrang(W,cat(x.k));
       const put=x=>{ const c=cat(x.k); m.buf[c]=(m.buf[c]||0)+1; if(c==="fertig") m.sm=x.k; };
-      if(m.out){ const x=F.lane[i]; if(!x){ F.lane[i]=m.out; m.out=null; } else if(takes(x)){ put(x); F.lane[i]=m.out; m.out=null; } }
+      if(m.out){ const x=F.lane[i]; if(!x){ F.lane[i]=m.out; m.out=null; } else if(takes(x)&&!gibtAb(W,F,f,i,m,x)){ put(x); F.lane[i]=m.out; m.out=null; } }
       m.blockT = m.out ? (m.blockT||0)+1 : 0;
-      if(!m.out&&!(m.cool>0)){ const x=F.lane[i]; if(x&&takes(x)){ put(x); F.lane[i]=null; } }
+      if(!m.out&&!(m.cool>0)){ const x=F.lane[i]; if(x&&takes(x)&&!gibtAb(W,F,f,i,m,x)){ put(x); F.lane[i]=null; } }
       m.full = (m.t==="equip" && S.ammo>=S.ammoCap-10) || sattVonForschung(m) || teilVoll(W,M.out);
-      if(!m.busy&&!m.out&&!m.full&&Object.keys(need).every(k=>(m.buf[k]||0)>=need[k])){ m.busy=true; m.p=0; m.cur=m.sm; for(const k in need) m.buf[k]-=need[k]; if((W.mach[m.t]||{}).kosten) S.money-=W.mach[m.t].kosten; }
+      if(!m.busy&&!m.out&&!m.full&&!bandSatt(W,F,M.out)&&Object.keys(need).every(k=>(m.buf[k]||0)>=need[k])){ m.busy=true; m.p=0; m.cur=m.sm; for(const k in need) m.buf[k]-=need[k]; if((W.mach[m.t]||{}).kosten) S.money-=W.mach[m.t].kosten; }
       if(m.busy){ m.p++; m.last=S.t; const T=speedOf(W,m);
         if(m.t==="lab"&&m.p>=T){ addSample(m.cur); m.busy=false; m.p=0; m.made=(m.made||0)+1; continue; }
         if(m.t==="atelier"&&m.p>=T){ uhrMuster((m.cur||"klassik").replace(/_s$/,"")); m.busy=false; m.p=0; m.made=(m.made||0)+1; continue; }

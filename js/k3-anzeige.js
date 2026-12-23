@@ -103,6 +103,8 @@ function k3GebSheet(id){ reopen=()=>k3GebSheet(id); const b=k3Geb(id), G=S.k3.g[
   let h=`<h3>${b.n}</h3><p style="margin-top:-4px">${v.n} · ${T.n}${T.waffe?` · <b style="color:#7B5BC0">${TX.k3_waffe}</b>`:""}</p>${wem}<p>${T.d}</p>`
     +(br?`<p>${k3BrSvg(br,15)} ${TX.k3_branche_zeile(TX["k3_br_"+br],k3BranchenAnz(br),k3Dez(k3BranchenFaktor(br),1),o==="du"?null:k3Dez(Math.min(1.6,0.7+0.3*(k3BranchenAnz(br)+1)),1))}</p>`:"");
   if(o==="du"){ h+=`<p><b>${TX.k3_bringt(k3Fmt(k3Rate(b)))}</b>${b.typ==="tech"&&G.aus>S.t?` · ${TX.k3_server_weg}`:""}</p>`;
+    if(b.typ!=="turm"&&k3ImViertel(b.v).length>1){ const H=k3ImViertel(b.v), n=H.filter(x=>S.k3.g[x.id].o==="du").length; h+=`<p>${TX.k3_viertel_zeile(v.n,n,H.length)}</p>`; }
+    { const rp=k3RenoPreis(b), okR=rp!==null&&S.money+k3KreditFrei()>=rp; if(rp!==null) h+=`<div class="opt ${okR?"":"off"}" ${okR?`data-reno="1"`:""}><div><b>${TX.k3_renovieren}</b><span>${TX.k3_renovieren_d}</span></div><em>${k3Fmt(rp)}</em></div>`; }
     if(b.typ==="werbung"){ const cd=k3Cooldown(S.k3.kampagneT,K3_KAMPAGNE_CD,k3Anz("werbung")); h+=`<div class="opt ${cd?"off":""}" ${cd?"":`data-kamp="1"`}><div><b>${TX.k3_akt_kampagne}</b><span>${cd?TX.k3_noch_s(cd):TX.k3_akt_kampagne_s}</span></div><em></em></div>`; }
     if(b.typ==="zeitung") h+=`<div class="opt" data-zeit="1"><div><b>${TX.k3_akt_schlagzeile}</b><span>${TX.k3_akt_schlagzeile_s}</span></div><em>›</em></div>`;
     if(b.typ==="bank") h+=`<div class="opt" data-kred="1"><div><b>${TX.k3_akt_kredit}</b><span>${TX.k3_frei_betrag(k3Fmt(k3KreditFrei()))}</span></div><em>›</em></div>`;
@@ -123,6 +125,7 @@ function k3GebSheet(id){ reopen=()=>k3GebSheet(id); const b=k3Geb(id), G=S.k3.g[
     if(q("[data-kauf]")) q("[data-kauf]").onclick=()=>{ if(k3Uebernehmen(id)){ $("sheet").innerHTML=""; reopen=null; hud(); } };
     if(q("[data-biet]")) q("[data-biet]").onclick=()=>{ k3Bieten(); $("sheet").innerHTML=""; reopen=null; hud(); };
     if(q("[data-verk]")) q("[data-verk]").onclick=()=>{ k3Verkaufen(id); $("sheet").innerHTML=""; reopen=null; hud(); };
+    if(q("[data-reno]")) q("[data-reno]").onclick=()=>{ if(k3Renovieren(id)){ k3GebSheet(id); hud(); } };
     if(q("[data-kamp]")) q("[data-kamp]").onclick=()=>{ k3Kampagne(); $("sheet").innerHTML=""; reopen=null; hud(); };
     if(q("[data-zeit]")) q("[data-zeit]").onclick=()=>k3ZeitungSheet();
     if(q("[data-kred]")) q("[data-kred]").onclick=()=>k3KreditSheet();

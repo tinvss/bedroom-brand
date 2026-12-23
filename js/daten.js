@@ -14,9 +14,13 @@ const MACH={
  cut:  {n:TX.cutter, need:{leder:1}, out:"schaft", cost:90,  d:TX.leather_in_uppers_out, t:[3], factory:true},
  press:{n:TX.press,    need:{gummi:1}, out:"sohle", cost:90,  d:TX.rubber_in_soles_out,  t:[3], factory:true},
  asm:  {n:TX.assembly,   need:"modell", out:"modell", cool:2, cost:150, d:TX.builds_a_sneaker_from, t:[4], factory:true},
- lab:  {n:TX.lab, need:{fertig:1}, cost:250, d:TX.takes_finished_sneakers_as, t:[8], factory:true},
+ lab:  {n:TX.lab, need:{fertig:1}, cost:250, d:TX.takes_finished_sneakers_as, t:[8,5,3], up:[0,2500,8000], factory:true},
  seal: {n:TX.sealing_machine, need:{fertig:1}, out:"siegel", puffer:1, kosten:4, cost:200, d:TX.seals_finished_sneakers_4, t:[4,3,2], up:[0,150,400], factory:true},
- equip:{n:TX.gear_shop, need:{metall:1,gummi:1}, out:"ausr", cost:220, d:TX.metal_and_rubber_in, t:[5], factory:true}};
+ equip:{n:TX.gear_shop, need:{metall:1,gummi:1}, out:"ausr", cost:220, d:TX.metal_and_rubber_in, t:[5,3], up:[0,1200], factory:true}};
+// Ausbau eines Wachpostens, für das Geld, das ab der vierten Etage sonst nur herumliegt
+// hp: Zustand, netz: Wucht je Netz, trupp: Ausdauer der Wachleute bei einer Razzia
+const POST_STUFEN=[{hp:70,netz:1,trupp:1,c:0},{hp:140,netz:1.75,trupp:1.5,c:1200},{hp:260,netz:3,trupp:2.2,c:4500}];
+const postStufe=po=>POST_STUFEN[po.lvl||0];
 const FACTORY_AT=15;                    // so viele Paare, dann ziehst du aus dem Kinderzimmer aus
 const FLOOR_COST=[0,700,1800,4000,7000,12000];
 const LIFT_SPEED=[4,2,1], LIFT_UP=[0,300,900];
