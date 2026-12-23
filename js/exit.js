@@ -51,26 +51,16 @@ function zoneState(){ if(S.exited) return "open"; if(S.fw&&S.fw.state==="live") 
   if(fwOffen()&&(!S.fw||S.t>=(S.fw.retry||0))) return "ready"; if(S.fw&&S.fw.state==="lost") return "wait"; return "locked"; }
 function drawZone(c,F,t){ const w=W*T, h=TOPR()*T, st=zoneState();
   if(st==="open"){ return drawOberstadt(c,F,t,w,h); }   // freigeschaltet: richtige Stadt statt Kulisse
-  // Skyline eines vornehmeren Viertels
-  c.fillStyle=st==="open"?"#D9D0BF":"#BDB5A6"; c.fillRect(0,0,w,h);
-  for(let k=0;k<11;k++){ const bx=k*w/11, bh=h*(0.35+hsh(k,3,1)*0.45), bw=w/11-4;
-    c.fillStyle=st==="open"?"#EFE8DA":"#A69E8F"; c.fillRect(bx+2,h-bh-T*0.35,bw,bh);
-    c.fillStyle=st==="open"?"#F2D38A":"#958D7F"; for(let r=0;r<4;r++) for(let q=0;q<2;q++) if(hsh(k,r,q)>0.4) c.fillRect(bx+6+q*bw*0.45,h-bh-T*0.35+8+r*12,bw*0.22,5); }
-  c.fillStyle="#8E877A"; c.fillRect(0,h-T*0.35,w,T*0.35);
-  if(st!=="open"){ c.fillStyle="rgba(40,36,30,.42)"; c.fillRect(0,0,w,h-T*0.35);
-    c.strokeStyle="rgba(255,255,255,.08)"; c.lineWidth=10; for(let k=-4;k<14;k++){ c.beginPath(); c.moveTo(k*T,0); c.lineTo(k*T+h,h); c.stroke(); } }
+  gesperrteStadt(c,t,w,h);
   // Absperrung
   for(let k=0;k<18;k++){ c.fillStyle=k%2?"#FBF8F2":"#B8432F"; c.fillRect(k*w/18,h-T*0.42,w/18,T*0.12); }
   c.textAlign="center";
   // Die eigene Manufaktur oben im Viertel
-  if(S.uhr&&S.uhr.ort){ const ox=S.uhr.ort.x*T, oy=h-T*0.42;
-    c.fillStyle="rgba(0,0,0,.35)"; c.fillRect(ox-T*0.36+4,oy-T*1.0+5,T*0.72,T*1.0);
-    c.fillStyle="#24231F"; c.fillRect(ox-T*0.36,oy-T*1.0,T*0.72,T*1.0);
-    c.fillStyle="#C98A1B"; c.fillRect(ox-T*0.36,oy-T*1.0,T*0.72,T*0.09);
-    for(let r=0;r<3;r++) for(let q=0;q<2;q++){ c.fillStyle=hsh(r,q,Math.floor(t*0.5))>0.3?"#F2D38A":"#4A4843"; c.fillRect(ox-T*0.24+q*T*0.26,oy-T*0.78+r*T*0.22,T*0.18,T*0.13); } }
+  if(S.uhr&&S.uhr.ort) feld(c,S.uhr.ort.x,TOPR()-.42,c=>manufaktur(c,t));
   const title = st==="open"?TX.x_kap2_bald: st==="ready"?TX.x_fw_starten: st==="live"?TX.fashion_week_running: st==="offer"?TX.x_angebot: st==="wait"?TX.x_neuer_versuch:TX.x_gesperrt;
   const sub = st==="locked"?`${TX.noch}${FW_FORSCHUNGEN-resFertig()}${TX.research_steps_to_go}${resFertig()}${TX.of_2}${FW_FORSCHUNGEN}`: st==="ready"?TX.x_hier_tippen: st==="open"?`${TX.x_startkapital}${S.exitMoney.toLocaleString(TX.en_us)}`: st==="wait"?`in ${Math.ceil(S.fw.retry-S.t)}${TX.x_sekunden}`: "";
   if(st==="ready"||st==="offer"){ c.fillStyle="rgba(242,180,65,"+(0.55+Math.sin(t*4)*0.25)+")"; c.beginPath(); c.roundRect(w/2-T*2.4,h*0.2,T*4.8,h*0.5,10); c.fill(); }
+  if(st==="locked"||st==="wait") rund(c,w/2-T*1.9,h*.3+T*.42,T*3.8,T*.76,T*.2,"rgba(43,36,80,.82)");
   // Schloss
   if(st==="locked"||st==="wait"){ const lx=w/2, ly=h*0.3; c.fillStyle="#FBF8F2"; c.beginPath(); c.roundRect(lx-T*0.2,ly,T*0.4,T*0.32,4); c.fill();
     c.strokeStyle="#FBF8F2"; c.lineWidth=3; c.beginPath(); c.arc(lx,ly,T*0.13,Math.PI,0); c.stroke(); }
@@ -87,27 +77,15 @@ function grundstueckSheet(){ reopen=grundstueckSheet;
 }
 
 // Die Oberstadt: dieselben Blöcke und Straßen wie unten, dazu deine Manufaktur
-function drawOberstadt(c,F,t,w,h){
-  c.fillStyle="#CFC6B4"; c.fillRect(0,0,w,h);
-  for(let y=0;y<TOPR();y++) for(let x=0;x<W;x++){ const cx=x+0.5, cy=y+0.5;
-    if(ROADS_X.some(r=>Math.abs(cx-r)<0.55) || Math.abs(cy-(TOPR()-0.4))<0.5) continue;
-    const r=hsh(x,y+40), park=r<0.1;
-    if(park){ c.fillStyle="#B9C79B"; c.fillRect(x*T+2,y*T+2,T-4,T-4); continue; }
-    const inset=T*(0.08+hsh(x,y+40,3)*0.06), roof=["#EFE8DA","#E4DCCD","#E9E1D2"][Math.floor(hsh(x,y+40,5)*3)];
-    c.fillStyle="rgba(60,50,35,.2)"; c.fillRect(x*T+inset+3,y*T+inset+4,T-inset*2,T-inset*2);
-    c.fillStyle=roof; c.fillRect(x*T+inset,y*T+inset,T-inset*2,T-inset*2);
-    c.fillStyle="rgba(201,138,27,.25)"; c.fillRect(x*T+inset,y*T+inset+T*0.3,T-inset*2,2); }
-  c.fillStyle="#8E877A"; ROADS_X.forEach(r=>c.fillRect(r*T-T*0.34,0,T*0.68,h)); c.fillRect(0,(TOPR()-0.4)*T-T*0.3,w,T*0.6);
-  c.strokeStyle="rgba(255,255,255,.5)"; c.lineWidth=1.3; c.setLineDash([7,8]);
-  ROADS_X.forEach(r=>{ c.beginPath(); c.moveTo(r*T,0); c.lineTo(r*T,h); c.stroke(); });
-  c.beginPath(); c.moveTo(0,(TOPR()-0.4)*T); c.lineTo(w,(TOPR()-0.4)*T); c.stroke(); c.setLineDash([]);
+function drawOberstadt(c,F,t,w,h){ const u=TOPR()-.4, ort=S.uhr&&S.uhr.ort;
+  bodenBild(c,"oben",ort?ort.x+"|"+ort.y:"",TOPR(),k=>{ k.fillStyle="#EFE6D2"; k.fillRect(0,0,W*100,TOPR()*100);
+    const xs=[-.6,...ROADS_X,W+.6], frei=ort?[{x:ort.x*100-50,y:(ort.y+TOPR())*100-126,w:100,h:160}]:[];
+    // Auch Boutiquen und Viertel oben brauchen ihren Platz
+    S.districts.forEach(d=>{ if(d.y<0){ for(const o of [ladenOrt(d),boutiqueOrt(d)]) frei.push({x:o.x*100-42,y:(o.y+TOPR())*100-46,w:84,h:76}); frei.push({x:d.x*100-50,y:(d.y+TOPR())*100+26,w:100,h:30}); } });
+    for(let i=0;i<xs.length-1;i++) stadtBlock(k,xs[i]+.4,-.2,xs[i+1]-.4,u-.36,frei,60+i*7,true);
+    strassen(k,ROADS_X,[u],TOPR()*100); });
   // Deine Manufaktur
-  if(S.uhr&&S.uhr.ort){ const ox=S.uhr.ort.x*T, oy=(S.uhr.ort.y+TOPR())*T;
-    c.fillStyle="rgba(0,0,0,.35)"; c.fillRect(ox-T*0.36+4,oy-T*1.0+5,T*0.72,T*1.0);
-    c.fillStyle="#24231F"; c.fillRect(ox-T*0.36,oy-T*1.0,T*0.72,T*1.0);
-    c.fillStyle="#C98A1B"; c.fillRect(ox-T*0.36,oy-T*1.0,T*0.72,T*0.09);
-    for(let r=0;r<3;r++) for(let q=0;q<2;q++){ c.fillStyle=hsh(r,q,Math.floor(t*0.5))>0.3?"#F2D38A":"#4A4843"; c.fillRect(ox-T*0.24+q*T*0.26,oy-T*0.78+r*T*0.22,T*0.18,T*0.13); }
-    c.fillStyle="#1B1A17"; c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; c.fillText(TX.x_manufaktur,ox,oy+T*0.18); }
+  if(ort){ feld(c,ort.x,ort.y+TOPR(),c=>manufaktur(c,t)); c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; const b=c.measureText(TX.x_manufaktur).width+T*.2, y=(ort.y+TOPR())*T; rund(c,ort.x*T-b/2,y+T*.03,b,T*.23,T*.115,"#2B2450"); c.fillStyle="#FFE3A0"; c.fillText(TX.x_manufaktur,ort.x*T,y+T*.2); }
 }
 function fwSheet(){ reopen=fwSheet;
   const zeile=m=>{ const habe=(S.fin[m]||0)+(S.fin[m+"_s"]||0), will=FW_NEED[m], ok=habe>=will;

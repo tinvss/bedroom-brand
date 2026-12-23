@@ -324,7 +324,7 @@ body.k3 .tabs, body:not(.k3) .k3tabs, body.ohnestadt .tabs{display:none!importan
 .auk{display:flex; align-items:center; gap:14px} .auk div{flex:1} .auk p{margin:0} .auk em{font-style:normal; font-weight:800; font-size:18px; font-variant-numeric:tabular-nums} .aub{height:12px; border-radius:7px; background:var(--line); overflow:hidden; margin-bottom:12px} .aub i{display:block; height:100%; background:var(--money)}
 .ruf{border-top:1px solid var(--line); padding:12px 2px; margin-top:12px} .ruf b{font-size:15px} .ruf span{font-size:12.5px; color:var(--soft)} .ruf>span{display:block; line-height:1.4; margin-top:3px} .ruf .stern{font-size:17px}
 .sheet .mk{grid-template-columns:1fr; gap:9px; margin:0} .sheet .m{display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:center; padding:13px 14px; background:#FBF5E9; border:0; box-shadow:0 2px 0 var(--line)} .sheet .m b{font-size:16px} .sheet .m b svg{width:34px; height:29px} .sheet .m .p{font-size:22px; margin:0; text-align:right} .sheet .m .h{grid-column:1/-1; font-size:12.5px} .sheet .m button{grid-column:1/-1; font-size:14px}
-#stadtView{padding-top:var(--oben,120px); background:#DDD9B8} #stadtView canvas{margin-bottom:0} #stadtView::after{content:""; display:block; height:var(--untenhoch,70px); background:#7B7F88}
+#stadtView{padding-top:var(--oben,120px); background:#2F2860} #stadtView.offen{background:#B9CF94} #stadtView canvas{margin-bottom:0} #stadtView::after{content:""; display:block; height:var(--untenhoch,70px); background:#8DB765}
 #alarm{bottom:calc(var(--untenhoch,70px) + 10px)} #pausenleiste{bottom:calc(var(--untenhoch,70px) + 10px)} body.paused canvas{filter:saturate(.45) brightness(.96)}
 #tutBox{border-radius:20px; padding:14px 16px; font-size:15px} #tutRing{box-shadow:0 0 0 4000px rgba(20,14,45,.34)}
 /* Kapitel 3 */
@@ -361,3 +361,9 @@ body.k3 #app{padding-bottom:0} #k3status, #k3aufsicht{min-height:32px; padding:4
 .tagz div{flex:1; min-width:0} .tagz b{font-size:14.5px; font-weight:800} .tagz u{display:block; height:6px; border-radius:4px; margin-top:6px; background:var(--line); overflow:hidden} .tagz s{display:block; height:100%; background:#F2B441; border-radius:4px} .tagz.an s{background:var(--money)} .tagz em{font-style:normal; font-weight:800; font-size:13px; font-variant-numeric:tabular-nums}
 .daecher{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-bottom:10px} .daecher button{position:relative; appearance:none; font:inherit; border:2px solid transparent; border-radius:12px; background:#FBF5E9; padding:8px 3px; min-height:48px; cursor:pointer} .daecher svg{display:block; width:100%} .daecher .an{border-color:var(--money)} .daecher button:disabled svg{opacity:.28} .daecher span{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; color:var(--ink)}
 .opt.an{border-color:var(--money)}
+
+/* Dunkle Knöpfe im selben Nachtblau wie die Leiste */
+:root{ --ink:#2B2450 }
+/* Pause: eine helle Karte statt fünf schwarzer Balken */
+#pausenleiste.an{display:grid; grid-template-columns:1fr 1fr; padding:12px; border-radius:22px; background:#FFFDF8; box-shadow:0 10px 34px rgba(43,36,80,.32)}
+#pausenleiste button{background:#F6EEDF; color:var(--ink); box-shadow:none; border-radius:14px; min-height:52px; line-height:1.2} #pausenleiste button:first-of-type{grid-column:1/-1; background:#FFE9B8} #pausenleiste div{grid-column:1/-1}

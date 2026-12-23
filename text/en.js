@@ -1053,8 +1053,6 @@ const TX={
  x_festgenommen: "ARRESTED",
  x_lockvogel: "Decoy destroyed",
  x_geschlossen: "CLOSED",
- x_laden: "SHOP",
- x_uhren: "WATCHES",
  x_kopie: "COPY",
  x_quellen: {"leder": "LEATHER", "gummi": "RUBBER", "metall": "METAL", "sand": "SAND"},
  x_leer: "EMPTY",

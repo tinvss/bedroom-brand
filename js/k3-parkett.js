@@ -125,29 +125,30 @@ const k3pcv=$("k3pc"), k3pctx=k3pcv&&k3pcv.getContext?k3pcv.getContext("2d"):nul
 function k3PPop(x,y,text,farbe){ k3PPops.push({x,y,text,farbe,t0:animT}); if(k3PPops.length>30) k3PPops.shift(); }
 function k3PGroesse(){ const w=k3pcv.clientWidth||360, d=Math.min(2,window.devicePixelRatio||1); K3PS=w/K3P_VW; const h=K3P_VH*K3PS;
   if(k3pcv.width!==Math.round(w*d)||k3pcv.height!==Math.round(h*d)){ k3pcv.style.height=h+"px"; k3pcv.width=Math.round(w*d); k3pcv.height=Math.round(h*d); } return d; }
-function k3PFigur(c,x,y,s,chef,t,telefon,schwitzt){ c.save(); c.translate(x,y); c.scale(s,s);
-  c.fillStyle=chef?"#1B1A17":"#3A4452"; c.beginPath(); c.roundRect(-12,-34,24,28,6); c.fill();   // Anzug
-  c.fillStyle="#FBF8F2"; c.beginPath(); c.moveTo(-4,-34); c.lineTo(0,-24); c.lineTo(4,-34); c.fill(); c.fillStyle=chef?"#E4572E":"#B8432F"; c.fillRect(-1.5,-31,3,9);
-  c.fillStyle="#E8C4A0"; c.beginPath(); c.arc(0,-44,9,0,7); c.fill();
-  c.fillStyle=chef?"#3A2A1E":"#2B2622"; c.beginPath(); c.arc(0,-47,9,Math.PI,0); c.fill();
+function k3PFigur(c,x,y,s,chef,t,telefon,schwitzt,nr){ c.save(); c.translate(x,y); c.scale(s,s);
+  const anzug=chef?"#2B2450":["#2F8FA8","#7A5BC0","#1F9E6E","#D98A2B"][nr%4], haut=["#F0C39A","#C98F63","#E3AE82","#8E5F43"][nr%4], haar=chef?"#4A2E22":["#2B2450","#5A3522","#D9A441","#231D32"][(nr*3+1)%4];
+  rund(c,-13,-35,26,30,[9,9,4,4],anzug); c.fillStyle="#FFFDF8"; c.beginPath(); c.moveTo(-5,-35); c.lineTo(0,-24); c.lineTo(5,-35); c.fill(); rund(c,-1.5,-31,3,10,1,chef?"#E4572E":"#2B2450");
+  rund(c,-3,-39,6,6,2,haut); kreis(c,0,-46,9.5,haut); c.fillStyle=haar; c.beginPath(); c.arc(0,-48,9.8,Math.PI,0); c.quadraticCurveTo(6,-51,-2,-50); c.quadraticCurveTo(-8,-49,-9.8,-45); c.fill();
+  kreis(c,-3.4,-45,1.2,"#2B2450"); kreis(c,3.4,-45,1.2,"#2B2450"); c.strokeStyle="#2B2450"; c.lineWidth=1.2; c.beginPath(); schwitzt?c.arc(0,-39.5,2.4,Math.PI,0):c.arc(0,-42.5,2.6,.3,Math.PI-.3); c.stroke();
   if(telefon){ c.strokeStyle="#1B1A17"; c.lineWidth=2; c.beginPath(); c.arc(0,-44,11,Math.PI*1.1,Math.PI*1.9); c.stroke(); c.fillStyle="#1B1A17"; c.fillRect(8,-44,4,6); }
   // Schweißtropfen, wenn die Blase kurz vor dem Platzen ist
   if(schwitzt){ c.fillStyle="#7FC8F8"; for(const [dx,ph] of [[-11,0],[10,0.5]]){ const q=(t*1.6+ph)%1; c.globalAlpha=1-q; c.beginPath(); c.arc(dx,-50+q*14,2,0,7); c.fill(); } c.globalAlpha=1; }
   c.restore(); }
 function k3PTisch(c,i,t,a){ const p=K3P_PLAETZE[i], P=k3P(), T=P.tische[i], s=p.s, chef=i===0, warn=k3PWarnung(P.akt);
   c.save(); c.translate(p.x,p.y);
-  if(!T.offen){ c.strokeStyle="rgba(27,26,23,.25)"; c.setLineDash([6,6]); c.lineWidth=2; c.strokeRect(-40*s,-34*s,80*s,40*s); c.setLineDash([]);
-    c.fillStyle="rgba(27,26,23,.35)"; c.font=`800 ${26*s}px Archivo, sans-serif`; c.textAlign="center"; c.fillText("+",0,-6*s); c.restore(); return; }
-  c.fillStyle="#2B2925"; c.fillRect(-12*s,-30*s,24*s,30*s);
-  if(chef||T.broker) k3PFigur(c,0,-4*s,s,chef,t,!!a&&(chef||k3PKannBroker(T,a)),warn);
-  c.fillStyle=chef?"#5A3A25":"#7A5A3E"; c.fillRect(-(chef?52:40)*s,-6*s,(chef?104:80)*s,9*s);
-  c.fillStyle=chef?"#46301F":"#5F4630"; c.fillRect(-(chef?48:36)*s,3*s,6*s,24*s); c.fillRect((chef?42:30)*s,3*s,6*s,24*s);
-  for(const dx of chef?[-30,-6,18]:[-26,2]){ c.fillStyle="#1B1A17"; c.fillRect(dx*s,-30*s,22*s,16*s); c.fillStyle="#0E1A14"; c.fillRect((dx+2)*s,-28*s,18*s,12*s);
+  if(!T.offen){ c.strokeStyle="rgba(255,255,255,.4)"; c.setLineDash([8,7]); c.lineWidth=2; c.beginPath(); c.roundRect(-40*s,-30*s,80*s,42*s,9*s); c.stroke(); c.setLineDash([]);
+    kreis(c,0,-9*s,12*s,"rgba(255,255,255,.9)"); linie(c,"#2B2450",3*s,-5*s,-9*s,5*s,-9*s); linie(c,"#2B2450",3*s,0,-14*s,0,-4*s); c.restore(); return; }
+  const b=chef?52:39; c.fillStyle="rgba(20,30,70,.25)"; c.beginPath(); c.ellipse(4*s,27*s,b*s,9*s,0,0,7); c.fill();
+  rund(c,-14*s,-32*s,28*s,34*s,8*s,chef?"#7A2F24":"#2B2450");   // Stuhl
+  if(chef||T.broker) k3PFigur(c,0,-4*s,s,chef,t,!!a&&(chef||k3PKannBroker(T,a)),warn,i);
+  rund(c,-(b-5)*s,0,(b*2-10)*s,27*s,[0,0,5*s,5*s],chef?"#A85F36":"#D89A5E"); c.fillStyle="rgba(60,20,20,.13)"; c.fillRect(-(b-5)*s,3*s,(b*2-10)*s,5*s); rund(c,-b*s,-7*s,b*2*s,11*s,4*s,chef?"#C9773F":"#F0BC7C");
+  if(chef) cShoe(c,0,17*s,"#FFF3DC",1.1*s,false);
+  for(const dx of chef?[-30,-6,18]:[-26,2]){ rund(c,(dx+8)*s,-15*s,6*s,9*s,1,"#8A93A8"); rund(c,(dx-1)*s,-31*s,24*s,18*s,3*s,"#2B2450"); rund(c,(dx+1)*s,-29*s,20*s,14*s,2*s,"#17324A");
     c.strokeStyle=warn?"#F87171":(i+dx)%3?"#4ADE80":"#F87171"; c.lineWidth=1.2*s; c.beginPath();
     for(let k=0;k<=6;k++){ const yy=-22+Math.sin(t*(warn?5:1.5)+k+i*2+dx)*3.5; k?c.lineTo((dx+3+k*2.6)*s,yy*s):c.moveTo((dx+3)*s,yy*s); } c.stroke(); }
-  const ring=!!a, wx=ring?Math.sin(t*40)*1.6:0; c.fillStyle=ring?K3P_SORTEN[a.typ].farbe:"#2F2B27";
-  c.fillRect((30+wx)*s,-14*s,12*s,8*s); c.fillRect((29+wx)*s,-17*s,14*s,4*s);
-  if(chef){ c.fillStyle="#E4572E"; c.beginPath(); c.arc(-40*s,-12*s,5*s,0,7); c.fill(); }
+  const ring=!!a, wx=ring?Math.sin(t*40)*1.6:0; const tf=ring?K3P_SORTEN[a.typ].farbe:"#6B7288";
+  rund(c,(30+wx)*s,-14*s,12*s,8*s,2*s,tf); rund(c,(28+wx)*s,-18*s,16*s,5*s,2.5*s,tf);
+  if(chef){ rund(c,-46*s,-15*s,9*s,9*s,2*s,"#FFFDF8"); c.strokeStyle="#FFFDF8"; c.lineWidth=1.6*s; c.beginPath(); c.arc(-47*s,-11*s,3*s,0,7); c.stroke(); }
   if(T.broker&&T.lvl>0){ c.fillStyle="#F2B441"; c.beginPath(); c.arc(-34*s,-34*s,5*s,0,7); c.fill(); c.fillStyle="#1B1A17"; c.font=`800 ${7*s}px Archivo`; c.textAlign="center"; c.fillText("★",-34*s,-31.5*s); }
   c.restore();
   // Sprechblase: wie stark der Anruf den Kurs hebt, und wer da kauft
@@ -164,7 +165,7 @@ function k3PTisch(c,i,t,a){ const p=K3P_PLAETZE[i], P=k3P(), T=P.tische[i], s=p.
 // Die Kurstafel: ohne Aktie ein Laufband, mit Aktie Kurs und Hitze. Kurz vor dem Platzen wackelt sie.
 function k3PTafel(c,t,P){ const A=P.akt, warn=k3PWarnung(A), wx=warn?Math.sin(t*35)*(A.kipp?6:2.2):0, knall=(P.knallT!==undefined&&animT-P.knallT<0.8)||!!(A&&A.kipp);
   c.save(); c.translate(wx,0);
-  c.fillStyle=knall?"#7C1D17":"#1B1A17"; c.fillRect(40,18,420,62); c.fillStyle="#26241F"; c.fillRect(46,24,408,50);
+  for(const x of [110,390]) rund(c,x-2,0,4,22,1,"#8A7FB8"); rund(c,40,18,420,62,12,knall?"#C2342A":"#2B2450"); rund(c,46,24,408,50,8,knall?"#5A1720":"#1A1438");
   c.save(); c.beginPath(); c.rect(46,24,408,50); c.clip();
   if(!A){ c.font="800 15px Archivo, sans-serif"; c.textAlign="left";
     const kurse=Object.keys(K3_RIVALEN).map(k=>({k,n:K3_RIVALEN[k].firma.toUpperCase(),p:k3Anteil(k)})).concat([{k:"du",n:TX.k3_du_firma.toUpperCase(),p:k3Anteil("du")}]);
@@ -186,18 +187,22 @@ function k3PTafel(c,t,P){ const A=P.akt, warn=k3PWarnung(A), wx=warn?Math.sin(t*
 
 function drawParkett(dt){ if(!k3pctx||!S||!S.k3) return; const d=k3PGroesse(), c=k3pctx, t=animT, P=k3P();
   c.setTransform(K3PS*d,0,0,K3PS*d,0,0);
-  // Wand, Fenster mit der Stadt, Kurstafel
-  c.fillStyle="#E4DCCD"; c.fillRect(0,0,K3P_VW,K3P_VH);
-  const [h0,h1]=k3Himmel(); const g=c.createLinearGradient(0,96,0,178); g.addColorStop(0,h0); g.addColorStop(1,h1);
-  c.fillStyle=g; c.fillRect(20,96,460,82); c.fillStyle=k3Mix(h1,"#262B40",0.5);
-  for(let k=0;k<26;k++){ const w=12+hsh(k,4,4)*16, x=20+k*18, hh=20+hsh(k,5,4)*52; c.fillRect(x,178-hh,w,hh); }
-  if(k3Licht()>0){ c.fillStyle=`rgba(255,215,140,${0.6*k3Licht()})`; for(let k=0;k<60;k++) c.fillRect(24+hsh(k,6,4)*450,120+hsh(k,7,4)*55,2,2); }
-  c.fillStyle="#CFC5B0"; for(let x=20;x<=480;x+=92) c.fillRect(x-3,96,6,82); c.fillRect(17,94,466,5); c.fillRect(17,176,466,5);
+  // Helles Büro hoch über der Stadt: große Fenster, Teppich in Blau, dein Läufer in der Mitte
+  c.fillStyle="#FBEBD0"; c.fillRect(0,0,K3P_VW,K3P_VH); const [h0,hm,h1]=k3Himmel(), dunkel=k3Dunkel(), licht=k3Licht();
+  c.save(); c.beginPath(); c.roundRect(14,90,472,98,8); c.clip();
+  const g=c.createLinearGradient(0,60,0,188); g.addColorStop(0,h0); g.addColorStop(.5,hm); g.addColorStop(1,h1); c.fillStyle=g; c.fillRect(14,90,472,98);
+  for(let L=0;L<2;L++) for(let k=0;k<(L?17:24);k++){ const w=(L?22:16)+hsh(k,4,4+L)*14, x=14+k*(L?29:20), hh=(L?18:34)+hsh(k,5,4+L)*(L?36:50); c.fillStyle=k3Mix(hm,L?"#4A3F8C":"#7F7FC0",L?.55:.42); c.fillRect(x,188-hh,w,hh);
+    if(licht>0&&L){ c.fillStyle=`rgba(255,215,140,${.8*licht})`; for(let q=0;q<5;q++) c.fillRect(x+3+hsh(k,q,6)*(w-8),192-hh+hsh(k,q,7)*(hh-10),3,3); } }
+  k3Wolke(c,((t*5)%640)-70,116,.42,.9-.6*dunkel); k3Wolke(c,((t*5+330)%640)-70,128,.3,.8-.6*dunkel);
+  c.fillStyle="rgba(255,255,255,.13)"; for(const x of [40,232,424]){ c.beginPath(); c.moveTo(x+30,90); c.lineTo(x+62,90); c.lineTo(x+22,188); c.lineTo(x-10,188); c.fill(); } c.restore();
+  for(let k=1;k<5;k++) rund(c,14+k*94.4-3,90,6,98,0,"#FFFDF8"); c.strokeStyle="#FFFDF8"; c.lineWidth=6; c.beginPath(); c.roundRect(14,90,472,98,8); c.stroke(); rund(c,8,187,484,9,3,"#E9C79A");
   k3PTafel(c,t,P);
-  // Lampen, Boden
-  c.fillStyle="#C9BEA8"; for(let x=60;x<K3P_VW;x+=95){ c.fillRect(x,0,2,8); c.beginPath(); c.arc(x+1,10,8,0,Math.PI); c.fill(); }
-  c.fillStyle="#9A8468"; c.fillRect(0,196,K3P_VW,K3P_VH); c.fillStyle="rgba(0,0,0,.06)"; for(let y=200;y<K3P_VH;y+=22) c.fillRect(0,y,K3P_VW,1.5);
-  c.fillStyle="#7C2E2A"; c.beginPath(); c.moveTo(150,K3P_VH); c.lineTo(205,200); c.lineTo(295,200); c.lineTo(350,K3P_VH); c.fill();
+  c.fillStyle="#D9A56C"; c.fillRect(0,196,K3P_VW,12); c.fillStyle="#4C7FA8"; c.fillRect(0,206,K3P_VW,K3P_VH);
+  // Teppichfliesen laufen auf die Fenster zu
+  c.save(); c.beginPath(); c.rect(0,206,K3P_VW,K3P_VH); c.clip(); c.fillStyle="rgba(255,255,255,.06)"; const zeilen=[206,222,244,274,314,366,434]; for(let r=0;r<6;r++) for(let k=-7;k<7;k++) if((r+k)&1){ const f=y=>.55+(y-206)/228*.95, a=zeilen[r], b=zeilen[r+1]; c.beginPath(); c.moveTo(250+k*62*f(a),a); c.lineTo(250+(k+1)*62*f(a),a); c.lineTo(250+(k+1)*62*f(b),b); c.lineTo(250+k*62*f(b),b); c.fill(); } c.restore();
+  for(const [a,b,f] of [[44,102,"#F2B441"],[38,92,"#D9553A"]]){ c.fillStyle=f; c.beginPath(); c.moveTo(250-b,K3P_VH); c.lineTo(250-a,207); c.lineTo(250+a,207); c.lineTo(250+b,K3P_VH); c.fill(); }
+  // Lampen mit Lichtkegel, Pflanzen in den Ecken
+  for(const x of [28,472]){ rund(c,x-10,214,20,20,[2,2,6,6],"#FFFDF8"); for(const [dx,dy,r] of [[-9,206,9],[8,204,10],[0,196,11]]) kreis(c,x+dx,dy,r,"#3F9B66"); kreis(c,x-3,193,6,"#6FC285"); }
   k3AInspektoren(c,t);
   // Tische, hinten zuerst
   for(const i of [5,6,7,8,1,3,4,2,0]) k3PTisch(c,i,t,P.anrufe.find(a=>a.platz===i));
