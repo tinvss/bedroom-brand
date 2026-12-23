@@ -337,3 +337,19 @@ body.k3 #app{padding-bottom:0} #k3status, #k3aufsicht{min-height:32px; padding:4
 #ziel span, #k3etappe span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis} #ziel b, #k3etappe b{display:inline}
 #ziel q, #k3etappe q{quotes:none} @media (max-width:350px){ #ziel q, #k3etappe q{display:none} }
 #trophae{top:var(--oben,120px)}
+
+/* ---------- Fenster mit Bildern statt Absätzen ---------- */
+.mgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:12px}
+.opt.mkarte{position:relative; flex-direction:column; justify-content:flex-start; text-align:center; gap:5px; margin:0; padding:12px 8px 10px} .mkarte b{line-height:1.2} .mkarte em{margin-top:auto} .mkarte.off .mb{filter:grayscale(.6)}
+.mkarte.dran{border:2px solid #F2B441; background:#FFF6DF} .mkarte .marke{position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-style:normal; font-weight:800; font-size:11px; white-space:nowrap; background:#F2B441; color:#3A2606; border-radius:9px; padding:3px 9px}
+.fluss{display:inline-flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:1px} .fluss u{text-decoration:none; font-weight:800; font-size:18px; color:var(--dim); margin:0 5px; line-height:1} .tb{font-style:normal; display:inline-flex; align-items:center} .tb b{display:inline; font-size:13px; color:var(--ink)} .tb svg,.tb img{display:block}
+.mkopf{display:flex; gap:14px; align-items:center; margin-bottom:12px} .mkopf .mb{background:#FBF0DA; border-radius:16px; padding:8px; box-sizing:content-box} .mkopf h3{margin:0} .mkopf small{display:block; font-size:12.5px; color:var(--soft); margin-top:2px}
+.mreihe{display:flex; gap:8px; margin:9px 0} .opt.knopf{flex:1 1 0; min-width:0; flex-direction:column; justify-content:center; text-align:center; gap:2px; margin:0; padding:10px 4px; min-height:52px} .knopf b{font-size:13px} .knopf span{font-size:12px} .knopf em{margin-top:3px} .knopf.an{border:2px solid var(--money); background:#EAF5EE}
+.rot{color:var(--bad)!important; font-weight:700} .gut{color:var(--money); font-weight:800}
+.fbild{display:flex; justify-content:center} .fbild .tb1{width:40px; height:32px}
+.frow.fz{grid-template-columns:42px 1fr auto auto auto; border:0; background:#FBF5E9; border-radius:14px; box-shadow:0 2px 0 var(--line)} .fz button{width:42px; height:44px; line-height:1.05; font-size:17px} .fz button small{display:block; font-size:10.5px; color:var(--money)}
+.frow.bilanz{grid-template-columns:42px 1fr 46px 46px; border:0; background:#FBF5E9; border-radius:14px; box-shadow:0 2px 0 var(--line)} .bilanz .rein,.bilanz .raus{text-align:right; font-weight:800; font-size:16px} .bilanz .rein{color:var(--money)}
+.frow.uz{grid-template-columns:44px 1fr auto; border:0; background:#FBF5E9; border-radius:14px; padding:7px 12px} .uz .mb{width:40px; height:48px} 
+.plaetze,.fpunkte{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:8px 0 12px} .plaetze i,.fpunkte i{width:13px; height:13px; border-radius:4px; background:var(--line)} .fpunkte i{border-radius:50%} .plaetze i.da{background:var(--akzent)} .fpunkte i.da{background:#7B5BC0} .plaetze span,.fpunkte span{font-size:13px; font-weight:700; color:var(--soft); margin-left:6px} .plaetze span{flex:1 0 100%; margin:3px 0 0} .plaetze.voll span{color:var(--bad)}
+.opt .kosten{display:flex; align-items:center; gap:3px; margin-top:4px; font-weight:800; color:var(--ink)}
+.fakten{display:flex; gap:8px; margin:0 0 12px} .fakten div{flex:1 1 0; min-width:0; background:#FBF5E9; border-radius:12px; padding:9px 6px; text-align:center} .fakten b{display:block; font-size:15px; font-weight:800; white-space:nowrap} .fakten span{font-size:11.5px; color:var(--soft)}

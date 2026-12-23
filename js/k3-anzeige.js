@@ -106,10 +106,14 @@ function k3GebSheet(id){ reopen=()=>k3GebSheet(id); const b=k3Geb(id), G=S.k3.g[
   const wem = o ? `<div class="k3wem">${k3LogoSvg(o,36)}<div><b>${o==="du"?TX.k3_du_firma:K3_RIVALEN[o].n}</b><span>${o==="du"?TX.k3_gehoert_dir:K3_RIVALEN[o].firma}${k3Skandal(o)?` · <b style="color:var(--bad)">${TX.k3_skandal}</b>`:""}</span></div></div>`
     : `<div class="k3wem frei"><i>%</i><div><b>${TX.k3_zu_verkaufen_lang}</b><span>${TX.k3_frei_d}</span></div></div>`;
   const br=k3Branche(b.typ);
-  let h=`<h3>${b.n}</h3><p style="margin-top:-4px">${v.n} · ${T.n}${T.waffe?` · <b style="color:#7B5BC0">${TX.k3_waffe}</b>`:""}</p>${wem}<p>${T.d}</p>`
-    +(br?`<p>${k3BrSvg(br,15)} ${TX.k3_branche_zeile(TX["k3_br_"+br],k3BranchenAnz(br),k3Dez(k3BranchenFaktor(br),1),o==="du"?null:k3Dez(Math.min(1.6,0.7+0.3*(k3BranchenAnz(br)+1)),1))}</p>`:"");
-  if(o==="du"){ h+=`<p><b>${TX.k3_bringt(k3Fmt(k3Rate(b)))}</b>${G.aus>S.t?` · ${b.typ==="tech"?TX.k3_server_weg:TX.k3_streik_laeuft}`:""}</p>`;
-    if(b.typ!=="turm"&&k3ImViertel(b.v).length>1){ const H=k3ImViertel(b.v), n=H.filter(x=>S.k3.g[x.id].o==="du").length; h+=`<p>${TX.k3_viertel_zeile(v.n,n,H.length)}</p>`; }
+  let h=`<h3>${b.n}</h3><p style="margin-top:-4px">${v.n} · ${T.n}${T.waffe?` · <b style="color:#7B5BC0">${TX.k3_waffe}</b>`:""}</p>${wem}<p>${T.d}</p>`;
+  // Drei Zahlen statt drei Absätze: Geld, Viertel, Wirkung auf die Aktien der Branche
+  const H=b.typ==="turm"?[]:k3ImViertel(b.v), meine=H.filter(x=>S.k3.g[x.id].o==="du").length, fak=[];
+  fak.push(o==="du"?[k3Fmt(k3Rate(b)),TX.x_f_minute]:[k3Fmt(G.wert),TX.x_f_wert]);
+  if(H.length>1) fak.push([`${meine}/${H.length}`,TX.x_f_viertel]);
+  if(br) fak.push([`${k3BrSvg(br,15)} ×${k3Dez(o==="du"?k3BranchenFaktor(br):Math.min(1.6,0.7+0.3*(k3BranchenAnz(br)+1)),1)}`,TX.x_f_aktien]);
+  if(b.typ!=="turm") h+=`<div class="fakten">${fak.map(([z,t])=>`<div><b>${z}</b><span>${t}</span></div>`).join("")}</div>`;
+  if(o==="du"){ if(G.aus>S.t) h+=`<p class="rot">${b.typ==="tech"?TX.k3_server_weg:TX.k3_streik_laeuft}</p>`;
     { const rp=k3RenoPreis(b), okR=rp!==null&&S.money+k3KreditFrei()>=rp; if(rp!==null) h+=`<div class="opt ${okR?"":"off"}" ${okR?`data-reno="1"`:""}><div><b>${TX.k3_renovieren}</b><span>${TX.k3_renovieren_d}</span></div><em>${k3Fmt(rp)}</em></div>`; }
     if(b.typ==="werbung"){ const cd=k3Cooldown(S.k3.kampagneT,K3_KAMPAGNE_CD,k3Anz("werbung")); h+=`<div class="opt ${cd?"off":""}" ${cd?"":`data-kamp="1"`}><div><b>${TX.k3_akt_kampagne}</b><span>${cd?TX.k3_noch_s(cd):TX.k3_akt_kampagne_s}</span></div><em></em></div>`; }
     if(b.typ==="zeitung") h+=`<div class="opt" data-zeit="1"><div><b>${TX.k3_akt_schlagzeile}</b><span>${TX.k3_akt_schlagzeile_s}</span></div><em>›</em></div>`;
@@ -117,16 +121,16 @@ function k3GebSheet(id){ reopen=()=>k3GebSheet(id); const b=k3Geb(id), G=S.k3.g[
     if(b.typ==="turm") h+=`<div class="opt" data-bil="1"><div><b>${TX.k3_f_bilanz_titel}</b><span>${TX.k3_f_bilanz_s}</span></div><em>›</em></div>`;
     else h+=`<div class="opt" data-verk="1"><div><b>${TX.k3_verkaufen_80}</b><span>${TX.k3_verkaufen_d}</span></div><em>${k3Fmt(G.wert*0.8)}</em></div>`; }
   else if(b.typ==="turm"&&!(S.k3.auktion&&S.k3.auktion.id===id)) h+=k3FTurmHtml();
-  else if(o&&k3Gesperrt(b)) h+=`<p><b>${TX.k3_wert}</b> ${k3Fmt(G.wert)}</p><p style="color:var(--bad);font-weight:700">${TX.k3_gesperrt(K3_RIVALEN[o].n.split(" ").slice(-1)[0],Math.ceil(G.sperreT-S.t))}</p>`;
+  else if(o&&k3Gesperrt(b)) h+=`<p style="color:var(--bad);font-weight:700">${TX.k3_gesperrt(K3_RIVALEN[o].n.split(" ").slice(-1)[0],Math.ceil(G.sperreT-S.t))}</p>`;
   else if(S.k3.auktion&&S.k3.auktion.id===id){ const A=S.k3.auktion, p=k3Schritt(A.preis), ok=A.fuehrt!=="du"&&S.money+k3KreditFrei()>=p;
-    h+=`<p><b>${TX.k3_wert}</b> ${k3Fmt(G.wert)}</p><p style="color:var(--bad);font-weight:700">${TX.k3_auktion_laeuft}</p>
+    h+=`<p style="color:var(--bad);font-weight:700">${TX.k3_auktion_laeuft}</p>
       <div class="opt ${ok?"":"off"}" ${ok?`data-biet="1"`:""}><div><b>${A.fuehrt==="du"?TX.k3_k_fuehrst_du(k3Fmt(A.preis)):TX.k3_k_bieten(k3Fmt(p))}</b><span></span></div><em>${k3Fmt(p)}</em></div>`; }
   else { const p=k3Preis(b), ok=k3Leistbar(b)&&!S.k3.auktion, kredit=Math.max(0,p-Math.max(0,Math.round(S.money)));
     const d=[]; if(o) d.push(TX.k3_aufschlag_d(k3Dez(k3Aufschlag(),2))); if(k3Skandal(o)) d.push(TX.k3_skandal_billig);
     if(o){ const name=K3_RIVALEN[o].n.split(" ").slice(-1)[0]; d.push(k3RivalMax(o,b,"wehr")>=k3Schritt(p)?TX.k3_wehrt_sich(name,k3Fmt(Math.round(k3RivalMax(o,b,"wehr")/10000)*10000)):TX.k3_wehrt_nicht(name)); }
     if(S.k3.auktion) d.push(TX.k3_erst_auktion);
     if(ok&&kredit>0) d.push(TX.k3_mit_kredit(k3Fmt(kredit))); if(!ok) d.push(TX.k3_fehlt(k3Fmt(p-Math.max(0,S.money)-k3KreditFrei())));
-    h+=`<p><b>${TX.k3_wert}</b> ${k3Fmt(G.wert)}</p><div class="opt ${ok?"":"off"}" ${ok?`data-kauf="1"`:""}><div><b>${o?TX.k3_uebernehmen:TX.k3_kaufen}</b><span>${d.join(" ")}</span></div><em>${k3Fmt(p)}</em></div>`; }
+    h+=`<div class="opt ${ok?"":"off"}" ${ok?`data-kauf="1"`:""}><div><b>${o?TX.k3_uebernehmen:TX.k3_kaufen}</b><span>${d.join(" ")}</span></div><em>${k3Fmt(p)}</em></div>`; }
   openSheet(h,()=>{ const q=s=>document.querySelector(s);
     if(q("[data-kauf]")) q("[data-kauf]").onclick=()=>{ if(k3Uebernehmen(id)){ $("sheet").innerHTML=""; reopen=null; hud(); } };
     if(q("[data-biet]")) q("[data-biet]").onclick=()=>{ k3Bieten(); $("sheet").innerHTML=""; reopen=null; hud(); };

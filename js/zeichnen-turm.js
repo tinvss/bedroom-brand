@@ -3,9 +3,11 @@
 function shoe(x,y,col,sc,high){ sc=sc||1;
   const body=high?`<path d="M-12 3c0-6 1-14 4-16h6l1 7c3 1 7 2 10 4 2 1 3 2 3 3v2h-24z" fill="${col}"/>`:`<path d="M-12 3c0-4 2-9 6-10l5 3c3 1 7 2 10 4 2 1 3 2 3 3v1h-24z" fill="${col}"/>`;
   return `<g transform="translate(${x},${y}) scale(${sc})">${body}<path d="M-12 4h24v3h-24z" fill="#F4F1EA" stroke="#1B1A17" stroke-width=".6"/></g>`; }
+// Leder als Fell mit vier Zipfeln, Gummi als Reifen, Metall als Barren: auch klein zu unterscheiden
+const FELL="M-8 -6q3 2 5.500 .5h5q2.500 1.500 5.500 -.5q1.500 2 -.5 4v4q2 2 .5 4q-3 -2 -5.500 -.5h-5q-2.500 -1.500 -5.500 .5q-1.500 -2 .5 -4v-4q-2 -2 -.5 -4z", FELLP=new Path2D(FELL);
 function itemSvg(k,x,y){
-  if(k==="leder") return `<rect x="${x-8}" y="${y-5}" width="16" height="10" rx="2" fill="var(--leder)"/>`;
-  if(k==="gummi") return `<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="var(--gummi)"/>`;
+  if(k==="leder") return `<path transform="translate(${x},${y})" d="${FELL}" fill="#A5673B"/><path transform="translate(${x},${y})" d="M-5 -2.500q5 -2 10 0" fill="none" stroke="#D49A66" stroke-width="1.400" stroke-linecap="round"/>`;
+  if(k==="gummi") return `<ellipse cx="${x}" cy="${y+1}" rx="9" ry="6" fill="#2B2B2F"/><ellipse cx="${x}" cy="${y-1}" rx="9" ry="5.500" fill="#4A4A52"/><ellipse cx="${x}" cy="${y-1}" rx="3.800" ry="2.200" fill="#1B1A17"/>`;
   if(k==="metall") return `<rect x="${x-7}" y="${y-4}" width="14" height="8" fill="var(--metall)"/>`;
   if(k==="sand") return `<path d="M${x-8} ${y+4}l8-9 8 9z" fill="#D8C08A"/>`;
   if(k==="band") return `<rect x="${x-9}" y="${y-3}" width="18" height="6" rx="2" fill="#8A5A35"/><path d="M${x} ${y-3}v6" stroke="#5E3C20" stroke-width="2"/>`;
@@ -60,9 +62,9 @@ const SCHAFT=new (typeof Path2D!=="undefined"?Path2D:Object)("M-8 4c0-4 2-8 5-9l
 function cShoe(c,x,y,col,sc,high){ c.save(); c.translate(x,y); c.scale(sc,sc); c.fillStyle=col; c.fill(high?SHOE_HIGH:SHOE_LOW);
   c.fillStyle="#F4F1EA"; c.fillRect(-12,4,24,3); c.strokeStyle="#1B1A17"; c.lineWidth=.6; c.strokeRect(-12,4,24,3); c.restore(); }
 function cItem(c,k,x,y){
-  if(k==="leder"){ c.fillStyle="#8A5A35"; c.beginPath(); c.roundRect(x-8,y-5,16,10,2); c.fill(); return; }
-  if(k==="gummi"){ c.fillStyle="#3A3A3A"; c.beginPath(); c.ellipse(x,y,9,5,0,0,7); c.fill(); return; }
-  if(k==="metall"){ c.fillStyle="#6C7A89"; c.fillRect(x-7,y-4,14,8); c.fillStyle="rgba(255,255,255,.3)"; c.fillRect(x-7,y-4,14,2); return; }
+  if(k==="leder"){ c.save(); c.translate(x,y); c.fillStyle="#A5673B"; c.fill(FELLP); c.strokeStyle="#D49A66"; c.lineWidth=1.4; c.beginPath(); c.moveTo(-5,-2.5); c.quadraticCurveTo(0,-4.5,5,-2.5); c.stroke(); c.restore(); return; }
+  if(k==="gummi"){ for(const [f,rx,ry,dy] of [["#2B2B2F",9,6,1],["#4A4A52",9,5.5,-1],["#1B1A17",3.8,2.2,-1]]){ c.fillStyle=f; c.beginPath(); c.ellipse(x,y+dy,rx,ry,0,0,7); c.fill(); } return; }
+  if(k==="metall"){ c.fillStyle="#6C7A89"; c.beginPath(); c.moveTo(x-9,y+5); c.lineTo(x-6,y-1); c.lineTo(x+6,y-1); c.lineTo(x+9,y+5); c.fill(); c.fillStyle="#A9B7C6"; c.beginPath(); c.moveTo(x-6,y-1); c.lineTo(x-4,y-5); c.lineTo(x+4,y-5); c.lineTo(x+6,y-1); c.fill(); return; }
   if(k==="schaft"){ c.save(); c.translate(x,y); c.fillStyle="#C9824A"; c.fill(SCHAFT); c.restore(); return; }
   if(k==="sohle"){ c.fillStyle="#EDEDED"; c.beginPath(); c.roundRect(x-10,y-2,20,5,2); c.fill(); c.strokeStyle="#1B1A17"; c.lineWidth=.6; c.stroke(); return; }
   if(k==="ausr"){ c.strokeStyle="#C98A1B"; c.lineWidth=2.2; c.beginPath(); c.arc(x,y,6,0,7); c.stroke(); c.lineWidth=1.2; c.beginPath(); c.moveTo(x-6,y); c.lineTo(x+6,y); c.moveTo(x,y-6); c.lineTo(x,y+6); c.stroke(); return; }

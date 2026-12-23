@@ -117,27 +117,20 @@ function removeTruck(src){ const i=S.sources.indexOf(src);
   S.trucks=S.trucks.filter(t=>t!==cand); src.trucks--; }
 function fleetSheet(){ reopen=fleetSheet;
   const fc=fleetCost(), steht=S.trucks.filter(t=>t.wait).length, cost=Math.round((fleetUsed()-steht*2/3)*truckUpkeep*60);
-  let h=`${TX.fleet}${fleetUsed()}${TX.of_2}${S.fleet}${TX.slots_taken}${cost}${TX.per_minute_in_total}${steht?", "+steht+TX.of_them_idle_and:""}${TX.every_raw_material_has}${S.lagerCap}${TX.slots_leather}${S.lager.leder}${TX.rubber_2}${S.lager.gummi}${TX.metal_2}${S.lager.metall}.</p>`;
-  if(fleetUsed()>=S.fleet) h+=`${TX.all}${S.fleet}${TX.slots_are_taken_for}`;
-  S.sources.forEach((src,i)=>{ const trs=S.trucks.filter(t=>t.src===i);
-    const st=trs.map(truckState);
-    const status = !trs.length ? TX.no_route : st.includes("voll") ? TX.waiting+(src.k==="leder"?TX.leather:src.k==="gummi"?TX.rubber:TX.metal)+TX.bay_full : TX.driving;
-    const addCost=src.trucks?90:routeCost(src), canAdd=fleetUsed()<S.fleet&&S.money>=addCost;
-    h+=`<div class="frow"><div><b>${src.n||RAW[src.k].n} <span style="font-weight:600">· ${src.k==="metall"?TX.centre:i<2?TX.near:TX.far_out}</span></b><span><span style="color:${/voll|full/.test(status)?"var(--bad)":"inherit"}">${status}</span>${S.uhr?`${TX.x_an_haus}${zielName(src)}</b>`:""}</span></div>
-      <button data-rm="${i}" ${trs.length?"":"disabled"}>−</button><div class="cnt">${trs.length}</div>
-      <button data-ad="${i}" ${canAdd?"":"disabled"} title="${addCost}">+</button></div>`; });
-  const vok=fleetUsed()<S.fleet&&S.money>=150;
-  h+=`${TX.supply_van_brings_gear}${S.vans.length?"":"disabled"}>−</button><div class="cnt">${S.vans.length}</div><button data-va="1" ${vok?"":"disabled"} title="150">+</button></div>`;
-  if(S.uhr){ const lok=S.money>=LIEFER_PREIS&&fleetUsed()<S.fleet;
-    h+=`${TX.van_for_straps_brings}${LIEFER_LADUNG()}${TX.straps_up_per_trip}${(S.liefer2||[]).length?"":"disabled"}>−</button><div class="cnt">${lieferWagen().length}</div>
-      <button data-la="1" ${lok?"":"disabled"} title="${LIEFER_PREIS}">+</button></div>`; }
-  const fok=S.money>=fc;
-  h+=`<div class="opt ${fok?"":"off"}" ${fok?'data-fl="1"':""}${TX.make_fleet_bigger_room}${fc}</em></div>`;
-  const lc=Math.round(300*Math.pow(1.35,Math.max(0,S.lagerCap-40)/20)), lok=S.money>=lc;
-  h+=`<div class="opt ${lok?"":"off"}" ${lok?'data-lg="1"':""}${TX.make_storage_bigger_20}${lc}</em></div>`;
-  const ac=Math.round(250*Math.pow(1.5,(S.ammoCap-60)/40)), aok=S.money>=ac;
-  h+=`<div class="opt ${aok?"":"off"}" ${aok?'data-al="1"':""}${TX.make_gear_store_bigger}${S.ammoCap}${TX.t_40_more_so_the}${ac}</em></div>`;
-  h+=`${TX.plus_on_a_new}`;
+  const voll=fleetUsed()>=S.fleet;
+  let h=`<h3>${TX.x_fuhrpark}</h3><div class="plaetze ${voll?"voll":""}">${S.fleet<=16?Array.from({length:S.fleet},(_,i)=>`<i class="${i<fleetUsed()?"da":""}"></i>`).join(""):""}<span>${TX.x_plaetze(fleetUsed(),S.fleet)}${cost?" · "+TX.x_kosten_min(cost):""}</span></div>`;
+  // Eine Zeile: Bild, Name, Zustand, weniger und mehr. Der Preis steht im Knopf.
+  const zeile=(bild,name,zustand,schlecht,anz,ab,abOk,dazu,dazuOk,preis)=>`<div class="frow fz"><div class="fbild">${bild}</div><div><b>${name}</b><span class="${schlecht?"rot":""}">${zustand}</span></div>
+      <button ${ab} ${abOk?"":"disabled"} aria-label="−">−</button><div class="cnt">${anz}</div><button ${dazu} ${dazuOk?"":"disabled"} aria-label="+">+<small>${preis}</small></button></div>`;
+  S.sources.forEach((src,i)=>{ const trs=S.trucks.filter(t=>t.src===i), wartet=trs.map(truckState).includes("voll");
+    const addCost=src.trucks?90:routeCost(src);
+    h+=zeile(teilBild(src.k),src.n||RAW[src.k].n,(!trs.length?TX.no_route:wartet?TX.x_fach_voll:src.k==="metall"?TX.centre:i<2?TX.near:TX.far_out)+(S.uhr?`${TX.x_an_haus}${zielName(src)}</b>`:""),wartet,
+      trs.length,`data-rm="${i}"`,trs.length,`data-ad="${i}"`,!voll&&S.money>=addCost,addCost); });
+  h+=zeile(teilBild("ausr"),TX.x_versorgung,TX.x_versorgung_s,false,S.vans.length,'data-vr="1"',S.vans.length,'data-va="1"',!voll&&S.money>=150,150);
+  if(S.uhr) h+=zeile(teilBild("band"),TX.x_bandwagen,TX.x_bandwagen_s(LIEFER_LADUNG()),false,lieferWagen().length,'data-lr="1"',(S.liefer2||[]).length,'data-la="1"',!voll&&S.money>=LIEFER_PREIS,LIEFER_PREIS);
+  const fok=S.money>=fc, lc=Math.round(300*Math.pow(1.35,Math.max(0,S.lagerCap-40)/20)), lok=S.money>=lc, ac=Math.round(250*Math.pow(1.5,(S.ammoCap-60)/40)), aok=S.money>=ac;
+  const mehr=(ok,attr,titel,text,preis)=>`<div class="opt knopf ${ok?"":"off"}" ${ok?attr:""}><b>${titel}</b><span>${text}</span><em>${preis.toLocaleString(TX.en_us)}</em></div>`;
+  h+=`<div class="mreihe">${mehr(fok,'data-fl="1"',TX.x_mehr_wagen,`${S.fleet} › ${S.fleet+1}`,fc)}${mehr(lok,'data-lg="1"',TX.x_mehr_lager,`${S.lagerCap} › ${S.lagerCap+20}`,lc)}${mehr(aok,'data-al="1"',TX.x_mehr_ausr,`${S.ammoCap} › ${S.ammoCap+40}`,ac)}</div>`;
   openSheet(h,()=>{
     document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ removeTruck(S.sources[+b.dataset.rm]); fleetSheet(); });
     document.querySelectorAll("[data-ad]").forEach(b=>b.onclick=()=>{ const src=S.sources[+b.dataset.ad], c=src.trucks?90:routeCost(src); if(S.money<c) return; S.money-=c; addTruck(src); fleetSheet(); });

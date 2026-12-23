@@ -55,7 +55,8 @@ function keller(c,W,Y){ c.fillStyle="#6A4634"; c.fillRect(22,Y,456,KELLER-4); c.
 
 /* ---------- Maschinen ---------- */
 // Alle stehen mit dem Fuß bei 0/0 hinter dem Band, etwa 50 breit und 62 hoch. p ist der Fortschritt von 0 bis 1.
-const MFARBE={cut:["#2FA39A","#1F7C75"],press:["#5B78D6","#3F59AE"],seal:["#E9B63A","#BF8D1C"],equip:["#E08A3C","#B3651F"],lab:["#8D6AD0","#6A4BAA"]};
+const MFARBE={cut:["#2FA39A","#1F7C75"],press:["#5B78D6","#3F59AE"],seal:["#E9B63A","#BF8D1C"],equip:["#E08A3C","#B3651F"],lab:["#8D6AD0","#6A4BAA"],
+  giess:["#C8553A","#96391F"],ofen:["#4E8FB5","#356B8C"],fein:["#C79A3B","#96702A"],werk:["#3F8F7A","#2B6B5A"],atelier:["#8D6AD0","#6A4BAA"],zert:["#E9B63A","#BF8D1C"]};
 const dunkler=(h,f)=>{ const n=parseInt(h.slice(1),16); return `rgb(${[16,8,0].map(s=>Math.round(((n>>s)&255)*f)).join()})`; };
 function kasten(c,x,y,w,h,f,d,r){ rund(c,x,y,w,h,r||6,f); c.save(); c.clip(); c.fillStyle=d; c.fillRect(x+w*.78,y,w*.22,h); c.fillRect(x,y+h-4,w,4); c.fillStyle="rgba(255,255,255,.32)"; c.fillRect(x,y,w,3); c.restore(); }
 function maschine(c,m,W,p){ const t=animT, an=m.busy, w=an?Math.sin(t*30)*.35:0;
@@ -77,6 +78,20 @@ function maschine(c,m,W,p){ const t=animT, an=m.busy, w=an?Math.sin(t*30)*.35:0;
     c.fillStyle="#FFF6E4"; c.beginPath(); c.moveTo(0,-20); c.lineTo(8,-17); c.lineTo(8,-11); c.quadraticCurveTo(7,-6,0,-3); c.quadraticCurveTo(-7,-6,-8,-11); c.lineTo(-8,-17); c.fill(); }
   else if(m.t==="lab"){ kasten(c,-24,-20,48,20,f,d); rund(c,-22,-49,20,24,3,"#3A2F5C"); c.strokeStyle="#7CE0A6"; c.lineWidth=1.8; c.beginPath(); for(let k=0;k<=7;k++) c.lineTo(-20+k*2.3,-37+Math.sin(k*1.5+(an?t*7:0))*5); c.stroke(); rund(c,-14,-25,4,5,1,"#7C8798");
     c.fillStyle="rgba(255,255,255,.75)"; c.beginPath(); c.moveTo(7,-52); c.lineTo(15,-52); c.lineTo(15,-42); c.lineTo(23,-22); c.lineTo(-1,-22); c.lineTo(7,-42); c.fill(); c.fillStyle="#F06FA8"; c.beginPath(); c.moveTo(4,-33); c.lineTo(18,-33); c.lineTo(22,-23); c.lineTo(0,-23); c.fill(); if(an) for(let k=0;k<3;k++){ const q=(t*.9+k/3)%1; c.globalAlpha=1-q; kreis(c,11+Math.sin(k*3+t*3)*3,-34-q*22,2,"#F06FA8"); } c.globalAlpha=1; }
+  // Kapitel 2: jede Maschine zeigt, was in ihr passiert
+  else if(m.t==="giess"){ // Ein Tiegel kippt glühendes Metall in die Form
+    const k=an?.25+Math.max(0,Math.sin(t*2))*.75:0; rund(c,-22,-62,5,46,2,"#A9B2C1"); rund(c,-22,-62,34,5,2,"#A9B2C1"); c.save(); c.translate(2,-46); c.rotate(k*.8); c.fillStyle="#4A4A52"; c.beginPath(); c.moveTo(-12,-9); c.lineTo(12,-9); c.lineTo(8,8); c.lineTo(-8,8); c.fill(); rund(c,-11,-11,22,5,2,"#FF9A3D"); c.restore();
+    if(k>.5) rund(c,11,-42,3.5,22,1,"#FFB84D"); kasten(c,-24,-20,48,20,f,d); rund(c,2,-24,18,7,2,"#3A3A3A"); rund(c,5,-23,12,3,1,an?"#FF9A3D":"#6B6F7B"); }
+  else if(m.t==="ofen"){ // Kuppelofen, vorn glüht die Glaskugel
+    c.fillStyle=f; c.beginPath(); c.moveTo(-24,0); c.lineTo(-24,-28); c.arc(0,-28,24,Math.PI,0); c.lineTo(24,0); c.fill(); c.fillStyle=d; c.fillRect(13,-28,11,28); rund(c,-6,-64,12,14,2,"#7C8798"); c.fillStyle="#3A2418"; c.beginPath(); c.moveTo(-14,-7); c.lineTo(-14,-22); c.arc(0,-22,14,Math.PI,0); c.lineTo(14,-7); c.fill();
+    c.globalAlpha=an?.75+Math.sin(t*7)*.25:.35; kreis(c,0,-17,10,"#FF8A3D"); kreis(c,0,-16,6,"#FFE07A"); c.globalAlpha=1; kreis(c,0,-19,5.5,"rgba(190,230,245,.85)"); }
+  else if(m.t==="fein"||m.t==="werk"){ // Zahnräder: eins wird gefräst, drei werden ein Uhrwerk
+    const rad=(x,y,r,z,w,fa)=>{ c.save(); c.translate(x,y); c.rotate(w); c.fillStyle=fa; for(let q=0;q<z;q++){ c.rotate(Math.PI*2/z); c.fillRect(-r*.16,-r*1.28,r*.32,r*.5); } kreis(c,0,0,r,fa); kreis(c,0,0,r*.38,"#FFF6E4"); c.restore(); }, a=an?t*1.8:0;
+    kasten(c,-24,-22,48,22,f,d); if(m.t==="fein"){ rad(-4,-40,14,10,a,"#E9B63A"); rund(c,16,-62,5,42,2,"#A9B2C1"); rund(c,8,-46+(an?Math.sin(t*6)*3:0),14,6,2,"#7C8798"); }
+    else { kreis(c,0,-41,22,"#FFF6E4"); rad(-7,-45,9,9,a,"#E9B63A"); rad(9,-38,7,7,-a*1.28,"#C98A1B"); rad(-3,-28,5,6,-a*1.8,"#A9742A"); } }
+  else if(m.t==="atelier"){ // Zeichentisch mit Lampe, die Uhr liegt darauf
+    rund(c,-20,-20,4,20,1,"#8A5A35"); rund(c,16,-20,4,20,1,"#8A5A35"); c.save(); c.translate(0,-28); c.rotate(-.12); rund(c,-24,-16,48,30,4,f); rund(c,-20,-13,40,24,2,"#FFF6E4"); c.restore(); kreis(c,-1,-29,8,"#2B2A26"); kreis(c,-1,-29,6,"#FFF6E4"); const w1=an?t*2:0; linie(c,"#2B2A26",1.4,-1,-29,-1+Math.sin(w1)*4.5,-29-Math.cos(w1)*4.5);
+    linie(c,"#5A6172",2.6,18,-42,20,-58,8,-62); c.fillStyle="#E4572E"; c.beginPath(); c.moveTo(1,-56); c.lineTo(6,-65); c.lineTo(13,-60); c.fill(); }
   else { kasten(c,-24,-58,48,58,f,d,9); kreis(c,0,-34,19,"#E9B63A"); kreis(c,0,-34,16,"#FFF6E4"); cIcon(c,m.t,0,-34,"#43356A",m.t==="werkstatt"?(S.mw&&S.mw.phase==="bau"):an); }
   c.restore();
   if(an){ rund(c,-18,-6,36,4,2,"rgba(0,0,0,.28)"); rund(c,-18,-6,Math.max(4,36*p),4,2,"#fff"); } }
