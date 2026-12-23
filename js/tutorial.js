@@ -46,7 +46,8 @@ function rectOf(st){
 }
 function tutUpdate(){
   const ring=$("tutRing"), box=$("tutBox");
-  if(!tutOn||$("overlay").innerHTML){ ring.style.display="none"; box.style.display="none"; document.documentElement.style.removeProperty("--fensterhoch"); return; }
+  if(!tutOn||$("overlay").innerHTML||document.querySelector("#sheet [data-still]")){   // Trophäen und neues Spiel: da redet das Tutorial nicht hinein
+    ring.style.display="none"; box.style.display="none"; document.documentElement.style.removeProperty("--fensterhoch"); return; }
   while(tutQ.length&&tutQ[0].done&&tutQ[0].done()) tutQ.shift();
   let st=tutQ[0];
   if(!st){ st=TUT[tutI]; while(st&&st.done&&st.done()){ tutI++; st=TUT[tutI]; } }
