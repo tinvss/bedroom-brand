@@ -28,9 +28,10 @@ function dach(c,y,name,arbeitet){
   // Schornstein, der raucht, wenn unten gearbeitet wird
   rund(c,384,y-52,24,46,2,"#8F4634"); rund(c,380,y-56,32,8,2,"#A9573F");
   if(arbeitet) for(let k=0;k<3;k++){ const p=(animT*.35+k/3)%1; c.globalAlpha=.5*(1-p); kreis(c,397+Math.sin(p*5+k)*6+p*12,y-60-p*42,5+p*9,"#fff"); } c.globalAlpha=1;
-  c.fillStyle="#B9503A"; c.beginPath(); c.moveTo(4,y); c.lineTo(222,y-60); c.quadraticCurveTo(250,y-67,278,y-60); c.lineTo(496,y); c.closePath(); c.fill();
+  const D=dachFarbe(); c.fillStyle=D.f; c.beginPath(); c.moveTo(4,y); c.lineTo(222,y-60); c.quadraticCurveTo(250,y-67,278,y-60); c.lineTo(496,y); c.closePath(); c.fill();
   c.save(); c.clip(); c.strokeStyle="rgba(90,25,15,.22)"; c.lineWidth=1.6; for(let r=0;r<6;r++) for(let x=(r%2)*11-10;x<VW;x+=22){ c.beginPath(); c.arc(x+11,y-62+r*11,11,0,Math.PI); c.stroke(); } c.fillStyle="rgba(255,255,255,.1)"; c.fillRect(0,y-70,250,72); c.restore();
-  rund(c,0,y-4,VW,9,4,"#8C3827");
+  if(D.sterne) for(let k=0;k<16;k++){ const x=70+(k*83)%360, h=60-Math.abs(x-250)*.24; c.globalAlpha=.5+.5*Math.sin(animT*2+k*1.7); kreis(c,x,y-8-(k*37%100)/100*(h-14),1.7,"#FFE79A"); } c.globalAlpha=1;
+  rund(c,0,y-4,VW,9,4,D.d);
   c.font=`800 15px ${SCHRIFT}`; const w=Math.max(118,c.measureText(name).width+40); rund(c,250-w/2+2,y-37,w,27,8,"rgba(60,15,5,.35)"); rund(c,250-w/2,y-40,w,27,8,"#FFF6E4");
   c.fillStyle="#C8412A"; c.textAlign="center"; c.fillText(name,250,y-21); }
 const WAND=[["#FBEBD0","#F0D9B4"],["#DCEFE6","#C3DFD2"],["#E9E2F6","#D5CAEA"],["#FCE0D2","#F2C8B4"],["#DCEBF7","#C2D9EC"],["#F6EBC8","#E8D6A0"]];
