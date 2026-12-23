@@ -11,6 +11,7 @@ Hier liegt der fertige Stand zum Testen. Kein Build-Schritt, die Seiten laufen d
 - `text/en.js`, `text/de.js`: alle Texte, im Code als `TX.name`
 - `js/`: der Code, für beide Sprachen gemeinsam, in Ladereihenfolge in den HTML-Dateien
 - `css/spiel.css`: das Aussehen
+- `app/`, `sw.js`: Symbol und Beschreibung für den Startbildschirm, Vorrat für das Spielen ohne Netz
 
 Nach einer Änderung an `js/`, `text/` oder `css/` die Zahl hinter `?v=` in beiden HTML-Dateien hochzählen,
 sonst zeigen Handys eine Weile noch die alte Fassung.
