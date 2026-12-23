@@ -99,5 +99,5 @@ function k3Tutorial(){ if(S.k3.seen.tut) return; S.k3.seen.tut=true; tutOn=true;
   tutQ.push({id:"k3a", k3:()=>erstes().id, opt:"[data-kauf]", t:agentur?TX.k3_tut_1_agentur:TX.k3_tut_1, optT:TX.k3_tut_1b, done:()=>k3Meine().length>0},
     {id:"k3b", k3:()=>(k3Meine()[0]||erstes()).id, info:true, t:TX.k3_tut_2},
     {id:"k3c", el:()=>$("k3status"), info:true, t:TX.k3_tut_3},
-    {id:"k3d", el:()=>$("k3aktionen"), info:true, t:agentur?TX.k3_tut_4_agentur:TX.k3_tut_4},
+    {id:"k3d", el:()=>$("k3tAkt"), info:true, t:agentur?TX.k3_tut_4_agentur:TX.k3_tut_4},
     {id:"k3e", el:()=>$("k3tPar"), t:TX.k3_tut_5, done:()=>S.k3.ansicht==="par"}); S.k3.seen.parHinweis=true; }

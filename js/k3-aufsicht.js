@@ -38,7 +38,7 @@ function k3AGala(){ const A=k3A(), c=k3AGalaPreis(); if(A.klopf||A.v<1||S.money<
 // ---------- Anzeige ----------
 // Der Balken unter dem Hype. Er erscheint erst, wenn dich jemand im Auge hat.
 function k3ABalken(){ const el=$("k3aufsicht"), A=k3A(); if(A.v>=5) A.da=true;
-  el.style.display=A.da?"":"none"; if(!A.da) return;
+  const zeigen=A.v>=25||A.klopf||k3AZu(); el.style.display=zeigen?"":"none"; if(!zeigen) return;   // solange alles ruhig ist, braucht der Balken keinen Platz
   if(!el.dataset.da){ el.dataset.da="1"; el.innerHTML=`<div class="k3h"><b>${TX.k3_a_balken}</b><div class="bar"><i id="k3ab"></i></div></div><span id="k3ax"></span>`; el.onclick=k3ASheet; }
   $("k3ab").style.width=A.v+"%"; $("k3ab").style.background=A.v>=75?"var(--bad)":A.v>=40?"#F2B441":"#6C7A89";
   const zu=k3AZu(), t=A.klopf?TX.k3_a_stand_klopft:zu?TX.k3_a_stand_zu(zu):A.v>=75?TX.k3_a_stand_heiss:A.v>=40?TX.k3_a_stand_warm:TX.k3_a_stand_ruhig;

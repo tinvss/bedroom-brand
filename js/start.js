@@ -18,9 +18,8 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
   $("tTurm").onclick=()=>switchView("turm"); $("tStadt").onclick=()=>switchView("stadt");
   $("tForsch").onclick=()=>{ if(S.uhr&&S.haus==="uhren") forschungSheet2(); else if(S.uhr) openSheet(`${TX.research_complete_sohle_has}`); else if(S.floors.length>=3) researchSheet(); else openSheet(`${TX.research_research_opens_once}`); };
   $("pause").onclick=()=>{ paused=!paused; setPauseUI(); pausenLeiste(paused); };
-  $("tip").onclick=()=>$("tip").classList.toggle("auf");   // Tipp auf den Melder zeigt den Rest
-  $("fleet").onclick=fleetSheet; $("resbar").onclick=()=>$("tForsch").onclick(); $("stock").onclick=overview;
-  tippe(tcv,(cx,cy)=>{ const r=tcv.getBoundingClientRect(), x=(cx-r.left)/TS, y=(cy-r.top)/TS;
+  $("fleet").onclick=fleetSheet; $("tSchuhe").onclick=schuheSheet; $("auftrag").onclick=auftragSheet; $("melder").onclick=()=>$("tip").classList.toggle("auf");
+  tippe(tcv,(cx,cy)=>{ const r=tcv.getBoundingClientRect(), x=(cx-r.left)/TS+TVX, y=(cy-r.top)/TS-TVY;
     for(let k=hits.length-1;k>=0;k--){ const h=hits[k]; if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){ h.act(); return; } } });
   tippe(cv,(cx,cy)=>{ const r=cv.getBoundingClientRect(), y=(cy-r.top)/T-TOPR();
     if(y<0&&zoneState()!=="open"){ zoneTap(); return; }
@@ -28,8 +27,9 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
   addEventListener("resize",()=>{ if(S.k3){ k3Groesse(); if(S.k3.ansicht==="par") k3PGroesse(); } else if(view==="stadt") size(); });
   k3Eingaben(); k3PEingaben();
   pruefeSpeicher(); gefuehlStart(); setPauseUI();
-  // Die Reiter kleben direkt unter der Kopfzeile, deren Höhe hängt an Schrift und Zifferngröße
-  if(window.ResizeObserver) new ResizeObserver(()=>document.documentElement.style.setProperty("--kopfhoch",$("kopf").offsetHeight+"px")).observe($("kopf"));
+  // Ziel und Hinweise sitzen direkt unter der Kopfzeile, deren Höhe hängt an Schrift und Zifferngröße
+  if(window.ResizeObserver){ const D=document.documentElement.style, ro=new ResizeObserver(()=>{ D.setProperty("--kopfhoch",$("kopf").offsetHeight+"px"); D.setProperty("--oben",obenFrei()+"px"); D.setProperty("--untenhoch",$("unten").offsetHeight+"px"); });
+    ["kopf","hud2","unten"].forEach(k=>ro.observe($(k))); }
   addEventListener("pointerdown",()=>{ pressing=true; if(speicherGeht===false) speicherFreigeben(); },true); const loslassen=()=>setTimeout(()=>pressing=false,120); addEventListener("pointerup",loslassen,true); addEventListener("pointercancel",loslassen,true);
   let acc=0,last=performance.now(),ui=0,saveT=0;
   (function loop(now){ const dt=Math.min(0.25,(now-last)/1000); last=now;

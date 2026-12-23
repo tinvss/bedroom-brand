@@ -36,8 +36,6 @@ html,body{margin:0; background:var(--bg); color:var(--ink); font-family:"Archivo
 #haeuser button.on{background:var(--ink); color:var(--card); border-color:var(--ink)}
 #haeuser button.zeig{border-color:var(--bad); animation:zg 1.1s ease-in-out infinite}
 #haeuser button i{font-style:normal; color:var(--bad); margin-left:5px}
-.stock{font-size:12px; color:var(--soft); margin:0 2px 4px; padding:7px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:30px}
-.stock b{color:var(--ink); font-weight:800}
 svg.house{width:100%; height:auto; display:block}
 canvas{display:block; width:100%; border-radius:12px}
 .hand{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:8px}
@@ -103,10 +101,6 @@ canvas{display:block; width:100%; border-radius:12px}
 #tutBox .row{display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:10px}
 #tutBox button{appearance:none; font:inherit; font-weight:800; font-size:13px; border:0; border-radius:9px; padding:13px 18px; min-height:44px; cursor:pointer; background:#F2B441; color:#1B1A17}
 #tutBox a{color:#ABA394; font-size:12px; cursor:pointer; text-decoration:underline}
-#resbar{cursor:pointer; margin:-2px 0 8px}
-#resbar .rb{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 10px; min-height:44px; font-size:12.5px}
-#resbar .rb b{font-weight:800; white-space:nowrap} #resbar .bar{flex:1; height:8px; background:var(--line); border-radius:5px; overflow:hidden}
-#resbar .bar i{display:block; height:100%; background:#7B5BC0} #resbar .eta{color:var(--soft); white-space:nowrap} #resbar .eta.bad{color:var(--bad); font-weight:700}
 #alarm{position:fixed; left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom,0px)); max-width:496px; margin:0 auto; z-index:24; display:none}
 #alarm .ab{display:flex; align-items:center; justify-content:space-between; gap:10px; background:#B8432F; color:#fff; border-radius:14px; padding:12px 14px;
   box-shadow:0 8px 30px rgba(0,0,0,.3); cursor:pointer; border:3px solid #B8432F; animation:ap 1s ease-in-out infinite}
@@ -216,12 +210,6 @@ body.k3 #app{padding-bottom:180px}
 
 /* Sonderaufträge */
 #auftrag:empty{display:none}
-.auf{display:flex; align-items:center; gap:11px; height:88px; margin-top:10px; padding:8px 11px; background:var(--card); border:2px solid #F2B441; border-radius:12px; overflow:hidden}
-.auf.leer{border:1px solid var(--line)} .auf.an{border-color:var(--money)}
-.auf svg{flex:none} .auf .txt{flex:1; min-width:0} .auf b{font-weight:800; font-size:14px} .auf .txt>span{display:block; font-size:12.5px; line-height:1.35; color:var(--soft)}
-.auf .bar{height:7px; margin-top:5px; background:var(--line); border-radius:5px; overflow:hidden} .auf .bar i{display:block; height:100%; background:var(--money); transition:width .3s}
-.auf .re{flex:none; display:flex; flex-direction:column; align-items:center; gap:4px} .auf em{font-style:normal; font-weight:800; font-size:13px; font-variant-numeric:tabular-nums} .auf em.knapp{color:var(--bad)}
-.auf button{appearance:none; font:inherit; font-weight:800; font-size:13px; min-height:44px; padding:0 12px; border:0; border-radius:9px; background:var(--ink); color:var(--card); cursor:pointer} .auf button:active{transform:scale(.96)}
 .stern{letter-spacing:1px} .stern i{font-style:normal; color:var(--line)} .stern i.an{color:#F2B441}
 @media (max-width:350px){ .auf{gap:8px; padding:8px} .auf .txt>span{font-size:11.5px} .auf button{padding:0 9px} }
 /* Kapitel 3: Etappen, Ereignisse, Abgänge */
@@ -240,3 +228,112 @@ body.k3 #app{padding-bottom:180px}
 .k3karte.ere{border-color:#7CE0A6} .k3karte button.still{background:#4A4843; color:#FBF8F2} .k3karte .txt span span{opacity:1; font-weight:700}
 /* Ist ein Fenster offen, steht nur die dringendste Karte da, und zwar oben. Das Fenster lässt ihr Platz. */
 body.k3blatt #k3karten{bottom:auto; top:66px} body.k3blatt .k3karte:not(:first-child){display:none} body.k3blatt .sheet .in{max-height:calc(100vh - 210px)}
+/* ================= Neue Oberfläche ================= */
+:root{ --bg:#F4ECDD; --card:#FFFDF8; --line:#E3D8C4; --soft:#6F675A; --akzent:#E4572E; --tief:#B53F1C }
+.pz{border-radius:12px; box-shadow:0 3px 0 rgba(0,0,0,.28)} #ton{box-shadow:0 3px 0 var(--line)}
+.pz:active, .tab:active, .m button:active, .box button:active, .hand button:active{transform:translateY(2px); box-shadow:none}
+#money{padding:7px 10px 6px 33px; border-radius:12px} #money::before{left:8px!important; top:7px!important}
+#pairs, #ammo{padding-left:25px} #money, #pairs, #ammo{ position:relative} #money::before, #pairs::before, #ammo::before{content:""; position:absolute; left:0; top:-1px; width:20px; height:20px; background:center/contain no-repeat}
+#money::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='11' r='8.6' fill='%23C98A1B'/%3E%3Ccircle cx='10' cy='9.4' r='8.6' fill='%23F2B441'/%3E%3Ccircle cx='10' cy='9.4' r='5.4' fill='none' stroke='%23C98A1B' stroke-width='1.6'/%3E%3C/svg%3E")}
+#pairs::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -11 26 22'%3E%3Cpath d='M-12 3c0-4 2-9 6-10l5 3c3 1 7 2 10 4 2 1 3 2 3 3v1h-24z' fill='%23E4572E'/%3E%3Crect x='-12' y='4' width='24' height='3.6' rx='1' fill='%231B1A17'/%3E%3C/svg%3E")}
+#ammo::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -11 20 22'%3E%3Cpath d='M0-10l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11v-6z' fill='%23C98A1B'/%3E%3C/svg%3E")}
+body.k3 #money{padding-left:9px} body.k3 #pairs, body.k3 #ammo{padding-left:0} body.k3 #money::before, body.k3 #pairs::before, body.k3 #ammo::before{display:none}
+@media (max-width:350px){ #money{padding-left:9px} #pairs, #ammo{padding-left:0} #money::before, #pairs::before, #ammo::before{display:none} }
+.tabs, .k3tabs{background:#E6DAC5; border-radius:14px; padding:4px; gap:4px}
+.tab, .k3tabs .tab{border:0; background:transparent; border-radius:11px; padding:11px 8px} .tab.on, .k3tabs .tab.on{background:var(--ink); box-shadow:0 2px 6px rgba(0,0,0,.22)}
+@media (min-height:640px){ .tabs{background:#E6DAC5; padding:4px; margin:0 0 8px; box-shadow:0 -3px 0 var(--bg),0 4px 8px -4px rgba(60,40,10,.25)} }
+canvas{border-radius:16px} #tc, #c, #k3c, #k3pc{box-shadow:0 3px 12px rgba(70,45,10,.16)}
+.tip, .m, .fleet, .hand, #resbar .rb, #k3status, #k3etappe button, #k3rivalen button{border-radius:14px; box-shadow:0 1px 0 var(--line)}
+.m button, .fleet em, .tip button{border-radius:10px} .m button:not(:disabled){background:var(--akzent); color:#fff; box-shadow:0 3px 0 var(--tief)} .m button:disabled{background:#DDD2BE; color:#6F675A; opacity:1}
+.sheet .in{border-radius:22px 22px 0 0; padding-top:20px} .sheet .in::before{content:""; display:block; width:40px; height:4px; border-radius:4px; background:var(--line); margin:-10px auto 10px}
+.opt{border-radius:14px; background:#FBF5E9; box-shadow:0 2px 0 var(--line)} .opt em{background:#E3F1E8; border-radius:9px; padding:5px 9px} .opt.off em, .opt em:empty{background:none}
+.opt.haupt{background:var(--akzent); border-color:var(--akzent); color:#fff; box-shadow:0 3px 0 var(--tief)} .opt.haupt em{background:none; color:#fff; font-size:20px; padding:0}
+.box{border-radius:20px} .box button{background:var(--akzent); color:#fff; border-radius:13px; padding:15px; font-weight:800; font-size:15px; box-shadow:0 4px 0 var(--tief)} .box button[style*="background:none"]{box-shadow:none}
+/* Ziel */
+#ziel:not(:empty){margin-bottom:8px}
+#ziel button{appearance:none; font:inherit; width:100%; min-height:52px; display:flex; align-items:center; gap:10px; padding:8px 12px; text-align:left; border:0; border-radius:14px; background:#2B2450; color:#fff; cursor:pointer}
+#ziel button>i{flex:none; width:30px; height:30px; border-radius:50%; background:#F2B441; color:#2B2450; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:800}
+#ziel span{flex:1; min-width:0} #ziel small{display:block; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#BFB3E6} #ziel b{display:block; font-size:14.5px; line-height:1.2}
+#ziel s{display:block; height:5px; border-radius:4px; margin-top:5px; background:rgba(255,255,255,.18); text-decoration:none; overflow:hidden} #ziel s u{display:block; height:100%; background:#F2B441; border-radius:4px}
+#ziel em{font-style:normal; font-weight:800; font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums; background:rgba(255,255,255,.14); border-radius:9px; padding:6px 9px}
+#ziel .da{background:#F2B441; color:#2B2450; animation:zhopp 1.2s ease-in-out infinite} #ziel .da small{color:#7A5310} #ziel .da em{background:#2B2450; color:#fff} #ziel .da>i{background:#fff}
+@keyframes zhopp{0%,100%{box-shadow:0 0 0 0 rgba(242,180,65,.6)}50%{box-shadow:0 0 0 5px rgba(242,180,65,.25)}} body.k3 #ziel{display:none}
+.zweg{display:flex; gap:4px; margin:14px 0 4px} .zweg i{flex:1; height:7px; border-radius:4px; background:var(--line)} .zweg i.an{background:var(--money)} .zweg i.dran{background:#F2B441} .sheet p.zzahl{font-size:12px; margin-bottom:12px}
+.gz{display:flex; gap:12px; align-items:center; padding:9px 0; border-top:1px solid var(--line)} .gz b{display:block; font-size:14.5px} .gz span{font-size:12.5px; color:var(--soft); line-height:1.4}
+/* Am Anfang nur das Nötigste */
+body.anfang #market, body.anfang #tip, body.anfang #tForsch, body.ohneausr #ammo, body.ohnestadt .tabs{display:none} body.anfang .tabs{grid-template-columns:1fr 1fr}
+body.k3 #ammo{display:block!important}
+.hand.naeh{display:block; padding:12px} .naeh .oben{display:flex; align-items:center; gap:14px; margin-bottom:12px} .naeh svg{width:108px; height:76px; flex:none} .naeh svg.hopp{animation:hopp .5s ease-out} @keyframes hopp{0%{transform:none}35%{transform:translateY(-12px) rotate(-7deg) scale(1.1)}100%{transform:none}}
+.naeh .stiche{display:flex; gap:5px; margin-bottom:7px} .naeh .stiche i{width:16px; height:7px; border-radius:4px; background:var(--line)} .naeh .stiche i.an{background:var(--akzent)}
+.naeh span{font-size:12.5px; line-height:1.35; display:block} .hand.naeh button{width:100%; font-size:19px; padding:17px; border-radius:15px; box-shadow:0 5px 0 var(--tief)} .hand.naeh button:active{transform:translateY(4px); box-shadow:0 1px 0 var(--tief)}
+/* Tutorial */
+#tutBox{border-radius:18px; background:#2B2450} #tutBox .st{display:flex; align-items:center; gap:8px} #tutBox .pkt{display:inline-flex; gap:4px} #tutBox .pkt i{width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.25)} #tutBox .pkt i.an{background:#7CE0A6} #tutBox .pkt i.dran{background:#F2B441}
+#tutBox a{color:#BFB3E6} #tutRing{border-width:4px; border-radius:16px}
+/* Titelbild */
+.titel{position:fixed; inset:0; z-index:40; background:#211B3D; display:flex; flex-direction:column; color:#fff} .titel>svg{flex:1 1 0; min-height:0; width:100%; display:block}
+.titel .tt{flex:none; padding:18px 22px calc(18px + env(safe-area-inset-bottom,0px)); text-align:center; max-width:460px; width:100%; margin:0 auto} .titel h1{margin:0 0 6px; font-size:clamp(30px,10vw,42px); font-weight:800; letter-spacing:-.02em; line-height:1}
+.titel p{margin:0 auto 16px; font-size:15px; line-height:1.4; color:#D9D0F2; max-width:330px} .titel .tw{display:flex; justify-content:center; align-items:flex-start; gap:10px; margin-bottom:18px} .titel .tw div{width:84px; font-size:12.5px; font-weight:700} .titel .tw span{display:block; margin-top:4px} .titel .tw>b{margin-top:9px; font-size:22px; color:#8F83C2}
+.titel button{appearance:none; font:inherit; font-weight:800; font-size:19px; width:100%; border:0; border-radius:16px; padding:17px; background:var(--akzent); color:#fff; box-shadow:0 5px 0 var(--tief); cursor:pointer} .titel button:active{transform:translateY(4px); box-shadow:none} .titel a{display:inline-block; margin-top:12px; padding:8px; font-size:13px; color:#BFB3E6}
+@media (max-height:620px){ .titel .tw{display:none} .titel p{margin-bottom:12px} }
+@media (prefers-reduced-motion:reduce){ #ziel .da, .naeh svg.hopp{animation:none} }
+/* Schmale Handys: Bilder in der Kopfzeile nur, solange die Ausrüstung noch fehlt, und kürzere Lagerzeile */
+@media (max-width:430px){ body:not(.ohneausr) #pairs, body:not(.ohneausr) #ammo{padding-left:0} body:not(.ohneausr) #pairs::before, body:not(.ohneausr) #ammo::before{display:none} }
+@media (max-height:640px){ #ziel button{min-height:44px; padding:5px 10px} .naeh .oben{margin-bottom:8px} .naeh svg{width:84px; height:58px} }
+#tutBox.ohneende #tutEnd{visibility:hidden}
+/* Schließen bleibt in langen Fenstern immer erreichbar, auch ohne Scrollen */
+.sheet .in{scroll-padding-bottom:76px; padding-bottom:0}
+.sheet .close{position:sticky; bottom:calc(14px + env(safe-area-inset-bottom,0px)); margin-bottom:calc(14px + env(safe-area-inset-bottom,0px)); background:var(--card); box-shadow:0 0 0 14px var(--card)}
+
+/* ================= Bild zuerst ================= */
+/* Turm, Stadt und Skyline füllen das ganze Bild. Darüber schweben nur Geld und Ziel, darunter die Leiste. */
+:root{ --nacht:#2B2450 }
+html,body{background:#6B6F7B; overscroll-behavior:none} #app{padding:0; position:relative}
+canvas, #tc, #c, #k3c, #k3pc{border-radius:0; box-shadow:none}
+.top{position:fixed; left:0; right:0; max-width:520px; margin:0 auto; background:none; padding:calc(10px + env(safe-area-inset-top,0px)) 10px 6px; align-items:center; justify-content:flex-start; pointer-events:none} .top>*{pointer-events:auto}
+.top .n{background:var(--card); border:0; border-radius:15px; height:44px; padding:0 14px 0 40px; display:flex; align-items:center; font-size:21px; box-shadow:0 3px 0 rgba(43,36,80,.18)}
+#money::before{left:11px!important; top:12px!important} #ammo::before, #pairs::before{left:11px; top:12px} .top .n small{font-size:13px} .top .lang .n, .top.lang .n{font-size:17px}
+#pairs, body:not(.instadt) #ammo, body.ohneausr #ammo{display:none} body.k3 #ammo{display:none!important}
+body.k3 #pairs{display:flex; padding-left:14px; font-size:17px} body.k3 #pairs u{display:inline; margin:0 0 0 5px; font-size:11px; letter-spacing:0; text-transform:none} body.k3 #money{padding-left:40px} body.k3 #money::before{display:block}
+@media (max-width:350px){ .top .n{font-size:18px; padding:0 10px 0 34px} #money::before{display:block; left:8px!important} #ammo::before{display:block; left:8px} body.k3 #money{font-size:15px; padding-left:33px} body.k3 #pairs{font-size:14px; padding-left:10px} .top #money{padding-left:34px} #hud2{gap:5px} }
+@media (max-width:430px){ body:not(.ohneausr) #ammo{padding-left:38px} body:not(.ohneausr) #ammo::before{display:block} }
+.kn{margin-left:auto} .kn .pz{height:44px; min-height:44px; border-radius:15px; background:var(--card); color:var(--nacht); box-shadow:0 3px 0 rgba(43,36,80,.18)} .kn .pz.on{background:var(--money); color:#fff}
+#ton{display:none; border:0} body.paused #ton{display:flex}
+#melder{display:none; background:#D6452E; color:#fff; font-size:21px} #melder.an{display:flex} #melder.neu{animation:wackel .7s ease-out 2} #melder.ruhig{background:var(--card); color:var(--nacht)} body.paused #melder{display:none}
+@keyframes wackel{0%,100%{transform:none}20%{transform:rotate(-12deg) scale(1.12)}45%{transform:rotate(10deg) scale(1.12)}70%{transform:rotate(-6deg)}}
+#hud2{position:fixed; top:var(--kopfhoch,60px); left:0; right:0; max-width:520px; margin:0 auto; padding:0 10px; z-index:18; display:flex; flex-direction:column; gap:7px; pointer-events:none} #hud2>*{pointer-events:auto; margin:0!important}
+#ziel button, #k3etappe button{position:relative; overflow:hidden; min-height:40px; padding:4px 12px 4px 6px; gap:9px; border-radius:14px; background:var(--nacht); color:#fff; border:0; box-shadow:0 3px 0 rgba(20,14,45,.35)}
+#ziel button>i, #k3etappe button>i{width:28px; height:28px; font-size:14px; background:#F2B441; color:var(--nacht)} #ziel b, #k3etappe b{font-size:14px} #ziel em, #k3etappe em{background:none; padding:0; font-size:13.5px; color:#FFD98A}
+#ziel s{position:absolute; left:0; bottom:0; margin:0; height:3px; border-radius:0; background:#F2B441; transition:width .3s}
+#ziel .da, #k3etappe .da{background:#F2B441; color:var(--nacht)} #ziel .da em, #k3etappe .da em{background:var(--nacht); color:#fff; border-radius:9px; padding:5px 10px} #ziel .da>i, #k3etappe .da i{background:#fff; color:var(--nacht)} #k3etappe u{color:#BFB3E6}
+#tip{display:none} #tip.auf, #tip.fest{display:flex; height:auto; border:0; border-radius:16px; box-shadow:0 6px 22px rgba(20,14,45,.28); padding:12px 14px; font-size:13.5px} #tip.auf .kurz, #tip.fest .kurz{display:block; overflow:visible} #tip .knopfzeile{flex:1 1 100%; margin:6px 0 0} #tip .knopfzeile button{width:100%; margin:0; padding:12px; font-size:14px; border-radius:12px; background:var(--akzent); color:#fff; box-shadow:0 3px 0 var(--tief)} #tip .knopfzeile{order:3}
+#haeuser{background:rgba(255,253,248,.9); border-radius:14px; padding:4px; gap:4px} #haeuser button{border:0; background:none; border-radius:11px; padding:9px} #haeuser button.on{background:var(--nacht)} body.instadt #haeuser, body:not(.instadt) #region, body.k3 #haeuser, body.k3 #region{display:none} #region:empty{display:none} #region .rg{margin:0; box-shadow:0 4px 14px rgba(20,14,45,.2)}
+/* Unten: Leiste mit Bildern */
+#unten{position:fixed; left:0; right:0; bottom:0; max-width:520px; margin:0 auto; z-index:18; pointer-events:none} #unten>*{pointer-events:auto}
+.tabs, .k3tabs{position:static!important; display:flex!important; gap:2px; margin:0!important; padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important; background:var(--card)!important; border-radius:22px 22px 0 0; box-shadow:0 -4px 18px rgba(20,14,45,.16)!important}
+body.k3 .tabs, body:not(.k3) .k3tabs, body.ohnestadt .tabs{display:none!important} body.anfang #tSchuhe, body.anfang #tForsch{display:none}
+.tabs .tab, .k3tabs .tab{flex:1; position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; padding:6px 2px 5px; border:0; background:none; box-shadow:none; color:#8D8472; font-size:11.5px; border-radius:15px}
+.tab svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round} .tabs .tab.on, .k3tabs .tab.on{background:#FCE3D6; color:#C8412A; box-shadow:none} .tab.zu{opacity:.55}
+.tab i{position:absolute; top:2px; left:calc(50% + 6px); min-width:18px; height:18px; margin:0; padding:0 5px; border-radius:9px; background:#D6452E; color:#fff; font-size:11px; line-height:18px; text-align:center} .tab u{position:absolute; left:22%; right:22%; bottom:1px; height:3px; border-radius:2px; background:var(--line); overflow:hidden} .tab u s{display:block; height:100%; background:#8D6AD0}
+.tab.alarm{animation:tabn .8s ease-in-out infinite} @keyframes tabn{0%,100%{background:none}50%{background:#F9C9BC}}
+.hand{margin:0 10px 10px; border:0; border-radius:20px; box-shadow:0 6px 24px rgba(20,14,45,.2)} body.ohnestadt .hand{margin-bottom:calc(14px + env(safe-area-inset-bottom,0px))} body.instadt #hand, body.k3 #hand{display:none}
+.vorrat{display:flex; gap:12px; margin-bottom:8px} .vorrat i{font-style:normal; font-weight:800; font-size:14px; display:flex; align-items:center; gap:4px} .naeh .vorrat svg{width:20px; height:16px} .vorrat .leer{color:var(--bad)}
+.fleet{position:absolute; left:10px; bottom:calc(100% + 12px); margin:0; height:48px; padding:0 14px 0 10px; border:0; border-radius:16px; justify-content:flex-start; gap:8px; box-shadow:0 3px 0 rgba(43,36,80,.18),0 6px 18px rgba(20,14,45,.18)} .fleet b{font-size:17px} .fleet i{font-style:normal; font-weight:800; font-size:12px; min-width:20px; height:20px; line-height:20px; text-align:center; border-radius:10px; background:#D6452E; color:#fff} body:not(.instadt) .fleet, body.k3 .fleet, body.k3 #hand{display:none}
+#auftrag{appearance:none; font:inherit; position:absolute; right:10px; bottom:calc(100% + 10px); width:66px; height:66px; padding:0; border:0; background:none; cursor:pointer; filter:drop-shadow(0 4px 8px rgba(20,14,45,.3)); animation:ahopp 1.6s ease-in-out infinite} #auftrag:empty, body.k3 #auftrag{display:none}
+#auftrag svg{position:absolute; left:16px; top:15px} #auftrag svg:first-child{inset:0; width:66px; height:66px} #auftrag .uhr{fill:none; stroke:#F2B441; stroke-width:5; stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%} #auftrag b{position:absolute; left:50%; bottom:-4px; transform:translateX(-50%); background:var(--nacht); color:#fff; border-radius:10px; padding:2px 8px; font-size:12px; font-weight:800; white-space:nowrap}
+#auftrag.an{animation:none} #auftrag.an .uhr{stroke:#2FA36B} #auftrag.knapp .uhr{stroke:#D6452E} @keyframes ahopp{0%,60%,100%{transform:none}75%{transform:translateY(-8px)}88%{transform:translateY(0)}94%{transform:translateY(-3px)}}
+.auk{display:flex; align-items:center; gap:14px} .auk div{flex:1} .auk p{margin:0} .auk em{font-style:normal; font-weight:800; font-size:18px; font-variant-numeric:tabular-nums} .aub{height:12px; border-radius:7px; background:var(--line); overflow:hidden; margin-bottom:12px} .aub i{display:block; height:100%; background:var(--money)}
+.ruf{border-top:1px solid var(--line); padding:12px 2px; margin-top:12px} .ruf b{font-size:15px} .ruf span{font-size:12.5px; color:var(--soft)} .ruf>span{display:block; line-height:1.4; margin-top:3px} .ruf .stern{font-size:17px}
+.sheet .mk{grid-template-columns:1fr; gap:9px; margin:0} .sheet .m{display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:center; padding:13px 14px; background:#FBF5E9; border:0; box-shadow:0 2px 0 var(--line)} .sheet .m b{font-size:16px} .sheet .m b svg{width:34px; height:29px} .sheet .m .p{font-size:22px; margin:0; text-align:right} .sheet .m .h{grid-column:1/-1; font-size:12.5px} .sheet .m button{grid-column:1/-1; font-size:14px}
+#stadtView{padding-top:var(--oben,120px); background:#DDD9B8} #stadtView canvas{margin-bottom:0} #stadtView::after{content:""; display:block; height:var(--untenhoch,70px); background:#7B7F88}
+#alarm{bottom:calc(var(--untenhoch,70px) + 10px)} #pausenleiste{bottom:calc(var(--untenhoch,70px) + 10px)} body.paused canvas{filter:saturate(.45) brightness(.96)}
+#tutBox{border-radius:20px; padding:14px 16px; font-size:15px} #tutRing{box-shadow:0 0 0 4000px rgba(20,14,45,.34)}
+/* Kapitel 3 */
+body.k3 #app{padding-bottom:0} #k3status, #k3aufsicht{min-height:32px; padding:4px 12px; border:0; border-radius:12px; background:rgba(255,253,248,.92); box-shadow:none} body:not(.k3) #k3status, body:not(.k3) #k3aufsicht, body:not(.k3) #k3etappe, body:not(.k3) #k3karte{display:none!important} .k3e{flex-direction:row; gap:8px} #k3etappe:empty{display:none}
+#k3karte{height:40px; margin:0 0 -14px; border-radius:16px 16px 0 0; padding-bottom:0} #k3karten{bottom:calc(var(--untenhoch,110px) + 8px)}
+#k3par{min-height:100vh; padding:var(--oben,170px) 10px calc(var(--untenhoch,70px) + 16px); background:var(--bg)} #k3pc{border-radius:18px}
+.sheet #k3aktionen{margin-top:12px} .sheet #k3aktionen button{flex:1 1 100%; min-height:56px; border-radius:14px; padding:10px 14px} .sheet #k3aktionen b{font-size:15px} .sheet #k3aktionen span{font-size:12.5px} .sheet #k3rivalen{grid-template-columns:1fr 1fr}
+@media (max-height:640px){ .tabs .tab, .k3tabs .tab{min-height:46px} .tab svg{width:21px; height:21px} .hand.naeh{padding:10px} }
+@media (prefers-reduced-motion:reduce){ #auftrag, #melder.neu{animation:none} }
+#ziel span, #k3etappe span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis} #ziel b, #k3etappe b{display:inline}
+#ziel q, #k3etappe q{quotes:none} @media (max-width:350px){ #ziel q, #k3etappe q{display:none} }
+#trophae{top:var(--oben,120px)}

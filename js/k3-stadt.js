@@ -23,7 +23,7 @@ function k3EtHolen(){ const E=k3Et(), e=k3EtDran(); if(!e||!E.da[e.id]) return f
   E.geholt[e.id]=true; const n=k3EtLohn(e); S.money+=n; S.earned+=n; k3Hoch(5); return true; }
 function k3EtZeigen(){ const el=$("k3etappe"), e=k3EtDran(); let h="";
   if(e){ const da=!!k3Et().da[e.id], st=!da&&e.st?e.st():null, nr=K3_ETAPPEN.indexOf(e)+1;
-    h=`<button class="${da?"da":""}" ${da?`data-hol="1"`:`data-was="1"`}><i>${da?"✓":nr}</i><span><b>${TX.k3_et[e.id][0]}</b>${st?` <u>${st[0]}/${st[1]}</u>`:""}</span><em>${da?TX.k3_et_holen+" ":""}+${k3Fmt(k3EtLohn(e))}</em></button>`; }
+    h=`<button class="${da?"da":""}" ${da?`data-hol="1"`:`data-was="1"`}><i>${da?"✓":nr}</i><span><b>${TX.k3_et[e.id][0]}</b>${st?` <u>${st[0]}/${st[1]}</u>`:""}</span><em>${da?`<q>${TX.k3_et_holen} </q>`:""}+${k3Fmt(k3EtLohn(e))}</em></button>`; }
   if(el.dataset.h===h) return; el.dataset.h=h; el.innerHTML=h;
   const b=el.querySelector("button"); if(b) b.onclick=()=>{ if(b.dataset.hol){ if(k3EtHolen()){ KLANG.feier(); brumm([20,40,20]); hud(); } } else k3EtSheet(); }; }
 function k3EtSheet(){ reopen=null; const E=k3Et(), dran=k3EtDran();

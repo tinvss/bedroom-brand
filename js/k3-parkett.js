@@ -225,9 +225,9 @@ function k3PTischSheet(i){ reopen=()=>k3PTischSheet(i); const P=k3P(), T=P.tisch
     if(q("[data-ps]")) q("[data-ps]").onclick=()=>{ const c=k3PSchulungPreis(); if(S.money<c) return; S.money-=c; T.lvl=1; $("sheet").innerHTML=""; reopen=null; }; }); }
 
 // Zwischen Skyline und Parkett umschalten
-function k3Ansicht(v){ S.k3.ansicht=v; $("k3sky").style.display=v==="par"?"none":""; $("k3par").style.display=v==="par"?"":"none";
+function k3Ansicht(v){ S.k3.ansicht=v; $("k3sky").style.display=$("k3karte").style.display=v==="par"?"none":""; $("tip").classList.remove("auf"); window.scrollTo(0,0); $("k3par").style.display=v==="par"?"":"none";
   $("k3tSky").classList.toggle("on",v!=="par"); $("k3tPar").classList.toggle("on",v==="par");
   // Erklärung Nummer 3: die Fassung mit Pump and Dump, auch wer die alten schon kannte, sieht sie
   if(v==="par"){ k3PGroesse(); k3Erklaer("k3parkett4",TX.k3_p_titel,TX.k3_p_erkl); } else k3Groesse(); }
 function k3PEingaben(){ if(!k3pcv) return; tippe(k3pcv,(cx,cy)=>{ if(S&&S.k3) k3PTipp(cx,cy); });
-  $("k3tSky").onclick=()=>k3Ansicht("sky"); $("k3tPar").onclick=()=>k3Ansicht("par"); }
+  $("k3tSky").onclick=()=>k3Ansicht("sky"); $("k3tPar").onclick=()=>k3Ansicht("par"); $("k3tRiv").onclick=k3RivalenSheet; $("k3tAkt").onclick=k3AktionenSheet; }

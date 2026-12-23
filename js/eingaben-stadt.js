@@ -16,7 +16,7 @@ function cityTap(x,y){
     const zielZeile = S.uhr ? (src.k==="metall"
       ? `${TX.delivers_to}${[["sohle","Sohle"],["uhren",TX.manufactory]].map(([id,n])=>`<button data-zl="${id}" style="flex:1;appearance:none;font:inherit;font-weight:800;font-size:13px;padding:9px 0;border-radius:9px;border:1px solid var(--line);cursor:pointer;background:${zielVon(src)===id?"var(--ink)":"var(--card)"};color:${zielVon(src)===id?"var(--card)":"var(--soft)"}">${n}</button>`).join("")}</div>`
       : `${TX.delivers_to_2}${zielName(src)}</b>. ${src.k==="sand"?TX.only_the_manufactory_needs:TX.only_sohle_needs_leather}</p>`) : "";
-    openSheet(`<h3>${src.n||RAW[src.k].n}</h3>${zielZeile}<p>${has?src.trucks+TX.trucks_run_here:TX.no_route_yet}${TX.your_fleet}${S.trucks.length}${TX.of_2}${S.fleet}${TX.every_truck_costs_you}${ok?"":"off"}" ${ok?'data-go="1"':""}><div><b>${has?TX.one_more_truck:TX.build_route_2}</b><span>${full?TX.fleet_is_full:TX.delivers_into_your_storage}</span></div><em>${c}</em></div>
+    openSheet(`<h3>${src.n||RAW[src.k].n}</h3>${zielZeile}<p>${has?src.trucks+TX.trucks_run_here:TX.no_route_yet}${TX.your_fleet}${S.trucks.length}${TX.of_2}${S.fleet}${TX.every_truck_costs_you}${ok?"":"off"}" ${ok?'data-go="weg"':""}><div><b>${has?TX.one_more_truck:TX.build_route_2}</b><span>${full?TX.fleet_is_full:TX.delivers_into_your_storage}</span></div><em>${c}</em></div>
       <div class="opt ${fok?"":"off"}" ${fok?'data-fl="1"':""}${TX.make_fleet_bigger_room}${fc}</em></div>`,
       ()=>{ const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=c; addTruck(src); $("sheet").innerHTML=""; };
         document.querySelectorAll("[data-zl]").forEach(z=>z.onclick=()=>{ src.ziel=z.dataset.zl;
@@ -94,7 +94,7 @@ function cityTap(x,y){
   const c=postCost(), ok=S.money>=c;
   const inside=dist({x:Math.floor(x)+.5,y:Math.floor(y)+.5},HQ)<=SUPPLY_R;
   openSheet(`${TX.guard_post_guards_catch}${postMax()}${TX.supplies_at_the_post}${S.seen.firstPost?(dist({x:Math.floor(x)+.5,y:Math.floor(y)+.5},HQ)<=1.8?TX.right_by_the_tower:TX.a_new_post_starts):TX.your_first_post_comes} ${inside?TX.this_spot_is_inside:TX.this_spot_is_outside}</p>
-    <div class="opt ${ok?"":"off"}" ${ok?'data-go="1"':""}${TX.build_post}${c}</em></div>
+    <div class="opt ${ok?"":"off"}" ${ok?'data-go="posten"':""}${TX.build_post}${c}</em></div>
     ${S.awake?`<div class="opt ${S.money>=120&&(S.decoys||[]).length<3?"":"off"}" ${S.money>=120&&(S.decoys||[]).length<3?'data-dc="1"':""}${TX.place_a_decoy_a}`:""}`,
     ()=>{ const dcb=document.querySelector("[data-dc]"); if(dcb) dcb.onclick=()=>{ S.money-=120; S.decoys=S.decoys||[]; S.decoys.push({x:Math.floor(x)+.5,y:Math.floor(y)+.5,hp:40,max:40}); $("sheet").innerHTML=""; };
       const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ postBauen(x,y); $("sheet").innerHTML=""; }; });

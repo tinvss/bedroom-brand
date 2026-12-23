@@ -27,24 +27,29 @@ function drawCity(){
   if(!window._cityBg||window._cityBgKey!==bgKey){ const oc=document.createElement("canvas"); oc.width=Math.round(W*T*DPR); oc.height=Math.round(H*T*DPR);
     const c0=c; { const c=oc.getContext("2d"); c.setTransform(DPR,0,0,DPR,0,0);
   // Boden
-  c.fillStyle="#CFC6B4"; c.fillRect(0,0,W*T,H*T);
+  c.fillStyle="#DDD9B8"; c.fillRect(0,0,W*T,H*T);
   // Wasser am Hafen
-  c.fillStyle="#9DB7C4"; c.fillRect(X(7.9),0,X(1.1),X(3.4));
+  c.fillStyle="#6FB4D6"; c.fillRect(X(7.9),0,X(1.1),X(3.4)); c.fillStyle="#EAD9AE"; c.fillRect(X(7.9),0,3,X(3.4));
   // Häuserblöcke mit Dächern und Schatten
   for(let y=0;y<H;y++) for(let x=0;x<W;x++){
     const cx=x+0.5, cy=y+0.5;
     if(ROADS_X.some(r=>Math.abs(cx-r)<0.55) || ROADS_Y.some(r=>Math.abs(cy-r)<0.5)) continue;
     if(x>=8&&y<=2) continue;
-    const r=hsh(x,y), park=r<0.12;
-    if(park){ c.fillStyle="#B9C79B"; c.fillRect(X(x)+2,X(y)+2,T-4,T-4); c.fillStyle="#8FA66C";
-      for(let q=0;q<3;q++){ c.beginPath(); c.arc(X(x)+T*(0.25+hsh(x,y,q)*0.5),X(y)+T*(0.25+hsh(y,x,q)*0.5),T*0.14,0,7); c.fill(); } continue; }
-    const inset=T*(0.10+hsh(x,y,3)*0.08), roof=["#E9E1D2","#DDD3C1","#E3D8C4","#D6CCB9"][Math.floor(hsh(x,y,5)*4)];
-    c.fillStyle="rgba(60,50,35,.18)"; c.fillRect(X(x)+inset+3,X(y)+inset+4,T-inset*2,T-inset*2);
-    c.fillStyle=roof; c.fillRect(X(x)+inset,X(y)+inset,T-inset*2,T-inset*2);
-    c.fillStyle="rgba(0,0,0,.06)"; c.fillRect(X(x)+inset,X(y)+inset+T*0.35,T-inset*2,2);
+    const r=hsh(x,y), park=r<0.16;
+    if(park){ c.fillStyle="#A9CB82"; c.beginPath(); c.roundRect(X(x)+2,X(y)+2,T-4,T-4,T*.14); c.fill();
+      for(let q=0;q<4;q++){ const bx=X(x)+T*(0.22+hsh(x,y,q)*0.56), by=X(y)+T*(0.22+hsh(y,x,q)*0.56), br=T*(.1+hsh(x,q,9)*.05);
+        c.fillStyle="rgba(40,60,20,.22)"; c.beginPath(); c.arc(bx+2,by+3,br,0,7); c.fill(); c.fillStyle="#5E9A4C"; c.beginPath(); c.arc(bx,by,br,0,7); c.fill(); c.fillStyle="#7DB765"; c.beginPath(); c.arc(bx-br*.25,by-br*.3,br*.55,0,7); c.fill(); } continue; }
+    const inset=T*(0.10+hsh(x,y,3)*0.08), [roof,wand]=[["#E8A987","#B9775A"],["#F0D9A6","#C6A468"],["#B8CBD3","#849BA6"],["#EFE4CF","#C2B294"],["#D9B7A0","#A98469"],["#C9D3B0","#98A67C"]][Math.floor(hsh(x,y,5)*6)];
+    // Dach von oben, darunter ein Streifen Hauswand mit Fenstern: so sieht es nach Stadt aus und nicht nach Feldern
+    const bx=X(x)+inset, by=X(y)+inset*.7, bw=T-inset*2, bh=T-inset*2, wh=T*(.13+hsh(x,y,6)*.09);
+    c.fillStyle="rgba(60,50,35,.22)"; c.fillRect(bx+3,by+5,bw,bh);
+    c.fillStyle=wand; c.fillRect(bx,by,bw,bh); c.fillStyle="rgba(255,244,205,.75)"; for(let q=0;q<3;q++) c.fillRect(bx+bw*(.14+q*.28),by+bh-wh*.72,bw*.14,wh*.42);
+    c.fillStyle=roof; c.fillRect(bx,by,bw,bh-wh); c.fillStyle="rgba(255,255,255,.28)"; c.fillRect(bx,by,bw,2);
+    if(hsh(x,y,7)>.45){ c.fillStyle="rgba(0,0,0,.13)"; c.fillRect(bx+bw*.6,by+bh*.16,bw*.22,bh*.2); c.fillStyle="rgba(255,255,255,.4)"; c.fillRect(bx+bw*.6,by+bh*.16,bw*.22,bh*.13); }
   }
   // Straßen
-  c.fillStyle="#8E877A";
+  c.fillStyle="#EFE8D6"; ROADS_X.forEach(r=>c.fillRect(X(r)-T*0.4,0,T*0.8,H*T)); ROADS_Y.forEach(r=>c.fillRect(0,X(r)-T*0.36,W*T,T*0.72));   // Gehweg
+  c.fillStyle="#7B7F88";
   ROADS_X.forEach(r=>c.fillRect(X(r)-T*0.34,0,T*0.68,H*T)); ROADS_Y.forEach(r=>c.fillRect(0,X(r)-T*0.3,W*T,T*0.6));
   c.strokeStyle="rgba(255,255,255,.5)"; c.lineWidth=1.3; c.setLineDash([7,8]);
   ROADS_X.forEach(r=>{ c.beginPath(); c.moveTo(X(r),0); c.lineTo(X(r),H*T); c.stroke(); });
@@ -57,7 +62,7 @@ function drawCity(){
     c.strokeStyle="rgba(31,122,85,.55)"; c.lineWidth=3; c.setLineDash([4,10]); c.lineDashOffset=-t*30;
     c.beginPath(); c.moveTo(X(p[0].x),X(p[0].y)); for(let i=1;i<p.length;i++) c.lineTo(X(p[i].x),X(p[i].y)); c.stroke(); c.setLineDash([]); c.lineDashOffset=0; });
   // Viertel und Läden. Jedes Viertel hat zwei feste Bauplätze: links Sneaker, rechts Uhren.
-  const bauplatz=(x,y,txt)=>{ c.setLineDash([4,4]); c.strokeStyle="rgba(43,42,38,.35)"; c.lineWidth=1.4;
+  const bauplatz=(x,y,txt)=>{ c.fillStyle="rgba(255,253,248,.82)"; c.fillRect(x-T*0.3,y-T*0.26,T*0.6,T*0.46); c.setLineDash([4,4]); c.strokeStyle="rgba(43,42,38,.35)"; c.lineWidth=1.4;
     c.strokeRect(x-T*0.3,y-T*0.26,T*0.6,T*0.46); c.setLineDash([]);
     c.fillStyle="rgba(43,42,38,.45)"; c.font=`800 ${T*0.13}px ${F}`; c.textAlign="center"; c.fillText(txt,x,y+T*0.02); };
   S.districts.forEach(d=>{ const x=X(d.x), y=X(d.y), lx=X(ladenOrt(d).x), bx=X(boutiqueOrt(d).x);
@@ -73,7 +78,8 @@ function drawCity(){
       c.fillStyle="#2B2A26"; c.fillRect(lx-T*0.1,y-T*0.02,T*0.2,T*0.24); }
     else if(!d.shop&&!d.flagship&&d.nest===undefined) bauplatz(lx,y,TX.x_laden);
     if(S.uhr&&!d.boutique&&d.nest===undefined&&d.flagship!=="uhren") bauplatz(bx,y,TX.x_uhren);
-    c.fillStyle=d.shop?"#1F7A55":"#6E685D"; c.font=`800 ${T*0.18}px ${F}`; c.textAlign="center";
+    c.font=`800 ${T*0.17}px ${F}`; c.textAlign="center"; { const tw=c.measureText(viertelName(d.n).toUpperCase()).width+T*.2; c.fillStyle=d.shop?"#1F7A55":"rgba(255,253,248,.92)"; c.beginPath(); c.roundRect(x-tw/2,y+T*.29,tw,T*.24,T*.12); c.fill(); }
+    c.fillStyle=d.shop?"#fff":"#4A453B";
     c.fillText(viertelName(d.n).toUpperCase(),x,y+T*0.46); });
   // Solange Wachleute auf Razzia sind, steht die Stadt offen. Das zeigt der Kreis.
   const leer=S.posts.some(p=>p.away);
