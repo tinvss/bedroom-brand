@@ -15,7 +15,7 @@ const ZIELE=[
  {id:"etage3",    lohn:300, ok:()=>S.floors.length>=3, st:()=>[S.floors.length,3], an:()=>({view:"turm", dach:true})},
  {id:"forschung", lohn:400, ok:()=>resFertig()>=1, an:()=>({view:"turm", el:()=>$("tForsch")})},
  {id:"fuenf",     lohn:800, ok:()=>fwOffen()||!!S.fw||S.exited, st:()=>[Math.min(5,resFertig()),5], an:()=>({view:"turm", el:()=>$("tForsch")})},
- {id:"modewoche", lohn:1500,ok:()=>S.exited||!!(S.fw&&S.fw.state==="won"), an:()=>({view:"stadt", el:()=>zKarte("c")})},
+ {id:"modewoche", lohn:1500,ok:()=>S.exited||!!(S.fw&&S.fw.state==="won"), an:()=>({view:"stadt", el:()=>zKarte("tStadt")})},
  {id:"manufaktur",lohn:2000,ok:()=>!!S.uhr, an:()=>({view:"stadt", zone:true})},
  {id:"uhr",       lohn:3000,ok:()=>!!S.uhr&&boutiquen().some(b=>b.verkauft>=1), an:()=>({view:"turm", el:()=>$("haeuser")})},
  {id:"meister",   lohn:0,   ok:()=>!!S.meisterFertig, an:()=>({view:"stadt", el:()=>zKarte("tForsch")})}];
