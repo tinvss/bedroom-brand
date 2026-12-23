@@ -71,7 +71,7 @@ function tutUpdate(){
   else ring.style.display="none";
   const key=stepKey+"|"+text+"|"+(st.prog?st.prog():"");
   if(box.dataset.key!==key){ box.dataset.key=key;
-    box.innerHTML=`<div class="st">${fromQ?TX.what_just_happened:TX.step+(tutI+1)+TX.of_4+TUT.length}</div>${text}${st.prog?`<div style="color:#F2B441;font-weight:800;margin-top:4px">${st.prog()}</div>`:""}${TX.end_tutorial}${st.info?`<button id="tutNext">${st.last?"Los":TX.continue_2}</button>`:""}</div>`;
+    box.innerHTML=`<div class="st">${fromQ?TX.what_just_happened:TX.step+(tutI+1)+TX.of_4+TUT.length}</div>${text}${st.prog?`<div style="color:#F2B441;font-weight:800;margin-top:4px">${st.prog()}</div>`:""}${TX.end_tutorial}${st.info?`<button id="tutNext">${st.last?TX.x_los:TX.continue_2}</button>`:""}</div>`;
     $("tutEnd").onclick=()=>{ tutOn=false; tutQ=[]; S.tutDone=true; if(S.tapPause||S.alarmPause){ S.tapPause=false; S.alarmPause=false; paused=false; setPauseUI(); } tutUpdate(); };
     if($("tutNext")) $("tutNext").onclick=()=>{ if(fromQ){ const q=tutQ.shift(); if(q&&q.onNext) q.onNext(); } else tutI++; box.dataset.key=""; tutUpdate(); }; }
   box.style.display="block";
@@ -103,7 +103,7 @@ function robGuide(p,src){
 function shopHint(){ if(S.seen.shopHint||!S.tutDone) return; const fin=Object.values(S.fin).reduce((a,b)=>a+b,0);
   const freeD=S.districts.find(d=>!d.shop&&d.nest===undefined&&d.n!=="Zuhause");
   if(fin>=12&&freeD) hint("shopHint",[{id:"sh1", view:"stadt", city:()=>freeD, info:true,
-    t:`${TX.you_re_making_more}${freeD.n}${TX.sells_on_top_of}`}]); }
+    t:`${TX.you_re_making_more}${viertelName(freeD.n)}${TX.sells_on_top_of}`}]); }
 function intakeHint(){ if(!S.tutDone||S.seen.intakeUp||S.floors.length<3||((S.intakeLvl||{})[0]||0)>0) return;
   hint("intakeUp",[{id:"iu1", view:"turm", tw:()=>doorRect(0), info:true,
     t:TX.this_is_your_goods}]); }

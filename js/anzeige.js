@@ -33,7 +33,7 @@ function uhrSheet(k){ reopen=()=>uhrSheet(k); const M=UHREN[k], U=S.uhr, W=uhrWe
     <div style="font-weight:800;color:${da?"var(--money)":"var(--bad)"}">${da?TX.built:TX.missing_2}</div></div>`;
   let h=`<h3>${M.n}${TX.a_watch_is_built}`;
   h+=zeile(TX.metal,"giess",TX.a_case,hat("giess"));
-  h+=zeile("Sand","ofen","Glas",hat("ofen"));
+  h+=zeile(TX.x_sand,"ofen",TX.x_glas,hat("ofen"));
   h+=zeile(TX.metal,"fein",TX.x_ein_zahnrad,hat("fein"));
   h+=zeile(TX.three_gears,"werk",TX.x_ein_uhrwerk,hat("werk"));
   h+=`${TX.leather_strap_cut_for}${U.lager.band>0?"var(--money)":"var(--bad)"}">${U.lager.band}${TX.here_2}`;
@@ -64,7 +64,7 @@ function overview(){
   const row=(name,a,b,labA,labB,warn)=>`<div class="frow" style="grid-template-columns:1fr auto auto"><div><b>${name}</b>${warn?`<span style="color:var(--bad);font-weight:700;display:block">${warn}</span>`:""}</div>
     <div style="text-align:right"><b style="color:var(--money)">${a}</b><span style="display:block">${labA}</span></div><div style="text-align:right"><b style="color:${b>a?"var(--bad)":"var(--ink)"}">${b}</b><span style="display:block">${labB}</span></div></div>`;
   let h=`${TX.overview_what_happened_in}`;
-  for(const k of ["leder","gummi","metall"]){ const a=perMin("in_"+k), b=perMin("use_"+k), n=k[0].toUpperCase()+k.slice(1);
+  for(const k of ["leder","gummi","metall"]){ const a=perMin("in_"+k), b=perMin("use_"+k), n=TX.x_rohstoff[k];
     const trs=S.trucks.filter(t=>S.sources[t.src].k===k).length;
     const warn = b>a&&S.lager[k]<8 ? `${TX.not_enough}${n}${TX.more_trucks_to_the}${k==="leder"?TX.tannery_2:k==="gummi"?TX.rubber_plant_2:TX.metal_yard_2}.` : S.lager[k]>=S.lagerCap&&trs ? `${TX.bay_full_trucks_waiting}` : "";
     if(a||b||trs) h+=row(n+` <span style="font-weight:600">· ${trs}${TX.trucks}`,a,b,TX.coming_in,TX.x_verbraucht,warn); }
@@ -99,9 +99,9 @@ function hud(){
   $("ammo").innerHTML=S.ammo+`${TX.gear_6}${S.ammoCap}</u>`;
   const finW=aktivesWerk();
   const fin=Object.entries(finW.fin).filter(([k,v])=>v>0).map(([k,v])=>v+" "+(k.endsWith("_s")?finW.models[k.slice(0,-2)].n+(finW.name==="uhren"?TX.certified:TX.sealed):finW.models[k].n)).join(", ");
-  const W=aktivesWerk(), roh=Object.keys(W.lager), nam={leder:TX.leather,gummi:TX.rubber,metall:TX.metal,sand:"Sand",band:TX.straps_2};
+  const W=aktivesWerk(), roh=Object.keys(W.lager), nam={leder:TX.leather,gummi:TX.rubber,metall:TX.metal,sand:TX.x_sand,band:TX.straps_2};
   const fx=k=>`<b style="color:${W.lager[k]>=W.lagerCap?"var(--bad)":W.lager[k]===0?"var(--ammo)":"var(--ink)"}">${W.lager[k]}</b>`;
-  const teile=W.teile.filter(k=>W.parts[k]>0).map(k=>W.parts[k]+" "+k[0].toUpperCase()+k.slice(1)).join(", ");
+  const teile=W.teile.filter(k=>W.parts[k]>0).map(k=>W.parts[k]+" "+TX.x_rohstoff[k]).join(", ");
   setzeWennNeu($("stock"),`${TX.overview_storage}${roh.map(k=>fx(k)+" "+nam[k]).join(" · ")}${TX.up_to}${W.lagerCap}${TX.each}${teile?TX.parts+teile:""}${fin?TX.finished+fin:""}`);
   { const st=S.trucks.map(truckState), wait=st.filter(x=>x==="voll").length, park=st.filter(x=>x==="leer").length;
     const stehen=S.trucks.filter(t=>t.wait).length;
@@ -265,7 +265,7 @@ function stockung(){
 // Der Melder für die Manufaktur: sagt, welches Glied der Kette fehlt
 function stockungUhren(){ const W=aktivesWerk(), U=S.uhr;
   const hat=t=>W.floors.some(F=>F.slots.some(m=>m&&m.t===t));
-  const namen={metall:TX.metal,sand:"Sand",band:TX.leather_straps,gehaeuse:TX.cases,glas:TX.x_glas,zahnrad:TX.gears,uhrwerk:TX.x_uhrwerke};
+  const namen={metall:TX.metal,sand:TX.x_sand,band:TX.leather_straps,gehaeuse:TX.cases,glas:TX.x_glas,zahnrad:TX.gears,uhrwerk:TX.x_uhrwerke};
   const quelle=k=>S.sources.find(s=>s.k===k&&s.left>0);
   // Kette von hinten: Was fehlt der Endmontage?
   if(!hat("endm")) return {t:`${TX.no_watch_without_final}`, go:()=>guide({tower:()=>[0,W.floors[0].slots.findIndex(x=>!x)]},TX.place_a_final_assembly)};

@@ -57,7 +57,9 @@ function k3Uebernehmen(id){ const b=k3Geb(id), G=S.k3.g[id]; if(!k3Kaufbar(b)||!
   return k3Kaufen(id); }
 
 // ---------- Angriffe auf dich ----------
-const k3AbwehrPreis=b=>Math.round(S.k3.g[b.id].wert*0.4*(1+k3Gewicht())/1000)*1000;
+// Am Anfang ist die Abwehr billig, mit jedem Haus kostet sie mehr. Bei festen vierzig Prozent verdiente
+// ein kleines Haus zwischen zwei Angriffen weniger, als seine Verteidigung kostete.
+const k3AbwehrPreis=b=>Math.round(S.k3.g[b.id].wert*Math.min(0.4*(1+k3Gewicht()),0.12+k3Gewicht()*2)/1000)*1000;
 const k3AnwaltBereit=()=>k3Anz("kanzlei")>0&&k3Cooldown(S.k3.anwaltT,K3_ANWALT_CD,k3Anz("kanzlei"))===0;
 function k3AngriffStart(k){ const K=S.k3; if(K.angriff||k3AKlopft()) return false; const C=K3_CHARAKTER[k];
   const ziel=k3Meine().filter(b=>b.typ!=="turm"&&!(K.auktion&&K.auktion.id===b.id)).sort((a,b)=>C.mag(b)*K.g[b.id].wert-C.mag(a)*K.g[a.id].wert)[0];

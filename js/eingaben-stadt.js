@@ -87,7 +87,7 @@ function cityTap(x,y){
         const mv=document.querySelector("[data-mv]"); if(mv) mv.onclick=()=>{ S.movePost=post; $("sheet").innerHTML=""; pop(post,TX.tap_an_empty_square,"#1F7A55"); };
         const sl=document.querySelector("[data-sell]"); if(sl) sl.onclick=()=>{ S.money+=60; S.ammo=Math.min(S.ammoCap,S.ammo+post.stock); S.posts=S.posts.filter(o=>o!==post); $("sheet").innerHTML=""; }; });
     return; }
-  if(S.movePost){ const mp=S.movePost; S.movePost=null; if(S.posts.includes(mp)&&dist({x,y},HQ)>=0.9){ mp.x=Math.floor(x)+.5; mp.y=Math.floor(y)+.5; pop(mp,"verschoben","#1F7A55"); } return; }
+  if(S.movePost){ const mp=S.movePost; S.movePost=null; if(S.posts.includes(mp)&&dist({x,y},HQ)>=0.9){ mp.x=Math.floor(x)+.5; mp.y=Math.floor(y)+.5; pop(mp,TX.x_verschoben,"#1F7A55"); } return; }
   const c=postCost(), ok=S.money>=c;
   const inside=dist({x:Math.floor(x)+.5,y:Math.floor(y)+.5},HQ)<=SUPPLY_R;
   openSheet(`${TX.guard_post_guards_catch}${postMax()}${TX.supplies_at_the_post}${S.seen.firstPost?(dist({x:Math.floor(x)+.5,y:Math.floor(y)+.5},HQ)<=1.8?TX.right_by_the_tower:TX.a_new_post_starts):TX.your_first_post_comes} ${inside?TX.this_spot_is_inside:TX.this_spot_is_outside}</p>
@@ -116,9 +116,9 @@ function fleetSheet(){ reopen=fleetSheet;
   if(fleetUsed()>=S.fleet) h+=`${TX.all}${S.fleet}${TX.slots_are_taken_for}`;
   S.sources.forEach((src,i)=>{ const trs=S.trucks.filter(t=>t.src===i);
     const st=trs.map(truckState);
-    const status = !trs.length ? TX.no_route : st.includes("voll") ? TX.waiting+(src.k==="leder"?TX.leather:src.k==="gummi"?TX.rubber:TX.metal)+TX.bay_full : "fahren";
+    const status = !trs.length ? TX.no_route : st.includes("voll") ? TX.waiting+(src.k==="leder"?TX.leather:src.k==="gummi"?TX.rubber:TX.metal)+TX.bay_full : TX.driving;
     const addCost=src.trucks?90:routeCost(src), canAdd=fleetUsed()<S.fleet&&S.money>=addCost;
-    h+=`<div class="frow"><div><b>${src.n||RAW[src.k].n} <span style="font-weight:600">· ${src.k==="metall"?TX.centre:i<2?TX.near:TX.far_out}</span></b><span><span style="color:${/voll|full/.test(status)?"var(--bad)":"inherit"}">${status}</span>${S.uhr?` · an <b>${zielName(src)}</b>`:""}</span></div>
+    h+=`<div class="frow"><div><b>${src.n||RAW[src.k].n} <span style="font-weight:600">· ${src.k==="metall"?TX.centre:i<2?TX.near:TX.far_out}</span></b><span><span style="color:${/voll|full/.test(status)?"var(--bad)":"inherit"}">${status}</span>${S.uhr?`${TX.x_an_haus}${zielName(src)}</b>`:""}</span></div>
       <button data-rm="${i}" ${trs.length?"":"disabled"}>−</button><div class="cnt">${trs.length}</div>
       <button data-ad="${i}" ${canAdd?"":"disabled"} title="${addCost}">+</button></div>`; });
   const vok=fleetUsed()<S.fleet&&S.money>=150;

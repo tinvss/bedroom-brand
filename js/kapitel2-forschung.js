@@ -38,7 +38,7 @@ function checkRes2(){ const T=resTech2(); if(!T) return;
     pop(S.uhr.ort,TX.x_erforscht+T.n,"#7B5BC0");
     if(T.k==="tourbillon") once("tourb",TX.x_das_tourbillon,`${TX.you_can_now_build}`);
     else if(T.k==="werfer") once("werfer",TX.net_launcher_on_the,`${TX.there_is_now_a}`);
-    else hint("res2_"+T.k,[{id:"r2"+T.k, el:()=>$("tForsch"), info:true, t:`Erforscht: ${T.n}. ${T.d}`}],true); } }
+    else hint("res2_"+T.k,[{id:"r2"+T.k, el:()=>$("tForsch"), info:true, t:`${TX.x_erforscht_2}${T.n}. ${T.d}`}],true); } }
 // Ein Muster aus dem Atelier
 function uhrMuster(modell){ const U=S.uhr; if(!U) return; const T=resTech2();
   U.rp=U.rp||{}; U.resProg=U.resProg||{};

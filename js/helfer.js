@@ -19,7 +19,10 @@ const lagerSum=()=>S.lager.leder+S.lager.gummi+S.lager.metall;
 const fachVoll=k=>S.lager[k]>=S.lagerCap;
 const basePrice=(d,m)=>MODELS[m].p0/(1+d.s[m]/10);
 const fakeLoad=(d,m)=>S.fakes.filter(f=>f.d===d&&f.m===m).reduce((a,f)=>a+f.str,0);
-const priceIn=(d,m)=>Math.max(4,Math.round(basePrice(d,m)/(1+fakeLoad(d,m)/6)));
+// Buden drücken den Preis, aber nie unter vierzig Prozent. Vorher fiel ein Paar bis auf 8, davon lief
+// nicht einmal der Fuhrpark, und das rettende Siegel war nicht mehr zu bezahlen.
+const FAKE_MAX=9;
+const priceIn=(d,m)=>Math.max(4,Math.round(basePrice(d,m)/(1+Math.min(FAKE_MAX,fakeLoad(d,m))/6)));
 const sealedIn=(d,m)=>Math.max(4,Math.round(basePrice(d,m)*1.3));
 const sueCost=()=>150+S.sues*90;
 // Wie stark die Banden sind. Vorher lief das fast nur über die Spielzeit: Wer nichts tat, bekam
@@ -38,7 +41,12 @@ const inRange=po=>dist(po,HQ)<=SUPPLY_R||(S.uhr&&S.uhr.ort&&dist(po,S.uhr.ort)<=
 function pop(p,t,c){ S.pops.push({x:p.x,y:p.y,t,c,ttl:1.3}); }
 // Was ein Dieb aus der Kasse nimmt: höchstens die Hälfte, nie den Rest.
 // Wer auf null gesetzt wird, kann nichts mehr bauen und kommt aus eigener Kraft nicht zurück.
-const beuteGeld=max=>Math.max(0,Math.min(Math.floor(S.money/2),max));
+// Alle Diebe zusammen nehmen pro Minute höchstens ein Viertel vom Umsatz: Ohne diese Grenze trugen die Crews
+// in Kapitel 2 mehr weg, als Sohle und die Manufaktur zusammen verdienten.
+const BEUTE_ANTEIL=0.25, BEUTE_MIN=80;
+const beuteGeld=max=>{ const frei=Math.max(BEUTE_MIN,umsatzJetzt()*BEUTE_ANTEIL)-perMin("geklaut");
+  const n=Math.max(0,Math.round(Math.min(Math.floor(S.money/2),max,frei))); if(n) stat("geklaut",n); return n; };
+const popBeute=(p,n,text)=>pop(p,n?"-"+n+text:TX.x_kasse_zu,"#B8432F");
 
 const fakeSkill=()=>1+S.t/900+S.sold/700;
 // Beute, die Diebe ins Versteck geschleppt haben

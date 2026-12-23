@@ -14,6 +14,8 @@ function cityStep(){
     else if(tr.dir===1 && tr.d>=Lp){ tr.d=Lp;
       if(tr.cargo){ const Z=zielWerk(tr); const room=Z.lagerCap-Z.lager[src.k]; if(room<=0){ tr.wait=true; } else { const n=Math.min(room,tr.cargo); Z.lager[src.k]+=n; stat('in_'+src.k,n); tr.cargo-=n; tr.wait=tr.cargo>0; } }
       if(!tr.cargo) tr.dir=-1; }
+    // Wer leer ist, wartet auf nichts. Ein Wagen, der vor vollem Lager ausgeraubt wurde, blieb sonst für immer stehen.
+    if(tr.wait&&!tr.cargo) tr.wait=false;
     if(!tr.wait) tr.d+=tr.dir*1.3*DT;
     tr.pos=pointAt(p,Math.max(0,Math.min(Lp,tr.d)));
   }
@@ -111,7 +113,7 @@ function cityStep(){
   }
   for(const r of S.raiders){
     if(r.flee){ const home=S.nests.filter(n=>n.alive).sort((a,b)=>dist(a,r)-dist(b,r))[0]||{x:r.x,y:-1};
-      const dd=dist(r,home); if(dd<0.4){ r.gone=true; beuteRein(home,r.loot); pop(r,"entkommen","#B8432F"); } else { r.x+=(home.x-r.x)/dd*0.8*DT; r.y+=(home.y-r.y)/dd*0.8*DT; } continue; }
+      const dd=dist(r,home); if(dd<0.4){ r.gone=true; beuteRein(home,r.loot); pop(r,TX.x_entkommen,"#B8432F"); } else { r.x+=(home.x-r.x)/dd*0.8*DT; r.y+=(home.y-r.y)/dd*0.8*DT; } continue; }
     let best=null,bd=1e9;
     for(const tr of S.trucks){ if(!tr.pos||!tr.cargo) continue; const d=dist(r,tr.pos)*0.8; if(d<bd){bd=d;best={k:"truck",o:tr,p:tr.pos};} }
     for(const v of S.vans){ if(!v.cargo||!v.pos) continue; const d=dist(r,v.pos)*0.7; if(d<bd){bd=d;best={k:"van",o:v,p:v.pos};} }
@@ -128,8 +130,8 @@ function cityStep(){
     const dd=dist(r,best.p);
     if(dd>0.45){ r.x+=(best.p.x-r.x)/dd*0.7*DT; r.y+=(best.p.y-r.y)/dd*0.7*DT; }
     else { r.cd-=DT; if(r.cd<=0){ r.cd=1;
-      if(best.k==="truck"&&RES().panzer&&Math.random()<0.5){ pop(best.p,"abgewehrt","#1F7A55"); r.flee=true; }
-      else if(best.k==="truck"){ pop(best.p,"ausgeraubt","#B8432F"); if(!S.seen.rob){ S.seen.rob=true; robGuide({x:best.p.x,y:best.p.y}, S.sources[best.o.src]); }
+      if(best.k==="truck"&&RES().panzer&&Math.random()<0.5){ pop(best.p,TX.x_abgewehrt,"#1F7A55"); r.flee=true; }
+      else if(best.k==="truck"){ pop(best.p,TX.x_ausgeraubt,"#B8432F"); if(!S.seen.rob){ S.seen.rob=true; robGuide({x:best.p.x,y:best.p.y}, S.sources[best.o.src]); }
         // Wird die lange Metallroute überfallen, findet sich ein Schrottplatz gleich beim Turm
         if(S.sources[best.o.src].k==="metall"&&!S.schrott){ S.schrott=true; const p={x:3.2,y:10.8};
           S.sources.push({x:p.x,y:p.y,k:"metall",n:TX.scrapyard,left:700,max:700,trucks:0});
@@ -137,7 +139,7 @@ function cityStep(){
           hint("schrott",[{id:14, city:()=>p, view:"stadt", info:true, t:TX.your_metal_came_all}]); }
         r.loot={k:S.sources[best.o.src].k, n:best.o.cargo}; best.o.cargo=0; r.flee=true; S.alarmT=S.t; }
       if(best.k==="van"){ pop(best.p,TX.supplies_stolen,"#B8432F"); r.loot={ammo:best.o.cargo}; best.o.cargo=0; r.flee=true; S.alarmT=S.t; }
-      if(best.k==="liefer"){ if((RES().panzer&&Math.random()<0.5)||(RES2().begleit&&Math.random()<0.6)){ pop(best.p,"abgewehrt","#1F7A55"); r.flee=true; }
+      if(best.k==="liefer"){ if((RES().panzer&&Math.random()<0.5)||(RES2().begleit&&Math.random()<0.6)){ pop(best.p,TX.x_abgewehrt,"#1F7A55"); r.flee=true; }
         else { pop(best.p,TX.straps_stolen,"#B8432F"); r.loot={k:"band",n:best.o.cargo,parts:true}; best.o.cargo=0; best.o.state="runter"; r.flee=true; S.alarmT=S.t;
           once("liefer",TX.x_lieferwagen,TX.your_armoured_van_brings); } }
       if(best.k==="exp"){ S.alarmT=S.t;
@@ -152,15 +154,15 @@ function cityStep(){
         const uhr=RES2().tresor?null:Object.keys(U.fin).find(m=>U.fin[m]>0);
         if(uhr){ U.fin[uhr]--; r.loot={uhr}; pop(best.p,TX.watch_stolen,"#B8432F");
           once("uhrraub",TX.they_re_going_for,TX.the_crews_know_what); }
-        else { const st=beuteGeld(120); S.money-=st; pop(best.p,"-"+st+" geklaut","#B8432F"); r.loot={money:st}; }
+        else { const st=beuteGeld(120); S.money-=st; popBeute(best.p,st,TX.x_geklaut); r.loot={money:st}; }
         r.flee=true; } }
       if(best.k==="flagship"){ S.alarmT=S.t; const fd=best.o; r.loot=r.loot||{};
         if(fd.flagship==="uhren"&&S.uhr){ const u=Object.keys(S.uhr.fin).find(m=>S.uhr.fin[m]>0);
           if(u){ S.uhr.fin[u]--; r.loot.uhr=u; pop(fd,TX.watch_from_the_flagship,"#B8432F"); } }
         else { const k=Object.keys(S.fin).find(m=>S.fin[m]>0); if(k){ S.fin[k]--; r.loot.fin=k; } }
-        const st=beuteGeld(90); S.money-=st; r.loot.money=st; pop(fd,"-"+st+TX.from_the_flagship,"#B8432F");
+        const st=beuteGeld(90); S.money-=st; r.loot.money=st; popBeute(fd,st,TX.from_the_flagship);
         r.flee=true; }
-      else if(best.k==="hq"){ S.alarmT=S.t; const st=beuteGeld(40); S.money-=st; const k=Object.keys(S.fin).find(m=>S.fin[m]>0); if(k) S.fin[k]--; pop(HQ,"-"+st+" geklaut","#B8432F"); r.loot={money:st, fin:k}; r.flee=true; } } }
+      else if(best.k==="hq"){ S.alarmT=S.t; const st=beuteGeld(40); S.money-=st; const k=Object.keys(S.fin).find(m=>S.fin[m]>0); if(k) S.fin[k]--; popBeute(HQ,st,TX.x_geklaut); r.loot={money:st, fin:k}; r.flee=true; } } }
   }
   if(S.money<0&&!S.seen.notbremse&&S.awake&&!$("overlay").innerHTML){
     const nah=S.raiders.filter(r=>!r.flee).sort((a,b)=>dist(a,HQ)-dist(b,HQ))[0];
@@ -215,7 +217,7 @@ function cityStep(){
     else { const d=dist(q,n); if(d>0.6){ q.x+=(n.x-q.x)/d*1.2*DT; q.y+=(n.y-q.y)/d*1.2*DT; }
       else { n.hp-=(q.eq?5.4:3.4)*DT; q.hp-=(0.4+n.hp/n.max)*2.6*DT;   // Wachleute mit Ausrüstung schlagen härter und halten länger durch
         if(n.hp<=0){ n.alive=false; S.cleared++; S.lastClear=S.t; const dd=S.districts[n.district]; if(dd) delete dd.nest; pop(n,TX.x_ausgehoben,"#1F7A55"); beuteZurueck(n); } } }
-    if(q.hp<=0){ q.done=true; q.post.away=false; q.post.hp=Math.max(10,q.post.hp-30); pop(q,"verloren","#B8432F"); }
+    if(q.hp<=0){ q.done=true; q.post.away=false; q.post.hp=Math.max(10,q.post.hp-30); pop(q,TX.x_verloren,"#B8432F"); }
   }
   S.squads=S.squads.filter(q=>!q.done);
   for(const r of S.raiders){ if(r.hp>0) continue;

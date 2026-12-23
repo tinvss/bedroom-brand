@@ -77,6 +77,9 @@ function alleDaHinweis(){ once("mwbereit",TX.x_alles_da,`${TX.the_four_ingredien
 // Expedition an den Kartenrand. Ein einzelner Wagen, lange Strecke, und alle wissen, was er holt.
 // Er gehört zur Manufaktur, startet dort und bringt das Gestein auch dorthin zurück.
 const EXP_ZIELE=[{x:0.5,y:-3.8},{x:8.5,y:-3.8}];
+// Jeder verlorene Wagen macht den nächsten zäher. Ohne das kam er bei schwacher Verteidigung nie an.
+const EXP_HP=90, EXP_MAL=2;
+const expLeben=()=>EXP_HP*Math.pow(EXP_MAL,Math.min(8,(S.mw&&S.mw.expWeg)||0));
 const expZiel=()=>{ const o=S.uhr.ort; return EXP_ZIELE.slice().sort((a,b)=>dist(b,o)-dist(a,o))[0]; };
 const laengs=x=>ROADS_X.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);
 // Über der alten Stadt gibt es keine Querstraßen: erst auf einer Längsstraße herunter, unten quer, dann wieder hoch.
@@ -86,7 +89,7 @@ function expeditionWeg(z){ const o=S.uhr.ort, ax=laengs(o.x), p=[{x:o.x,y:o.y}];
   p.push({x:z.x,y:z.y}); return p; }
 function expeditionStart(){ const M=S.mw; if(!M||M.teile.stein||M.exp||mwStufe()<2||!S.uhr) return;
   const z=expZiel(), o=S.uhr.ort;
-  M.exp={pos:{x:o.x,y:o.y}, d:0, weg:expeditionWeg(z), ziel:z, zurueck:false, hp:90, max:90};
+  M.exp={pos:{x:o.x,y:o.y}, d:0, weg:expeditionWeg(z), ziel:z, zurueck:false, hp:expLeben(), max:expLeben()};
   expeditionWelle();
   once("exp",TX.x_expedition,`${TX.a_single_van_leaves}`); }
 // Beim Losfahren und beim Aufladen bricht aus jedem Versteck eine eigene Welle auf, zusätzlich zum normalen Takt
@@ -96,7 +99,7 @@ function expeditionWelle(){ if(!S.awake) return 0; const e=evo(), leben=3*Math.s
   if(n){ S.alarmT=S.t; pop(S.uhr.ort,n+TX.crews_want_the_rock,"#B8432F"); }
   return n; }
 function expeditionVerloren(){ const M=S.mw; if(!M||!M.exp) return;
-  pop(M.exp.pos,TX.x_exp_verloren,"#B8432F"); M.exp=null; S.alarmT=S.t;
+  pop(M.exp.pos,TX.x_exp_verloren,"#B8432F"); M.exp=null; M.expWeg=(M.expWeg||0)+1; S.alarmT=S.t;
   once("expweg",TX.the_van_is_gone,`${TX.they_caught_the_expedition}`); }
 function expeditionStep(){ const M=S.mw; if(!M||!M.exp) return; const e=M.exp, L2=pathLen(e.weg);
   if(!e.zurueck&&e.d>=L2&&!e.hat){ e.grab=(e.grab||0)+DT; if(e.grab<6) return; e.hat=true; e.zurueck=true; pop(e.pos,TX.x_exp_geladen,"#1F7A55"); expeditionWelle(); }
@@ -106,7 +109,7 @@ function expeditionStep(){ const M=S.mw; if(!M||!M.exp) return; const e=M.exp, L
   e.pos=pointAt(e.weg,Math.max(0,Math.min(L2,e.d)));
 }
 // Zusammenbau: drei Minuten Bangen
-function meisterBauen(){ const M=S.mw; if(!M||M.phase!=="sammeln"||!alleDa()||mwStufe()<3) return; M.phase="bau"; M.bauT=S.t;
+function meisterBauen(){ const M=S.mw; if(!M||M.phase!=="sammeln"||!alleDa()||mwStufe()<3) return; M.phase="bau"; M.bauT=S.t; M.tuer=tuerStark();
   once("mwbau",TX.it_s_lying_in,`${TX.all_the_ingredients_are}`); }
 function meisterStep(){ const M=S.mw; if(!M) return;
   if(M.exp) expeditionStep();
@@ -114,9 +117,12 @@ function meisterStep(){ const M=S.mw; if(!M) return;
   if(M.phase!=="bau") return;
   if(S.t-M.bauT>=MEISTER_BAUZEIT){ M.phase="fertig"; meisterFertig(); }
 }
-// Ein Raub in der Bauzeit zerstört das Stück
+// Ein Raub in der Bauzeit zerstört das Stück. Meteorit und Armband liegen im Tresor und bleiben, sonst warf ein
+// einziger Dieb eine halbe Stunde zurück. Nach jedem Verlust hält die Tür mehr Crews auf: 0, 4, 12, 28.
+const tuerStark=()=>4*(Math.pow(2,Math.min(8,(S.mw&&S.mw.kaputt)||0))-1);
 function meisterUeberfall(){ const M=S.mw; if(!M||M.phase!=="bau") return;
-  M.phase="sammeln"; M.teile={}; M.sammel={}; M.auftrag={}; M.kaputt=(M.kaputt||0)+1;
+  if(M.tuer>0){ M.tuer--; pop(S.uhr.ort,TX.x_tuer,"#1F7A55"); return; }
+  M.phase="sammeln"; delete M.teile.saphir; delete M.teile.werkE; M.sammel={}; M.auftrag={}; M.kaputt=(M.kaputt||0)+1;
   once("mwweg"+M.kaputt,TX.they_took_it,`${TX.while_the_watch_lay}`); }
 function meisterFertig(){ paused=true; setPauseUI();
   const conf=`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`;

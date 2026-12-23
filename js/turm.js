@@ -12,6 +12,9 @@ function einlagern(W,it){ if(it.k.endsWith("_s")) W.fin[it.k]=(W.fin[it.k]||0)+1
   else if(W.teile.includes(it.k)) W.parts[it.k]=Math.min(W.lagerCap,(W.parts[it.k]||0)+1); }
 // Ist alles erforscht, nimmt ein Labor oder Atelier keine Stücke mehr an. Sie sollen verkauft werden.
 const sattVonForschung=m=>(m.t==="lab"&&allResearched())||(m.t==="atelier"&&alleRes2());
+// Ist das Teilelager mit einem Teil voll, pausiert die Maschine dafür. Vorher lief sie weiter, der Überschuss
+// verstopfte Bänder und Aufzüge und landete oben im Nichts: mit halb so vielen Schäften stand Sohle still.
+const teilVoll=(W,k)=>W.teile.includes(k)&&(W.parts[k]||0)>=W.lagerCap;
 // Was eine Maschine gerade braucht. "modell" heißt: steht beim gewählten Modell.
 const bedarfVon=(W,m)=>{ const M=W.mach[m.t]; if(!M) return {};   // Maschine gehört nicht in dieses Haus
   if(sattVonForschung(m)) return {};                              // nimmt nichts mehr, auch nicht vom Band
@@ -22,6 +25,12 @@ const katVon=(W,k)=>W.models[k]?"fertig":k;
 function verarbeiter(W,x,f){ const c=katVon(W,x.k); if(x.to&&x.to.f>f) return null;
   if(meisterVorrang(W,c)) return null;   // sammelt die Werkstatt das gerade, fährt es aufs Durchgangsband
   return W.floors[f].slots.find(m=>m&&bedarfVon(W,m)[c])||null; }
+// Fehlt der Forschung noch ein Modell, lässt das Siegel (oder das Zertifikat) es zum Labor dahinter durch.
+// Vorher versiegelte es jeden Court, das Labor bekam keinen einzigen und die Forschung stand für immer.
+function musterVor(W,m,f,i,k){ if(m.t!=="seal"&&m.t!=="zert") return false;
+  const uhren=W.name==="uhren", T=uhren?resTech2():resTech(), prog=(uhren?S.uhr.resProg:S.resProg)||{}, ziel=uhren?"atelier":"lab";
+  if(!T||(prog[k]||0)>=(T.cost[k]||0)) return false;
+  return W.floors.some((F,g)=>g>=f&&F.slots.some((s,j)=>s&&s.t===ziel&&(g>f||(dirOf(f)===1?j>i:j<i)))); }
 const PASS_WARTET=2;   // so lange hat das Arbeitsband Vorrang, dann ist das Durchgangsband dran
 // Ein Werk ist eine Fabrik: Etagen, Aufzüge, Annahmen, eigenes Lager, eigene Maschinen und Modelle.
 // Sohle arbeitet weiter auf denselben Feldern in S, Kapitel 2 bekommt ein zweites Werk daneben.
@@ -41,19 +50,19 @@ function werkStep(W){
       const cat=k=>katVon(W,k);
       const mine=x=> !x.to || (x.to.f===f&&x.to.i===i) || x.to.f<f || (x.to.f===f && (d===1 ? i>x.to.i : i<x.to.i));
       const cap=(W.mach[m.t]||{}).puffer||2;   // Eingangspuffer: Material für die nächste Runde darf schon warten
-      const takes=x=>need[cat(x.k)] && (m.buf[cat(x.k)]||0)<need[cat(x.k)]*cap && mine(x) && !meisterVorrang(W,cat(x.k));
+      const takes=x=>need[cat(x.k)] && !(cat(x.k)==="fertig"&&musterVor(W,m,f,i,x.k)) && (m.buf[cat(x.k)]||0)<need[cat(x.k)]*cap && mine(x) && !meisterVorrang(W,cat(x.k));
       const put=x=>{ const c=cat(x.k); m.buf[c]=(m.buf[c]||0)+1; if(c==="fertig") m.sm=x.k; };
       if(m.out){ const x=F.lane[i]; if(!x){ F.lane[i]=m.out; m.out=null; } else if(takes(x)){ put(x); F.lane[i]=m.out; m.out=null; } }
       m.blockT = m.out ? (m.blockT||0)+1 : 0;
       if(!m.out&&!(m.cool>0)){ const x=F.lane[i]; if(x&&takes(x)){ put(x); F.lane[i]=null; } }
-      m.full = (m.t==="equip" && S.ammo>=S.ammoCap-10) || sattVonForschung(m);
+      m.full = (m.t==="equip" && S.ammo>=S.ammoCap-10) || sattVonForschung(m) || teilVoll(W,M.out);
       if(!m.busy&&!m.out&&!m.full&&Object.keys(need).every(k=>(m.buf[k]||0)>=need[k])){ m.busy=true; m.p=0; m.cur=m.sm; for(const k in need) m.buf[k]-=need[k]; if((W.mach[m.t]||{}).kosten) S.money-=W.mach[m.t].kosten; }
       if(m.busy){ m.p++; m.last=S.t; const T=speedOf(W,m);
         if(m.t==="lab"&&m.p>=T){ addSample(m.cur); m.busy=false; m.p=0; m.made=(m.made||0)+1; continue; }
         if(m.t==="atelier"&&m.p>=T){ uhrMuster((m.cur||"klassik").replace(/_s$/,"")); m.busy=false; m.p=0; m.made=(m.made||0)+1; continue; }
         if(m.p>=T){ let o=(W.mach[m.t]||{}).out; if(!o){ m.busy=false; m.p=0; continue; }
           // Zuschnitte in Sohle schneiden auch Lederbänder für die Uhren, so viel wie der Regler sagt
-          if(o==="schaft"&&S.uhr&&S.bandAnteil>0){ S.bandAcc=(S.bandAcc||0)+S.bandAnteil; if(S.bandAcc>=1){ S.bandAcc-=1; o="band"; } }
+          if(o==="schaft"&&S.uhr&&S.bandAnteil>0&&!teilVoll(W,"band")){ S.bandAcc=(S.bandAcc||0)+S.bandAnteil; if(S.bandAcc>=1){ S.bandAcc-=1; o="band"; } }
           m.out={k: o==="modell" ? m.model : o==="siegel" ? m.cur+"_s" : o};
           m.busy=false; m.p=0; stat('mk_'+(m.t==="bench"||m.t==="asm"?"schuh":m.t)); if(m.t==="endm") stat('uhr_gebaut');
           m.cool=W.mach[m.t].cool||0; m.made=(m.made||0)+1; } }

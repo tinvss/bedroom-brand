@@ -3,7 +3,7 @@
 /* ================= Kapitel 3: Finale ================= */
 // p: Prozent an der Firma, f: Preis als Anteil des Startbudgets. Um das letzte Paket kämpft er selbst.
 const K3F_PAKETE=[{p:10,f:2.5},{p:10,f:3.5},{p:10,f:4.5},{p:10,f:6},{p:11,f:8}];
-const K3F_PAUSE=25, K3F_SPERRE=60, K3F_SCHLUSS=6;
+const K3F_PAUSE=25, K3F_SPERRE=60, K3F_SCHLUSS=6, K3F_REICH=6;
 const k3F=()=>S.k3.fin=S.k3.fin||{n:0};
 const k3FFertig=()=>!!(S.k3.fin&&S.k3.fin.fertig);
 const k3FReste=()=>K3_GEB.filter(b=>b.typ!=="turm"&&S.k3.g[b.id].o==="goldhorn");
@@ -18,7 +18,8 @@ function k3FStep(){ const F=k3F();
   if(F.fertig){ if(!F.schluss&&S.t-F.siegT>=K3F_SCHLUSS&&!$("overlay").innerHTML){ F.schluss=true; k3FSchluss(); }
     if(!F.alles&&F.schluss&&k3Meine().length===K3_GEB.length){ F.alles=true; k3Erklaer("k3alles",TX.k3_f_alles_titel,TX.k3_f_alles); } return; }
   // Ab einem Fünftel der Skyline einmal sagen, worauf das alles hinausläuft
-  if(k3Anteil("du")>=0.2&&!F.offen&&k3FReste().length) k3Erklaer("k3weg",TX.k3_f_weg_titel,TX.k3_f_weg);
+  // Auch wer nur auf dem Parkett Geld stapelt, soll wissen, wofür: vorher sagte ihm das niemand
+  if((k3Anteil("du")>=0.2||S.money>=S.k3.budget*K3F_REICH)&&!F.offen&&k3FReste().length) k3Erklaer("k3weg",TX.k3_f_weg_titel,TX.k3_f_weg);
   // Einmal offen bleibt offen, auch wenn er sich danach ein Haus zurückholt
   if(!F.offen&&!k3FReste().length){ F.offen=true; k3Erklaer("k3finale",TX.k3_f_offen_titel,TX.k3_f_offen); } }
 

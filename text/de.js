@@ -164,18 +164,18 @@ const TX={
  the_workshop_is_finished: `<p>Die Werkstatt ist fertig. Sobald alle vier Zutaten da sind, kannst du den <b>Zusammenbau</b> starten.</p>`,
  the_four_ingredients_are: `<p>Die vier Zutaten liegen in deiner Werkstatt. Den Zusammenbau startest du selbst, wenn du bereit bist.</p>
   <p>Er dauert <b>`,
- seconds_and_all_that: ` Sekunden</b>, und so lange liegt die Uhr halbfertig da. Kommt in dieser Zeit eine Crew an die Manufaktur, ist alles weg: die Uhr und die Zutaten.</p>
+ seconds_and_all_that: ` Sekunden</b>, und so lange liegt die Uhr halbfertig da. Kommt in dieser Zeit eine Crew an die Manufaktur, ist die Uhr weg, samt Glas und Uhrwerken. Meteorit und Armband bleiben im Tresor.</p>
   <p>Stell vorher Wachposten hin und heb die Verstecke in der Nähe aus.</p>`,
  a_single_van_leaves: `<p>Ein einzelner Wagen fährt aus der Manufaktur quer durch die Stadt bis an den Rand und gräbt das Meteoritengestein aus.</p><p>Die Crews wissen, was er holt, und schicken alles los, was sie haben. Erwischen sie ihn, ist die Fahrt umsonst und du schickst ihn neu los.</p>`,
  crews_want_the_rock: " Crews wollen den Stein",
  the_van_is_gone: "Der Wagen ist weg",
- they_caught_the_expedition: `<p>Sie haben die Expedition erwischt. Das Gestein ist verloren, der Wagen auch.</p><p>Du kannst sie neu losschicken. Diesmal besser mit Wachposten an der Strecke, oder mit Begleitschutz aus der Forschung.</p>`,
+ they_caught_the_expedition: `<p>Sie haben die Expedition erwischt. Das Gestein ist verloren, der Wagen auch.</p><p>Du kannst sie neu losschicken, <b>der nächste Wagen ist doppelt so stark gepanzert</b>. Noch besser mit Wachposten an der Strecke, oder mit Begleitschutz aus der Forschung.</p>`,
  it_s_lying_in: "Sie liegt in der Werkstatt",
- all_the_ingredients_are: `<p>Alle Zutaten sind da. Die Uhr liegt jetzt <b>drei Minuten halbfertig</b> in deiner Werkstatt.</p>
-    <p>Ein Überfall auf die Manufaktur in dieser Zeit kostet dich alles. Stell alles hin, was du hast.</p>`,
+ all_the_ingredients_are: `<p>Alle Zutaten sind da. Die Uhr liegt jetzt <b>zweieinhalb Minuten halbfertig</b> in deiner Werkstatt.</p>
+    <p>Ein Überfall auf die Manufaktur in dieser Zeit kostet dich die Uhr, das Glas und die Uhrwerke. Stell alles hin, was du hast.</p>`,
  they_took_it: "Sie haben sie mitgenommen",
- while_the_watch_lay: `<p>Während die Uhr halbfertig in der Werkstatt lag, ist eine Crew durchgekommen. Das Stück ist weg, die Zutaten auch.</p>
-    <p>Du kannst von vorn anfangen. Diesmal mit mehr Wachleuten an der Manufaktur.</p>`,
+ while_the_watch_lay: `<p>Während die Uhr halbfertig in der Werkstatt lag, ist eine Crew durchgekommen. Das Stück ist weg, Glas und Uhrwerke auch. <b>Meteorit und Armband lagen im Tresor und sind noch da.</b></p>
+    <p>Die Werkstatt bekommt eine stärkere Tür, die beim nächsten Mal die ersten Crews aufhält. Mehr Wachleute an der Manufaktur helfen trotzdem.</p>`,
  the_masterpiece_it_s: `<h2>Das Meisterstück</h2>
     <p>Sie ist fertig. Ein Gehäuse aus deinem Metall, Saphirglas, ein Tourbillon, ein Zifferblatt aus Meteoritengestein.
     Das Armband hat `,
@@ -195,7 +195,7 @@ const TX={
     <p>Die Werkstatt hat ihre Arbeit getan. Du kannst sie abbauen und den Platz wieder benutzen. Geld gibt es dafür keins zurück.</p>
     <div class="opt" data-weg="1"><div><b>Werkstatt abbauen</b><span>Der Platz wird frei.</span></div><em></em></div>`,
  the_watch_is_in: `<h3>Die Uhr liegt in der Werkstatt</h3><p style="color:var(--bad);font-weight:700">Noch `,
- seconds_left_a_raid: ` Sekunden. Ein Überfall auf die Manufaktur kostet dich jetzt alles.</p>
+ seconds_left_a_raid: ` Sekunden. Ein Überfall auf die Manufaktur kostet dich jetzt die Uhr, das Glas und die Uhrwerke.</p>
       <p>Wachposten in der Nähe, Netze werfen, notfalls den Netzwerfer. Danach gehört das Stück dir.</p>`,
  the_masterpiece_your_workshop: `<h3>Das Meisterstück</h3><p>Deine Werkstatt: <b>`,
  stage: `</b>, Ausbaustufe `,
@@ -214,7 +214,7 @@ const TX={
  send_the_expedition_a: `<div class="opt" data-exp="1"><div><b>Expedition losschicken</b><span>Ein Wagen fährt an den Stadtrand und zurück. Die Crews wissen, was er holt.</span></div><em></em></div>`,
  send_the_expedition_the: `<div class="opt off"><div><b>Expedition losschicken</b><span>Dafür fehlt der gepanzerte Wagen. Bau die Werkstatt eine Stufe aus.</span></div><em></em></div>`,
  start_the_assembly_the: `<div class="opt" data-bau="1"><div><b>Zusammenbau starten</b><span>`,
- seconds_a_raid_on: ` Sekunden liegt die Uhr halbfertig da. Ein Überfall auf die Manufaktur kostet dich alles.</span></div><em>los</em></div>`,
+ seconds_a_raid_on: ` Sekunden liegt die Uhr halbfertig da. Ein Überfall auf die Manufaktur kostet dich die Uhr, das Glas und die Uhrwerke.</span></div><em>los</em></div>`,
  start_the_assembly_the_2: `<div class="opt off"><div><b>Zusammenbau starten</b><span>Dafür fehlt die Montagebank. Bau die Werkstatt fertig aus.</span></div><em></em></div>`,
  researched_2: `Erforscht: `,
  when_a_research_step: ` Ist eine Forschung fertig, steht das oben im Balken, und du wählst dort die nächste aus.`,
@@ -238,7 +238,7 @@ const TX={
  your_lab_gets_no_2: "Dein Labor bekommt keine Schuhe. Es muss in Laufrichtung hinter einer Montage stehen.",
  tap_move_then_an: "Tipp auf Verschieben, danach auf einen freien Platz hinter einer Montage.",
  this_lab_sits_before: "Dieses Labor steht vor der Montage, dort kommen keine Schuhe an. Tipp es an.",
- you_have_five_minutes: `<p>Du hast fünf Minuten. Die Modewoche will <b>30 Runner, 20 Court und 10 Hightop</b>. Alles, was fertig wird, geht erst an die Bestellung, erst danach in deine Läden.</p><p>Die Banden wissen, dass bei dir gerade viel zu holen ist. <b>Sie greifen doppelt so oft an.</b></p>`,
+ you_have_five_minutes: `<p>Du hast fünf Minuten. Die Modewoche will <b>30 Runner, 20 Court und 10 Hightop</b>. Alles, was fertig wird, geht erst an die Bestellung, erst danach in deine Läden.</p><p>Die Banden wissen, dass bei dir gerade viel zu holen ist. <b>Sie greifen ein Drittel öfter an.</b></p>`,
  fashion_week_is_over: `<p>Die Modewoche ist vorbei, die Bestellung war nicht komplett. In zwei Minuten kannst du es noch mal versuchen. Tipp: Court und Hightop vorher auf Vorrat produzieren.</p>`,
  fashion_week_is_yours: `<h2>Die Fashion Week gehört dir</h2>
     <p>Alle Paare geliefert. Am Abend spricht dich eine Investorin an: Sie will <b>Sohle</b> kaufen.</p>
@@ -278,7 +278,7 @@ const TX={
  enough: "reicht",
  still_missing: " fehlen noch",
  not_designed_yet_costs: "noch nicht entworfen, kostet ",
- fashion_week_an_order: `<h3>Fashion Week</h3><p>Eine Bestellung über 30 Runner, 20 Court und 10 Hightop, zu liefern in <b>fünf Minuten</b>. Was fertig ist, geht zuerst an die Bestellung. Die Banden greifen in dieser Zeit doppelt so oft an.</p>
+ fashion_week_an_order: `<h3>Fashion Week</h3><p>Eine Bestellung über 30 Runner, 20 Court und 10 Hightop, zu liefern in <b>fünf Minuten</b>. Was fertig ist, geht zuerst an die Bestellung. Die Banden greifen in dieser Zeit ein Drittel öfter an.</p>
     `,
  your_storage_isn_t: `<p style="color:var(--bad);font-weight:700">Dein Lager reicht noch nicht. Die fünf Minuten laufen ab dem Start, also produzier erst vor.</p>`,
  your_storage_is_enough: `<p style="color:var(--money);font-weight:700">Dein Lager reicht. Mit einem Tipp ist die Bestellung sofort komplett.</p>`,
@@ -1100,6 +1100,28 @@ const TX={
  x_sohle_teil: "Sohle",
  x_glas: "Glas",
  x_uhrwerke: "Uhrwerke",
+ x_entkommen: "entkommen",
+ x_abgewehrt: "abgewehrt",
+ x_ausgeraubt: "ausgeraubt",
+ x_verloren: "verloren",
+ x_geklaut: " geklaut",
+ x_kasse_zu: "Kasse gesichert",
+ x_verschoben: "verschoben",
+ x_an_haus: ` · an <b>`,
+ x_sand: "Sand",
+ x_beglaubigt: "beglaubigte ",
+ x_rohstoff: {leder:"Leder",gummi:"Gummi",metall:"Metall",sand:"Sand",band:"Bänder",schaft:"Schäfte",sohle:"Sohlen",gehaeuse:"Gehäuse",glas:"Glas",zahnrad:"Zahnräder",uhrwerk:"Uhrwerke"},
+ x_erforscht_2: "Erforscht: ",
+ x_los: "Los",
+ x_hilfe: "Hilfe aus der Nachbarschaft",
+ x_hilfe_titel: "Die Nachbarschaft hilft",
+ x_hilfe_text: `<p>Kein Geld, kein Material, nichts zu verkaufen. Die Nachbarn räumen ihre Keller aus: Du bekommst Leder und Gummi für <b>zehn Paare</b>, und deine Schulden sind weg.</p><p>Näh sie fertig und bau vom ersten Geld eine Route für das, was fehlt. Ein Sneaker braucht immer Leder <b>und</b> Gummi.</p>`,
+ x_tuer: "Die Tür hält",
+ k3_still_titel: "Mieten allein dauern",
+ k3_still: "<p>Deine Häuser bringen Geld, aber langsam. Das schnelle Geld liegt auf dem <b>Parkett</b>: klein einsteigen, hochpumpen, verkaufen, bevor die Blase platzt.</p><p>Ein guter Verkauf bezahlt das nächste Haus. Du kannst auch nur mit Mieten weitermachen, das dauert dann eben.</p>",
+ k3_netz_titel: "Die Investorin ruft an",
+ k3_netz: g=>`<p>Kein Haus, keine Aktie, kein Geld. „Beim ersten Mal hat mich dein Kinderzimmer überzeugt“, sagt sie und überweist dir <b>${g}</b>.</p><p>Fang klein an: der kleinste Einsatz am Parkett, und verkauf, sobald die Warnung kommt. Vom ersten Gewinn ein Haus, das bringt auch dann Geld, wenn du danebenliegst.</p>`,
+ x_teil_voll: `<p style="color:var(--ammo);font-weight:700;margin-top:-4px">Pausiert, davon liegt genug im Teilelager.</p>`,
  x_abgemahnt: "ABGEMAHNT",
  x_grundausstattung: "Grundausstattung",
  x_flagship: "Dein Flagship-Store",

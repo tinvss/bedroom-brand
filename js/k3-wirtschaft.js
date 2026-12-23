@@ -59,6 +59,17 @@ function k3Schlagzeile(o){ const n=k3Anz("zeitung"); if(!n||!K3_RIVALEN[o]||k3Co
   S.k3.zeitungT=S.t; S.k3.skandal=S.k3.skandal||{}; S.k3.skandal[o]=S.t+K3_SKANDAL; k3AVerdacht(K3A_QUELLEN.schlagzeile);
   K3_GEB.filter(b=>S.k3.g[b.id].o===o).forEach(b=>k3Pop(b,TX.k3_pop_skandal,"#FF6B5B")); }
 
+// Netz gegen die Pleite: keine Häuser, keine Aktie und zu wenig Geld für den kleinsten Einstieg oder das billigste
+// Haus. Von allein kommt dann nie wieder etwas herein, also schießt die Investorin aus Kapitel 1 nach.
+const K3_NETZ_NACH=12, K3_NETZ=0.4, K3_STILL=180;
+function k3Netz(){ const K=S.k3, P=k3P(), M=k3Meine();
+  // Wer nur Häuser sammelt, hing gemessen zwanzig Minuten an den ersten beiden fest: einmal auf das Parkett zeigen
+  if(M.length&&M.length<4&&!P.gew&&!P.akt&&S.t-Math.max(...M.map(b=>K.g[b.id].kaufT||0))>K3_STILL) k3Erklaer("k3still",TX.k3_still_titel,TX.k3_still);
+  const pleite=!M.length&&!P.akt&&!K.auktion&&S.money<K.budget*0.1;
+  if(!pleite){ K.netzT=0; return; }
+  K.netzT=(K.netzT||0)+DT; if(K.netzT<K3_NETZ_NACH) return;
+  K.netzT=0; S.money=Math.round(K.budget*K3_NETZ/1000)*1000; k3Erklaer("k3netz",TX.k3_netz_titel,TX.k3_netz(k3Fmt(S.money))); }
+
 function k3Step(){ const K=S.k3; if(K.hype===undefined) K.hype=50;
   // Oben fällt der Hype schneller als unten. Eine Werbeagentur bremst den Fall.
   K.hype=Math.max(0,K.hype-(0.05+K.hype*0.007)*(k3Anz("werbung")?0.7:1)*DT);
@@ -72,7 +83,7 @@ function k3Step(){ const K=S.k3; if(K.hype===undefined) K.hype=50;
       S.money+=n; S.earned+=n; stat('k3_ein',n); k3Pop(b,"+"+k3Fmt(n),"#7CE0A6"); } }
   k3RivalenStep();
   // Das Parkett läuft ab der Ankunft. Telefone klingeln nur, solange du eine Aktie hältst.
-  if(K.seen.ankunft){ k3PStep(); k3AStep(); k3FStep(); } }
+  if(K.seen.ankunft){ k3PStep(); k3AStep(); k3FStep(); k3Netz(); } }
 
 // Das kleine Tutorial nach der Ankunft: ein Haus kaufen, Logo, Hype, Waffen
 function k3Tutorial(){ if(S.k3.seen.tut) return; S.k3.seen.tut=true; tutOn=true; tutI=TUT.length; tutQ=[];

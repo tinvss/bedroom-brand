@@ -164,18 +164,18 @@ const TX={
  the_workshop_is_finished: `<p>The workshop is finished. As soon as all four ingredients are there, you can start the <b>assembly</b>.</p>`,
  the_four_ingredients_are: `<p>The four ingredients are in your workshop. You start the assembly yourself, when you're ready.</p>
   <p>It takes <b>`,
- seconds_and_all_that: ` seconds</b>, and all that time the watch lies there half finished. If a crew reaches the manufactory in that time, everything is gone: the watch and the ingredients.</p>
+ seconds_and_all_that: ` seconds</b>, and all that time the watch lies there half finished. If a crew reaches the manufactory in that time, the watch is gone, along with the glass and the movements. The meteorite and the strap stay in the safe.</p>
   <p>Put guard posts up first and clear the hideouts nearby.</p>`,
  a_single_van_leaves: `<p>A single van leaves the manufactory, crosses the whole city to the edge of the map and digs out the meteorite rock.</p><p>The crews know what it is carrying and send out everything they have. If they get it, the trip was for nothing and you send it out again.</p>`,
  crews_want_the_rock: " crews want the rock",
  the_van_is_gone: "The van is gone",
- they_caught_the_expedition: `<p>They caught the expedition. The rock is lost, and so is the van.</p><p>You can send it out again. Better with guard posts along the route this time, or with an escort from research.</p>`,
+ they_caught_the_expedition: `<p>They caught the expedition. The rock is lost, and so is the van.</p><p>You can send it out again, <b>the next van has twice the armour</b>. Better still with guard posts along the route this time, or with an escort from research.</p>`,
  it_s_lying_in: "It's lying in the workshop",
- all_the_ingredients_are: `<p>All the ingredients are there. The watch now lies <b>half finished</b> in your workshop.</p>
-    <p>A raid on the manufactory during this time costs you everything. Put up everything you have.</p>`,
+ all_the_ingredients_are: `<p>All the ingredients are there. The watch now lies <b>half finished</b> in your workshop for two and a half minutes.</p>
+    <p>A raid on the manufactory during this time costs you the watch, the glass and the movements. Put up everything you have.</p>`,
  they_took_it: "They took it",
- while_the_watch_lay: `<p>While the watch lay half finished in the workshop, a crew got through. The piece is gone, and so are the ingredients.</p>
-    <p>You can start over. With more guards at the manufactory this time.</p>`,
+ while_the_watch_lay: `<p>While the watch lay half finished in the workshop, a crew got through. The piece is gone, and so are the glass and the movements. <b>The meteorite and the strap were in the safe and are still there.</b></p>
+    <p>The workshop gets a stronger door that stops the first crews next time. More guards at the manufactory still help.</p>`,
  the_masterpiece_it_s: `<h2>The masterpiece</h2>
     <p>It's finished. A case from your own metal, sapphire glass, a tourbillon, a dial made of meteorite rock.
     The strap was sewn by `,
@@ -195,7 +195,7 @@ const TX={
     <p>The workshop has done its job. You can remove it and use the spot again. You don't get any money back for it.</p>
     <div class="opt" data-weg="1"><div><b>Remove workshop</b><span>The spot becomes free.</span></div><em></em></div>`,
  the_watch_is_in: `<h3>The watch is in the workshop</h3><p style="color:var(--bad);font-weight:700">`,
- seconds_left_a_raid: ` seconds left. A raid on the manufactory costs you everything right now.</p>
+ seconds_left_a_raid: ` seconds left. A raid on the manufactory costs you the watch, the glass and the movements.</p>
       <p>Guard posts nearby, throw nets, the launcher if it comes to that. After this the piece is yours.</p>`,
  the_masterpiece_your_workshop: `<h3>The masterpiece</h3><p>Your workshop: <b>`,
  stage: `</b>, stage `,
@@ -214,7 +214,7 @@ const TX={
  send_the_expedition_a: `<div class="opt" data-exp="1"><div><b>Send the expedition</b><span>A van drives to the edge of the city and back. The crews know what it's fetching.</span></div><em></em></div>`,
  send_the_expedition_the: `<div class="opt off"><div><b>Send the expedition</b><span>The armoured van is missing for that. Upgrade the workshop one stage.</span></div><em></em></div>`,
  start_the_assembly_the: `<div class="opt" data-bau="1"><div><b>Start the assembly</b><span>The watch lies there half finished for `,
- seconds_a_raid_on: ` seconds. A raid on the manufactory costs you everything.</span></div><em>go</em></div>`,
+ seconds_a_raid_on: ` seconds. A raid on the manufactory costs you the watch, the glass and the movements.</span></div><em>go</em></div>`,
  start_the_assembly_the_2: `<div class="opt off"><div><b>Start the assembly</b><span>The bench is missing for that. Finish upgrading the workshop.</span></div><em></em></div>`,
  researched_2: `Researched: `,
  when_a_research_step: ` When a research step is done it shows in the bar at the top, and you pick the next one there.`,
@@ -238,7 +238,7 @@ const TX={
  your_lab_gets_no_2: "Your lab gets no shoes. It has to sit after an assembly in the direction the belt runs.",
  tap_move_then_an: "Tap Move, then an empty spot after an assembly.",
  this_lab_sits_before: "This lab sits before the assembly, no shoes arrive there. Tap it.",
- you_have_five_minutes: `<p>You have five minutes. Fashion Week wants <b>30 Runners, 20 Courts and 10 Hightops</b>. Everything that comes off the line goes to the order first, and only then to your shops.</p><p>The gangs know there's a lot to take right now. <b>They attack twice as often.</b></p>`,
+ you_have_five_minutes: `<p>You have five minutes. Fashion Week wants <b>30 Runners, 20 Courts and 10 Hightops</b>. Everything that comes off the line goes to the order first, and only then to your shops.</p><p>The gangs know there's a lot to take right now. <b>They attack a third more often.</b></p>`,
  fashion_week_is_over: `<p>Fashion Week is over and the order wasn't complete. You can try again in two minutes. Tip: stock up on Courts and Hightops first.</p>`,
  fashion_week_is_yours: `<h2>Fashion Week is yours</h2>
     <p>Every pair delivered. That evening an investor approaches you: she wants to buy <b>Sohle</b>.</p>
@@ -278,7 +278,7 @@ const TX={
  enough: "enough",
  still_missing: " still missing",
  not_designed_yet_costs: "not designed yet, costs ",
- fashion_week_an_order: `<h3>Fashion Week</h3><p>An order for 30 Runners, 20 Courts and 10 Hightops, to be delivered in <b>five minutes</b>. Whatever is finished goes to the order first. The gangs attack twice as often during that time.</p>
+ fashion_week_an_order: `<h3>Fashion Week</h3><p>An order for 30 Runners, 20 Courts and 10 Hightops, to be delivered in <b>five minutes</b>. Whatever is finished goes to the order first. The gangs attack a third more often during that time.</p>
     `,
  your_storage_isn_t: `<p style="color:var(--bad);font-weight:700">Your storage isn't enough yet. The five minutes start when you do, so build up a stock first.</p>`,
  your_storage_is_enough: `<p style="color:var(--money);font-weight:700">Your storage is enough. One tap and the order is complete right away.</p>`,
@@ -1100,6 +1100,28 @@ const TX={
  x_sohle_teil: "sole",
  x_glas: "Glass",
  x_uhrwerke: "Movements",
+ x_entkommen: "got away",
+ x_abgewehrt: "fought off",
+ x_ausgeraubt: "robbed",
+ x_verloren: "lost",
+ x_geklaut: " stolen",
+ x_kasse_zu: "Till secured",
+ x_verschoben: "moved",
+ x_an_haus: ` · to <b>`,
+ x_sand: "Sand",
+ x_beglaubigt: "certified ",
+ x_rohstoff: {leder:"Leather",gummi:"Rubber",metall:"Metal",sand:"Sand",band:"Straps",schaft:"Uppers",sohle:"Soles",gehaeuse:"Cases",glas:"Glass",zahnrad:"Gears",uhrwerk:"Movements"},
+ x_erforscht_2: "Researched: ",
+ x_los: "Go",
+ x_hilfe: "Help from the neighbours",
+ x_hilfe_titel: "The neighbours chip in",
+ x_hilfe_text: `<p>No money, no material, nothing to sell. The neighbours clear out their basements: you get leather and rubber for <b>ten pairs</b>, and your debts are gone.</p><p>Sew them and use the first money to build a route for whatever is missing. A sneaker always needs leather <b>and</b> rubber.</p>`,
+ x_tuer: "The door holds",
+ k3_still_titel: "Rent alone takes a while",
+ k3_still: "<p>Your buildings make money, but slowly. The fast money is on the <b>trading floor</b>: start small, pump it up, sell before the bubble pops.</p><p>One good sale pays for the next building. You can carry on with rent only, it just takes longer.</p>",
+ k3_netz_titel: "The investor is calling",
+ k3_netz: g=>`<p>No building, no shares, no money. "Back then it was your bedroom that convinced me," she says and wires you <b>${g}</b>.</p><p>Start small: the smallest stake on the trading floor, and sell as soon as the warning comes. Use the first profit for a building, it earns money even when you get one wrong.</p>`,
+ x_teil_voll: `<p style="color:var(--ammo);font-weight:700;margin-top:-4px">Paused, there are plenty of these in the parts store.</p>`,
  x_abgemahnt: "SHUT DOWN",
  x_grundausstattung: "Starter gear",
  x_flagship: "Your flagship store",

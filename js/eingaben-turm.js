@@ -53,7 +53,7 @@ function openSlot(f,i){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;   //
   const nd=bedarfVon(W,m)||{}, fehlt=Object.keys(nd).filter(k=>(m.buf[k]||0)<nd[k]);
   // Einzahl und Mehrzahl, damit "1 Uhrwerke" nicht dasteht
   const TEILE={leder:[TX.leather,TX.leather],gummi:[TX.rubber,TX.rubber],metall:[TX.metal,TX.metal],schaft:[TX.upper,TX.uppers],sohle:[TX.sole,TX.soles],
-    sand:["Sand","Sand"],band:[TX.leather_strap,TX.leather_straps],gehaeuse:[TX.case,TX.case],glas:[TX.glass_2,TX.glass_2],zahnrad:[TX.gear_2,TX.gears],
+    sand:[TX.x_sand,TX.x_sand],band:[TX.leather_strap,TX.leather_straps],gehaeuse:[TX.case,TX.case],glas:[TX.glass_2,TX.glass_2],zahnrad:[TX.gear_2,TX.gears],
     uhrwerk:[TX.movement,TX.movements_2],fertig:W.name==="uhren"?[TX.finished_watch,TX.finished_watches]:[TX.finished_shoe,TX.finished_shoes]};
   const teilName=(k,n)=>(TEILE[k]||[k,k])[n===1?0:1];
   const bufTxt=Object.entries(m.buf||{}).filter(([k,v])=>v>0).map(([k,v])=>v+" "+(W.models[k]?W.models[k].n:teilName(k,v))).join(", ");
@@ -62,7 +62,7 @@ function openSlot(f,i){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;   //
   const vorrangSatz = fehlt.some(k=>meisterVorrang(W,k)) ? TX.the_order_in_your : "";
   if(m.out) h+=`${TX.stuck_the_finished_part}`;
   else if(sattVonForschung(m)) h+=`${TX.everything_researched}${m.t==="lab"?TX.the_lab_takes_no:TX.the_atelier_takes_no}</p>`;
-  else if(m.full) h+=`${TX.paused_the_gear_store}`;
+  else if(m.full) h+=m.t==="equip"?TX.paused_the_gear_store:TX.x_teil_voll;
   else if(fehlt.length&&!m.busy) h+=`${TX.missing}${fehlt.map(k=>(nd[k]>1?nd[k]+" ":"")+teilName(k,nd[k])).join(", ")}${vorrangSatz}</p>`;
   h+=`${TX.made}${m.made||0}</b>${bufTxt?TX.in_buffer+bufTxt:TX.buffer_empty}${m.prio?TX.has_priority:""}</p>`;
   if(M.t&&M.t.length>1){ const nx=(m.lvl||0)+1, c=(M.up||[0,60,300])[nx];
@@ -108,7 +108,7 @@ function buildFloor(){ const W=aktivesWerk(), n=W.floors.length, c=etagenPreis(n
   S.money-=c; W.floors.push({lane:new Array(L).fill(null), slots:new Array(L).fill(null)}); W.lifts.push({q:[],c:0,lvl:0});
   if(W.floors.length===2) hint("doorHint",[{id:12, tw:()=>doorRect(1), info:true, t:TX.new_floors_get_their}]); }
 // Ein Satz zur Weiche oben am Aufzug, mit der letzten Entscheidung und ihrem Grund
-const teilName=(W,k)=> k.endsWith("_s")?"beglaubigte "+W.models[k.slice(0,-2)].n : W.models[k]?W.models[k].n : {leder:TX.leather,gummi:TX.rubber,metall:TX.metal,schaft:TX.upper,sohle:TX.sole,ausr:TX.gear_3}[k]||k;
+const teilName=(W,k)=> k.endsWith("_s")?TX.x_beglaubigt+W.models[k.slice(0,-2)].n : W.models[k]?W.models[k].n : {leder:TX.leather,gummi:TX.rubber,metall:TX.metal,schaft:TX.upper,sohle:TX.sole,ausr:TX.gear_3}[k]||k;
 function weicheText(W,up){ let t=TX.there_s_a_switch;
   const w=up&&up.weiche; if(!w) return t;
   const n=teilName(W,w.k), m=w.m&&W.mach[w.m].n;
