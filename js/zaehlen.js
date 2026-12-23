@@ -3,7 +3,7 @@
 /* Gezählt werden nur Namen wie "ziel-etage", ohne Kennung und ohne Spielstand. Dafür wird auf dem Gerät nichts
    gespeichert und nichts ausgelesen. Ob jemand am nächsten Tag zurück ist, geht nur mit einem gemerkten Datum,
    deshalb wird das vorher gefragt. Ohne Kürzel in ZAEHL_KONTO ist alles hier aus. */
-let ZAEHL_KONTO="";                         // Kürzel bei goatcounter.com, also der Teil vor .goatcounter.com
+let ZAEHL_KONTO="tinusklauser";                         // Kürzel bei goatcounter.com, also der Teil vor .goatcounter.com
 const ZAEHL_KEY="bb.zaehlen";               // {w:"ja"|"nein"|"aus", ab:Tag, zuletzt:Tag}
 let zaehlWahl={}; try{ zaehlWahl=JSON.parse(localStorage.getItem(ZAEHL_KEY))||{}; }catch(e){}
 const zaehlSichern=()=>{ try{ localStorage.setItem(ZAEHL_KEY,JSON.stringify(zaehlWahl)); }catch(e){} };
