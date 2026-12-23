@@ -72,6 +72,6 @@ function neuSheet(){ reopen=null; const frei=!!trHat.finale;
       b.dataset.sicher="1"; b.style.borderColor="var(--bad)"; b.querySelector("b").textContent=TX.x_neu_sicher; b.querySelector("span").textContent=TX.x_neu_sicher_s; })); }
 // Leiste, solange man selbst pausiert hat. In Kapitel 3 der einzige Weg zu Trophäen und neuem Spiel.
 function pausenLeiste(an){ const el=$("pausenleiste"); el.classList.toggle("an",an); if(!an) return;
-  el.innerHTML=`${S.hart?`<div><i>${TX.x_neu_hart}</i></div>`:""}<button data-pl="t">${TR_POKAL(true)}<span>${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</span></button><button data-pl="g"><span>${TX.x_geht_titel}</span></button><button data-pl="n"><span>${TX.x_neu_titel}</span></button>`;
-  el.querySelector('[data-pl="t"]').onclick=trSheet; el.querySelector('[data-pl="n"]').onclick=neuSheet;
+  el.innerHTML=`${S.hart?`<div><i>${TX.x_neu_hart}</i></div>`:""}<button data-pl="t">${TR_POKAL(true)}<span>${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</span></button>${heuteAn()?`<button data-pl="h"><span>${TX.x_tag_titel}</span></button>`:""}<button data-pl="g"><span>${TX.x_geht_titel}</span></button><button data-pl="n"><span>${TX.x_neu_titel}</span></button>`;
+  el.querySelector('[data-pl="t"]').onclick=trSheet; const hb=el.querySelector('[data-pl="h"]'); if(hb) hb.onclick=heuteSheet; el.querySelector('[data-pl="n"]').onclick=neuSheet;
   const g=el.querySelector('[data-pl="g"]'); if(S.k3) g.remove(); else g.onclick=gehtsSheet; }

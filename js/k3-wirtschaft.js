@@ -22,7 +22,7 @@ const k3ImViertel=v=>K3_GEB.filter(b=>b.v===v&&b.typ!=="turm");
 const k3ViertelKomplett=v=>{ const H=k3ImViertel(v); return H.length>1&&H.every(b=>S.k3.g[b.id].o==="du"); };
 const k3RenoPreis=b=>{ const f=K3_RENO[S.k3.g[b.id].reno||0]; return f===undefined||b.typ==="turm"||K3_TYPEN[b.typ].waffe?null:Math.round(S.k3.g[b.id].wert*f/1000)*1000; };
 function k3Renovieren(id){ const b=k3Geb(id), G=S.k3.g[id], p=k3RenoPreis(b); if(G.o!=="du"||p===null||!k3Zahlen(p)) return false;
-  G.reno=(G.reno||0)+1; k3Hoch(4); k3Pop(b,TX.k3_pop_reno,"#F2B441"); return true; }
+  G.reno=(G.reno||0)+1; S.k3.renoZahl=(S.k3.renoZahl||0)+1; k3Hoch(4); k3Pop(b,TX.k3_pop_reno,"#F2B441"); return true; }
 // Was ein Gebäude pro Minute bringt
 function k3Rate(b){ const G=S.k3.g[b.id], T=K3_TYPEN[b.typ]; if(G.aus>S.t) return 0;   // Server weg oder Streik
   let r=T.rate; if(b.typ==="parkhaus") r+=0.08*k3Meine().filter(x=>x.v===b.v&&x!==b).length;

@@ -221,7 +221,7 @@ function cityStep(){
   }
   S.squads=S.squads.filter(q=>!q.done);
   for(const r of S.raiders){ if(r.hp>0) continue;
-    S.caught.push({x:r.x,y:r.y,t:S.t}); pop(r,TX.x_festgenommen,"#2E6FE4");
+    S.gefasst=(S.gefasst||0)+1; S.caught.push({x:r.x,y:r.y,t:S.t}); pop(r,TX.x_festgenommen,"#2E6FE4");
     if(r.loot){ const L=r.loot; if(L.k&&L.parts) S.parts[L.k]=(S.parts[L.k]||0)+L.n; else if(L.k) S.lager[L.k]=Math.min(S.lagerCap,S.lager[L.k]+L.n); if(L.money) S.money+=L.money;
       if(L.fin) S.fin[L.fin]=(S.fin[L.fin]||0)+1; if(L.uhr&&S.uhr) S.uhr.fin[L.uhr]=(S.uhr.fin[L.uhr]||0)+1; if(L.ammo) S.ammo=Math.min(S.ammoCap,S.ammo+L.ammo);
       pop({x:r.x,y:r.y-0.45},TX.loot_recovered,"#1F7A55"); } }

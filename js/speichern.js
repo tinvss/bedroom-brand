@@ -41,7 +41,7 @@ function loadGame(){ try{ const raw=lieseStand(); if(!raw) return false; const o
   if(S.exited&&S.exitMoney&&!S.exitBezahlt){ S.money+=S.exitMoney; S.exitBezahlt=true; }   // Auszahlung wurde früher vergessen
   S.sources.forEach(s=>{ s.left=s.max; s.gone=false; });   // Quellen gehen nicht mehr aus
   S.posts.forEach(po=>po.away=false); S.caught=S.caught||[]; S.cars=S.cars||[]; S.research=S.research||{}; S.decoys=S.decoys||[]; S.parts=S.parts||{schaft:0,sohle:0}; S.rp=S.rp||{runner:0,court:0,hightop:0}; S.resProg=S.resProg||{}; S.curRes=S.curRes||null;
-  tutOn=o.tut&&o.tut.on; tutI=(o.tut&&o.tut.i)||0; if(tutI>=TUT.length||!tutOn&&S.factory) S.tutDone=true; return true; }catch(e){ return false; } }
+  tutOn=o.tut&&o.tut.on; tutI=(o.tut&&o.tut.i)||0; if(tutI>=TUT.length||!tutOn&&S.factory) S.tutDone=true; wiederDa(o.at); return true; }catch(e){ return false; } }
 const hasSave=()=>!!lieseStand();
 function loescheStand(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
   try{ sessionStorage.removeItem(SAVE_KEY); }catch(e){} try{ window.name=""; }catch(e){} }

@@ -27,8 +27,8 @@ function k3EtZeigen(){ const el=$("k3etappe"), e=k3EtDran(); let h="";
   if(el.dataset.h===h) return; el.dataset.h=h; el.innerHTML=h;
   const b=el.querySelector("button"); if(b) b.onclick=()=>{ if(b.dataset.hol){ if(k3EtHolen()){ KLANG.feier(); brumm([20,40,20]); hud(); } } else k3EtSheet(); }; }
 function k3EtSheet(){ reopen=null; const E=k3Et(), dran=k3EtDran();
-  openSheet(`<h3>${TX.k3_et_titel}</h3><p>${TX.k3_et_text}</p>`+K3_ETAPPEN.map(e=>{ const da=E.da[e.id];
-    return `<div class="k3etz ${da?"an":""} ${e===dran?"dran":""}"><i>${da?"✓":K3_ETAPPEN.indexOf(e)+1}</i><div><b>${TX.k3_et[e.id][0]}</b><span>${TX.k3_et[e.id][1]}</span></div><em>${k3Fmt(k3EtLohn(e))}</em></div>`; }).join("")); }
+  openSheet(`<h3>${TX.k3_et_titel}</h3><p>${TX.k3_et_text}</p>${heuteAn()?heuteOpt():""}`+K3_ETAPPEN.map(e=>{ const da=E.da[e.id];
+    return `<div class="k3etz ${da?"an":""} ${e===dran?"dran":""}"><i>${da?"✓":K3_ETAPPEN.indexOf(e)+1}</i><div><b>${TX.k3_et[e.id][0]}</b><span>${TX.k3_et[e.id][1]}</span></div><em>${k3Fmt(k3EtLohn(e))}</em></div>`; }).join(""),heuteKnopf); }
 
 /* ================= Kapitel 3: Raus aus der Stadt ================= */
 // Wem kein Haus mehr gehört, der geht, und zwar für immer. Er kauft und greift nie wieder an und lässt etwas da.

@@ -28,15 +28,17 @@ function zHolen(){ const E=zStand(), z=zDran(); if(!z||!E.da[z.id]) return false
 function zieleZeigen(){ zPruefe(); const el=$("ziel"), z=zDran(); let h="";
   if(z){ const da=!!zStand().da[z.id], st=!da&&z.st?z.st():null;
     h=`<button class="${da?"da":""}"><i>${da?"✓":"★"}</i><span><b>${TX.x_z[z.id][0]}</b></span><em>${da?`<q>${TX.k3_et_holen} </q>+${zahl(z.lohn)}`:st?`${zahl(st[0])}/${zahl(st[1])}`:"›"}</em>${st?`<s style="width:${Math.min(100,st[0]/st[1]*100)}%"></s>`:""}</button>`; }
+  // Sind alle Ziele geschafft, stehen hier die Aufgaben von heute
+  else if(heuteAn()&&!S.k3){ const n=S.heute.a.filter(a=>a.da).length; h=`<button data-tag="1"><i>${S.heute.fertig?"✓":"★"}</i><span><b>${TX.x_tag_titel}</b></span><em>${n}/${S.heute.a.length}</em></button>`; }
   if(el.dataset.h===h) return; el.dataset.h=h; el.innerHTML=h;
-  const b=el.querySelector("button"); if(b) b.onclick=()=>{ if(b.classList.contains("da")){ if(zHolen()){ KLANG.feier(); brumm([20,40,20]); hud(); } } else zielSheet(); }; }
+  const b=el.querySelector("button"); if(b) b.onclick=()=>{ if(b.dataset.tag) heuteSheet(); else if(b.classList.contains("da")){ if(zHolen()){ KLANG.feier(); brumm([20,40,20]); hud(); } } else zielSheet(); }; }
 // Ein Ziel: was, warum, und ein Knopf, der hinführt
 function zielSheet(){ const z=zDran(); if(!z) return; reopen=null; const n=ZIELE.indexOf(z), tut=tutOn&&tutI<TUT.length;
   openSheet(`<h3 data-still="1">${TX.x_z[z.id][0]}</h3><p>${TX.x_z[z.id][1]}</p>${z.lohn?`<p><b>${TX.x_z_lohn} +${zahl(z.lohn)}</b></p>`:""}
     ${tut?`<p>${TX.x_z_tut}</p>`:`<div class="opt haupt" data-zeig="1"><div><b>${TX.k3_zeig}</b></div><em>›</em></div>`}
     <div class="zweg">${ZIELE.map((x,i)=>`<i class="${i<n||zStand().da[x.id]?"an":i===n?"dran":""}"></i>`).join("")}</div><p class="zzahl">${TX.x_z_von(n+1,ZIELE.length)}</p>
-    <div class="opt" data-gehts="1"><div><b>${TX.x_geht_titel}</b><span>${TX.x_geht_s}</span></div><em>›</em></div>`,()=>{
-    document.querySelector("[data-gehts]").onclick=gehtsSheet;
+    ${heuteAn()?heuteOpt():""}<div class="opt" data-gehts="1"><div><b>${TX.x_geht_titel}</b><span>${TX.x_geht_s}</span></div><em>›</em></div>`,()=>{
+    document.querySelector("[data-gehts]").onclick=gehtsSheet; heuteKnopf();
     const b=document.querySelector("[data-zeig]"); if(b) b.onclick=()=>zielZeig(z); }); }
 function zielZeig(z){ $("sheet").innerHTML=""; reopen=null; if(paused&&!$("overlay").innerHTML){ paused=false; setPauseUI(); }
   const a=z.an(); if(a.view==="turm"&&z.id!=="uhr"&&S.haus==="uhren") S.haus="sohle";

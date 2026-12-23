@@ -32,14 +32,14 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
     ["kopf","hud2","unten"].forEach(k=>ro.observe($(k))); }
   addEventListener("pointerdown",()=>{ pressing=true; if(speicherGeht===false) speicherFreigeben(); },true); const loslassen=()=>setTimeout(()=>pressing=false,120); addEventListener("pointerup",loslassen,true); addEventListener("pointercancel",loslassen,true);
   let acc=0,last=performance.now(),ui=0,saveT=0;
-  (function loop(now){ const dt=Math.min(0.25,(now-last)/1000); last=now;
+  // Das nächste Bild zuerst bestellen: Geht beim Zeichnen etwas schief, fehlt ein Bild und nicht das ganze Spiel
+  (function loop(now){ requestAnimationFrame(loop); const dt=Math.min(0.25,(now-last)/1000); last=now;
     if(!paused){ acc+=dt; while(acc>=DT){ step(); acc-=DT; } }
     // Zeichenuhr: Spielzeit plus der angefangene Rechenschritt. Damit läuft alles weich,
     // und Vergleiche mit S.t (Treffer, Blitze) stimmen weiter.
     animT=S.t+(paused?0:acc);
     if(S.k3){ if(S.k3.ansicht==="par") drawParkett(dt); else drawK3(dt); } else if(view==="stadt") drawCity(); else drawTower(dt); if(!pressing){ tutUpdate(); sheetAuffrischen(dt); } ui+=dt; if(ui>0.2&&!pressing){ ui=0; if(view==="turm"&&!S.k3) renderHand(); hud(); auftragKarte(); }
-    gefuehl(dt); trStep(dt); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); }
-    requestAnimationFrame(loop); })(last);
+    gefuehl(dt); trStep(dt); rueckkehrStep(dt); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); } })(last);
   addEventListener("pagehide",saveGame); document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveGame(); });
   renderTower(); hud(); intro();
   // Mit ?test=k3 in der Adresse direkt zum Angebot für Kapitel 3

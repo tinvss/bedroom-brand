@@ -52,19 +52,18 @@ function selectRes2(k){ const U=S.uhr; U.rp=U.rp||{}; const alt=resTech2();
 
 function forschungSheet2(){ reopen=forschungSheet2; const U=S.uhr;
   const hatAtelier=U.floors.some(F=>F.slots.some(m=>m&&m.t==="atelier"));
-  let h=`${TX.manufactory_research_a_studio}`;
+  let h=`<h3>${TX.research}</h3><p>${TX.x_forsch_kurz2}</p>`;
   if(!hatAtelier) h+=`${TX.you_don_t_have}`;
   const T=resTech2();
   if(T) h+=`<div style="background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:12px;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;font-weight:800"><span>${T.n}</span><span>${resPct2()} %</span></div>
     <div style="height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0 2px"><i style="display:block;height:100%;width:${resPct2()}%;background:#7B5BC0"></i></div>
     <div style="font-size:12.5px;color:var(--soft)">${Object.entries(T.cost).map(([m,v])=>((S.uhr.resProg||{})[m]||0)+TX.of+v+" "+UHREN[m].n).join(" · ")}</div></div>`;
-  else h+=`${TX.nothing_is_being_researched}`;
-  for(const X of TECH2){ const fertig=RES2()[X.k], laeuft=U.curRes===X.k;
+  for(const X of [...TECH2].sort((a,b)=>!!RES2()[a.k]-!!RES2()[b.k])){ const fertig=RES2()[X.k], laeuft=U.curRes===X.k;
     const offen = X.k!=="weite" || RES2().werfer;
     h+=`<div class="opt ${fertig||!offen?"off":""}" ${fertig||laeuft||!offen?"":`data-r2="${X.k}"`}>
       <div><b>${X.n}${fertig?TX.researched:laeuft?TX.running:""}</b><span>${offen?X.d:TX.only_with_the_net}</span>
-      <span style="display:block;margin-top:4px">${Object.entries(X.cost).map(([m,v])=>v+" "+UHREN[m].n).join(", ")}</span></div>
+      ${fertig?"":`<span class="kosten">${Object.entries(X.cost).map(([m,v])=>teilBild(m)+" "+v).join("&ensp;")}</span>`}</div>
       <em>${fertig?"✓":laeuft?resPct2()+"%":TX.pick}</em></div>`; }
   openSheet(h,()=>document.querySelectorAll("[data-r2]").forEach(b=>b.onclick=()=>{ selectRes2(b.dataset.r2); forschungSheet2(); }));
 }

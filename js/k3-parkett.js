@@ -59,7 +59,7 @@ function k3PEinsteigen(i,stufe){ const P=k3P(); if(P.akt||k3AZu()||k3AKlopft()) 
   P.nextT=Math.min(P.nextT,S.t+0.8); return true; }
 // Verkaufen: Einsatz mal Kurs. Große Gewinne schaut sich die Aufsicht an.
 function k3PVerkaufen(){ const P=k3P(), A=P.akt; if(!A) return 0; const n=Math.round(A.einsatz*A.kurs);
-  S.money+=n; S.earned+=n; stat('k3_ein',Math.max(0,n-A.einsatz)); P.gew++; P.rekord=Math.max(P.rekord||0,n-A.einsatz); k3AGewinn(A); P.akt=null; P.anrufe=[]; P.angebote=k3PNeueAngebote();
+  S.money+=n; S.earned+=n; stat('k3_ein',Math.max(0,n-A.einsatz)); P.gew++; if(n>A.einsatz) S.k3.plusZahl=(S.k3.plusZahl||0)+1; P.rekord=Math.max(P.rekord||0,n-A.einsatz); k3AGewinn(A); P.akt=null; P.anrufe=[]; P.angebote=k3PNeueAngebote();
   k3Hoch(Math.min(12,3+6*(A.kurs-1))); k3PPop(250,140,TX.k3_p_verkauft_pop((n>=A.einsatz?"+":"−")+k3Fmt(Math.abs(n-A.einsatz))),n>=A.einsatz?"#7CE0A6":"#FF8A7A"); return n; }
 function k3PPlatzt(){ const P=k3P(), A=P.akt; const rest=Math.round(A.einsatz*0.1); S.money+=rest; P.platz++; P.akt=null; P.anrufe=[]; P.angebote=k3PNeueAngebote();
   k3Hoch(-10); k3PPop(250,140,TX.k3_p_platzt_pop,"#FF6B5B"); P.knallT=animT; k3Erklaer("k3platzt",TX.k3_p_platzt_titel,TX.k3_p_platzt_erkl); }

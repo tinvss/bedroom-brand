@@ -29,15 +29,11 @@ let melderZiel=null;
 // Katya hat auf die Uhr getippt, um zu sehen, in welcher Reihenfolge die Maschinen stehen müssen.
 function uhrSheet(k){ reopen=()=>uhrSheet(k); const M=UHREN[k], U=S.uhr, W=uhrWerk();
   const hat=t=>W.floors.some(F=>F.slots.some(m=>m&&m.t===t));
-  const zeile=(von,masch,raus,da)=>`<div class="frow" style="grid-template-columns:1fr auto"><div><b>${MACH2[masch].n}</b><span>${von} → ${raus}</span></div>
-    <div style="font-weight:800;color:${da?"var(--money)":"var(--bad)"}">${da?TX.built:TX.missing_2}</div></div>`;
-  let h=`<h3>${M.n}${TX.a_watch_is_built}`;
-  h+=zeile(TX.metal,"giess",TX.a_case,hat("giess"));
-  h+=zeile(TX.x_sand,"ofen",TX.x_glas,hat("ofen"));
-  h+=zeile(TX.metal,"fein",TX.x_ein_zahnrad,hat("fein"));
-  h+=zeile(TX.three_gears,"werk",TX.x_ein_uhrwerk,hat("werk"));
-  h+=`${TX.leather_strap_cut_for}${U.lager.band>0?"var(--money)":"var(--bad)"}">${U.lager.band}${TX.here_2}`;
-  h+=zeile(TX.case_glass_movement_and_2,"endm",TX.a+M.n,hat("endm"));
+  const zeile=masch=>{ const da=hat(masch); return `<div class="frow uz">${maschBild(masch,k)}<div><b>${MACH2[masch].n}</b>${flussVon(masch,k)}</div><div class="${da?"gut":"rot"}">${da?"✓":TX.missing_2}</div></div>`; };
+  let h=`<h3>${M.n}</h3><p>${TX.x_uhr_reihe}</p>`;
+  h+=["giess","ofen","fein","werk"].map(zeile).join("");
+  h+=`<div class="frow uz"><div class="fbild">${teilBild("band")}</div><div><b>${TX.leather_strap}</b><span>${TX.x_band_s}</span></div><div class="${U.lager.band>0?"gut":"rot"}">${U.lager.band}</div></div>`;
+  h+=zeile("endm");
   if(!U.open[k]) h+=`<div class="opt ${S.money>=M.unlock?"":"off"}" ${S.money>=M.unlock?'data-ue="1"':""}${TX.design_the}${M.n}${TX.one_off_after_that}${M.unlock}</em></div>`;
   else { const laeuft=W.floors.some(F=>F.slots.some(m=>m&&m.t==="endm"&&m.model===k));
     h+= laeuft?`<p style="color:var(--money);font-weight:700">${TX.x_endmontage}${M.n}.</p>`
@@ -61,28 +57,27 @@ function modellSheet(k){ reopen=()=>modellSheet(k); const M=MODELS[k];
         `${TX.tap_this_assembly_and}${M.n}${TX.it_then_builds}${M.n}${TX.instead_of}${MODELS[S.floors[andere[0]].slots[andere[1]].model].n}.`); }; });
 }
 function overview(){
-  const row=(name,a,b,labA,labB,warn)=>`<div class="frow" style="grid-template-columns:1fr auto auto"><div><b>${name}</b>${warn?`<span style="color:var(--bad);font-weight:700;display:block">${warn}</span>`:""}</div>
-    <div style="text-align:right"><b style="color:var(--money)">${a}</b><span style="display:block">${labA}</span></div><div style="text-align:right"><b style="color:${b>a?"var(--bad)":"var(--ink)"}">${b}</b><span style="display:block">${labB}</span></div></div>`;
-  let h=`${TX.overview_what_happened_in}`;
+  // Rein und raus als zwei Zahlen neben dem Bild. Rot nur dort, wo mehr weggeht als kommt.
+  const row=(bild,name,a,b,warn)=>`<div class="frow bilanz"><div class="fbild">${teilBild(bild)}</div><div><b>${name}</b>${warn?`<span class="rot">${warn}</span>`:""}</div><div class="rein">+${a}</div><div class="raus ${b>a?"rot":""}">−${b}</div></div>`;
+  let h=`<h3>${TX.x_lager_titel}</h3><p>${TX.x_lager_s}</p>`;
   for(const k of ["leder","gummi","metall"]){ const a=perMin("in_"+k), b=perMin("use_"+k), n=TX.x_rohstoff[k];
     const trs=S.trucks.filter(t=>S.sources[t.src].k===k).length;
     const warn = b>a&&S.lager[k]<8 ? `${TX.not_enough}${n}${TX.more_trucks_to_the}${k==="leder"?TX.tannery_2:k==="gummi"?TX.rubber_plant_2:TX.metal_yard_2}.` : S.lager[k]>=S.lagerCap&&trs ? `${TX.bay_full_trucks_waiting}` : "";
-    if(a||b||trs) h+=row(n+` <span style="font-weight:600">· ${trs}${TX.trucks}`,a,b,TX.coming_in,TX.x_verbraucht,warn); }
+    if(a||b||trs) h+=row(k,n,a,b,warn); }
   const shoes=perMin("mk_schuh"), sold=perMin("sold"), fin=Object.values(S.fin).reduce((x,y)=>x+y,0);
-  h+=row(TX.shoes,shoes,sold,TX.made_2,TX.sold, fin>12?TX.your_shops_can_t:"");
+  h+=row("runner",TX.shoes,shoes,sold, fin>12?TX.your_shops_can_t:"");
   const made=perMin("mk_equip")*10, used=perMin("ammoUse"), out=perMin("ammoOut"), eq=S.floors.reduce((a,F)=>a+F.slots.filter(m=>m&&m.t==="equip").length,0);
   const lowPosts=S.posts.filter(p=>p.stock<5).length;
-  h+=row(`${TX.gear_5}${eq}${TX.gear_shops}${S.vans.length}${TX.vans}`,made,used,TX.made_2,"verbraucht",
+  if(made||used||out||S.posts.length) h+=row("ausr",TX.gear_3,made,used,
     used>made&&S.ammo<15 ? (S.lager.metall<3?TX.the_gear_shop_is:TX.you_use_more_than)
     : lowPosts&&S.ammo>20 ? `${TX.enough_in_storage_but}${lowPosts}${TX.posts_nearly_empty_more}` : "");
   if(S.uhr){ const geb=perMin("uhr_gebaut"), verk=perMin("uhr_verkauft"), lager=Object.values(S.uhr.fin).reduce((a,b)=>a+b,0);
-    h+=row(`${TX.watches_3}${(S.uhr.boutiquen||[]).length+1}${TX.boutiques}`,geb,verk,TX.made_2,TX.sold,
+    h+=row("klassik",TX.x_tab_uhren,geb,verk,
       lager>8?TX.your_boutiques_can_t:"");
-    h+=row(TX.leather_straps,perMin("band_hoch"),perMin("band_weg"),TX.arriving_up_top,TX.x_verbraucht_pl,
+    h+=row("band",TX.leather_straps,perMin("band_hoch"),perMin("band_weg"),
       S.uhr.lager.band<2?TX.without_straps_final_assembly:""); }
-  h+=`${TX.supplies_to_your_posts}${out}${TX.per_minute_in_the}${S.ammo}${TX.of_2}${S.ammoCap}.</p>`;
-  h+=`<p style="margin-top:10px">${speicherGeht===false?TX.this_browser_saves_nothing:TX.your_game_is_saved}</p><div class="opt" data-tr2="1"><div><b>${TX.x_tr_titel}</b><span>${TX.x_tr_text}</span></div><em>${trZahl()}/${TROPHAEEN.length}</em></div>${appMoeglich()?`<div class="opt" data-app="1"><div><b>${TX.x_app_titel}</b><span>${TX.x_app_s}</span></div></div>`:""}${TX.new_game_starts_over}`;
-  openSheet(h,()=>{ document.querySelector("[data-neu]").onclick=neuSheet; document.querySelector("[data-tr2]").onclick=trSheet; const ap=document.querySelector("[data-app]"); if(ap) ap.onclick=appSheet; });
+  h+=`${speicherGeht===false?`<p>${TX.this_browser_saves_nothing}</p>`:""}${appMoeglich()?`<div class="opt" data-app="1"><div><b>${TX.x_app_titel}</b><span>${TX.x_app_s}</span></div></div>`:""}`;
+  openSheet(h,()=>{ const ap=document.querySelector("[data-app]"); if(ap) ap.onclick=appSheet; });
 }
 
 /* ================= Anzeige ================= */
