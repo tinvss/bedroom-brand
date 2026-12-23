@@ -39,10 +39,14 @@ function openSlot(f,i){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;   //
       return; }
     if(W.name==="sohle"&&S.uhr){ openSheet(`${TX.sohle_is_finished_since}`); return; }
     let h=`<h3>${f===0&&!S.factory?TX.bedroom:f+1+TX.floor}${TX.spot}${i+1}${TX.goods_run}${dirOf(f)===1?TX.to_the_right:TX.to_the_left}${TX.here}`;
+    // Im Kinderzimmer gibt es genau eine Sache zu bauen. Sechs graue Karten darunter haben nur davon abgelenkt.
+    const spaeter=[];
     for(const [k,M] of Object.entries(W.mach)){
+      if(M.factory&&!S.factory){ spaeter.push(M.n); continue; }
       const grossZu=M.gross&&!werkstattKaufbar(), preis=machPreis(W,k);
-      const locked=(M.factory&&!S.factory)||(k==="lab"&&W.floors.length<3)||grossZu, ok=!locked&&S.money>=preis;
-      h+=`<div class="opt ${ok?"":"off"}" ${ok?`data-b="${k}"`:""}><div style="display:flex;gap:10px;align-items:center">${machIcon(k)}<div><b>${M.n}</b><span>${grossZu?werkstattGrund():locked?(k==="lab"&&S.factory?MACH_LOCK.lab:TX.x_erst_ab+FACTORY_AT+TX.x_verkauften_paaren):M.d}</span></div></div><em>${preis}</em></div>`; }
+      const locked=(k==="lab"&&W.floors.length<3)||grossZu, ok=!locked&&S.money>=preis;
+      h+=`<div class="opt ${ok?"":"off"}" ${ok?`data-b="${k}"`:""}><div style="display:flex;gap:10px;align-items:center">${machIcon(k)}<div><b>${M.n}</b><span>${grossZu?werkstattGrund():locked?MACH_LOCK.lab:M.d}</span></div></div><em>${preis}</em></div>`; }
+    if(spaeter.length) h+=`<p style="margin:10px 2px 8px"><b style="color:var(--ink)">${TX.x_erst_ab+FACTORY_AT+TX.x_verkauften_paaren}:</b> ${spaeter.join(", ")}</p>`;
     openSheet(h,()=>document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const k=b.dataset.b; S.money-=machPreis(W,k);
       W.floors[f].slots[i]={t:k,buf:{},busy:false,p:0,model:Object.keys(W.models)[0],lvl:0,born:S.t};
       if(k==="werkstatt") meisterStart();   // der Raum steht, der Auftrag liegt darin

@@ -6,11 +6,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/spiel.css?v=11">
 <div id="app">
-  <div class="top">
+  <div class="top" id="kopf">
     <div class="n m" id="money">0<u>GELD</u></div>
     <div class="n" id="pairs">0<u>PAARE</u></div>
     <div class="n a" id="ammo">0<u>AUSRÜSTUNG</u></div>
-    <button class="pz" id="pause">Pause</button>
+    <div class="kn"><button class="pz" id="ton"></button><button class="pz" id="pause"></button></div><span id="plus"></span>
   </div>
   <div class="tabs"><button class="tab on" id="tTurm">Turm</button><button class="tab" id="tStadt">Stadt</button><button class="tab" id="tForsch">Forschung</button></div>
   <div class="tip" id="tip"></div>
@@ -47,6 +47,7 @@
 <script src="js/zeichnen-turm.js?v=11"></script>
 <script src="js/zeichnen-stadt.js?v=11"></script>
 <script src="js/anzeige.js?v=11"></script>
+<script src="js/gefuehl.js?v=11"></script>
 <script src="js/k3-daten.js?v=11"></script>
 <script src="js/k3-skyline.js?v=11"></script>
 <script src="js/k3-anzeige.js?v=11"></script>

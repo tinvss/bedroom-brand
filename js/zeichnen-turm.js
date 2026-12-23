@@ -258,6 +258,6 @@ function drawTower(dt){
 function renderHand(){
   const canSew=S.lager.leder>0&&S.lager.gummi>0;
   $("hand").innerHTML = S.factory ? "" : `<div class="hand"><button id="sew" ${canSew?"":"disabled style='opacity:.4'"}${TX.sew_i_style_width}${S.hand/6*100}%"></i></div><span>${canSew?TX.six_stitches_one_pair:TX.out_of_material_build}</span></div></div>`;
-  if($("sew")) $("sew").onclick=()=>{ sew(); renderHand(); hud(); };
+  if($("sew")) $("sew").onclick=()=>{ sew(); nachStich(); renderHand(); hud(); $("sew").classList.add("stich"); };
 }
 function renderTower(){ renderHand(); }

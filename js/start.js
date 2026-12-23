@@ -27,7 +27,9 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
     cityTap((cx-r.left)/T,y); });
   addEventListener("resize",()=>{ if(S.k3){ k3Groesse(); if(S.k3.ansicht==="par") k3PGroesse(); } else if(view==="stadt") size(); });
   k3Eingaben(); k3PEingaben();
-  pruefeSpeicher();
+  pruefeSpeicher(); gefuehlStart(); setPauseUI();
+  // Die Reiter kleben direkt unter der Kopfzeile, deren Höhe hängt an Schrift und Zifferngröße
+  if(window.ResizeObserver) new ResizeObserver(()=>document.documentElement.style.setProperty("--kopfhoch",$("kopf").offsetHeight+"px")).observe($("kopf"));
   addEventListener("pointerdown",()=>{ pressing=true; if(speicherGeht===false) speicherFreigeben(); },true); const loslassen=()=>setTimeout(()=>pressing=false,120); addEventListener("pointerup",loslassen,true); addEventListener("pointercancel",loslassen,true);
   let acc=0,last=performance.now(),ui=0,saveT=0;
   (function loop(now){ const dt=Math.min(0.25,(now-last)/1000); last=now;
@@ -36,7 +38,7 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
     // und Vergleiche mit S.t (Treffer, Blitze) stimmen weiter.
     animT=S.t+(paused?0:acc);
     if(S.k3){ if(S.k3.ansicht==="par") drawParkett(dt); else drawK3(dt); } else if(view==="stadt") drawCity(); else drawTower(dt); if(!pressing){ tutUpdate(); sheetAuffrischen(dt); } ui+=dt; if(ui>0.2&&!pressing){ ui=0; if(view==="turm"&&!S.k3) renderHand(); hud(); }
-    saveT+=dt; if(saveT>2){ saveT=0; saveGame(); }
+    gefuehl(dt); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); }
     requestAnimationFrame(loop); })(last);
   addEventListener("pagehide",saveGame); document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveGame(); });
   renderTower(); hud(); intro();

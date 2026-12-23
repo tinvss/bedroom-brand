@@ -93,9 +93,10 @@ function overview(){
 // zehnmal pro Sekunde ersetzt, reißt dem Finger das Ziel unter der Kuppe weg.
 function setzeWennNeu(el,html){ if(!el||el.dataset.h===html) return; el.dataset.h=html; el.innerHTML=html; }
 function hud(){
+  $("kopf").classList.toggle("lang",zahl(S.money).length+zahl(S.sold).length>11);   // Millionen: kleinere Ziffern, sonst schiebt sich die Kopfzeile aus dem Bild
   if(S.k3) return k3Hud();
-  $("money").innerHTML=Math.round(S.money)+`<u>${S.money<0?TX.debt:TX.cash}</u>`; $("money").style.color=S.money<0?"var(--bad)":"";
-  $("pairs").innerHTML=S.sold+TX.sold_2;
+  $("money").innerHTML=zahl(S.money)+`<u>${S.money<0?TX.debt:TX.cash}</u>`; $("money").style.color=S.money<0?"var(--bad)":"";
+  $("pairs").innerHTML=(S.factory?zahl(S.sold):S.sold+`<small>/${FACTORY_AT}</small>`)+TX.sold_2;   // bis zur Werkstatt steht das Ziel dabei
   $("ammo").innerHTML=S.ammo+`${TX.gear_6}${S.ammoCap}</u>`;
   const finW=aktivesWerk();
   const fin=Object.entries(finW.fin).filter(([k,v])=>v>0).map(([k,v])=>v+" "+(k.endsWith("_s")?finW.models[k.slice(0,-2)].n+(finW.name==="uhren"?TX.certified:TX.sealed):finW.models[k].n)).join(", ");
@@ -314,7 +315,9 @@ function guideEl(el,text){ $("sheet").innerHTML=""; if(!tutOn) tutI=TUT.length; 
   tutQ.push({id:"s"+Math.round(S.t*10), view:"stadt", el, info:true, t:text}); }
 function switchView(v){ view=v; if(v==="stadt"&&S&&S.alarmPause){ S.alarmPause=false; paused=false; setPauseUI(); } $("tTurm").classList.toggle("on",v==="turm"); $("tStadt").classList.toggle("on",v==="stadt");
   $("turmView").style.display=v==="turm"?"":"none"; $("stadtView").style.display=v==="stadt"?"":"none"; if(v==="stadt") size(); }
-function setPauseUI(){ $("pause").textContent=paused?TX.continue_2:"Pause"; $("pause").classList.toggle("on",paused); document.body.classList.toggle("paused",paused); }
+// Zeichen statt Wort: So passt der Tonknopf auch auf schmale Handys
+function setPauseUI(){ $("pause").innerHTML=paused?`<svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1l12 7-12 7z" fill="currentColor"/></svg>`:`<svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1h4v14H1zM9 1h4v14H9z" fill="currentColor"/></svg>`;
+  $("pause").setAttribute("aria-label",paused?TX.continue_2:"Pause"); $("pause").classList.toggle("on",paused); document.body.classList.toggle("paused",paused); }
 function intro(){ paused=true;
   // Wer wiederkommt, spielt weiter. Kein Fenster mit "Neues Spiel" direkt daneben, das kostet sonst eine ganze Partie.
   if(hasSave()&&loadGame()){ $("overlay").innerHTML=""; paused=false; setPauseUI();

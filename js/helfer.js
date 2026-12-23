@@ -38,6 +38,8 @@ const truckUpkeep=0.6, SUPPLY_R=3.4;
 const RES=()=>S.research||{}; const postMax=()=>RES().vorrat?30:20;
 const speedOf=(W,m)=>{ const M=W.mach[m.t]||{t:[5]}, T=M.t[Math.min(m.lvl||0,M.t.length-1)]; return Math.max(1,Math.round(T*(RES().tempo?0.75:1))); };
 const inRange=po=>dist(po,HQ)<=SUPPLY_R||(S.uhr&&S.uhr.ort&&dist(po,S.uhr.ort)<=SUPPLY_R);   // die Manufaktur versorgt ihre Posten selbst                   // pro Sekunde und Transporter
+// Mit Tausenderpunkt, sonst liest sich 128450 auf dem Handy wie Rauschen
+const zahl=n=>Math.round(n).toLocaleString(TX.en_us);
 function pop(p,t,c){ S.pops.push({x:p.x,y:p.y,t,c,ttl:1.3}); }
 // Was ein Dieb aus der Kasse nimmt: höchstens die Hälfte, nie den Rest.
 // Wer auf null gesetzt wird, kann nichts mehr bauen und kommt aus eigener Kraft nicht zurück.
