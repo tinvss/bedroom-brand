@@ -14,7 +14,7 @@ const K3_CHARAKTER={
    mag:b=>(b.v==="uptown"||b.v==="midtown")?3:(b.typ==="hotel"||b.typ==="imbiss")?2:1},
  hammer:  {takt:50, erst:180, frei:1.3,  wehr:1.35, angriff:0.7,
    mag:b=>(b.typ==="bank"||b.typ==="kanzlei"||b.typ==="parkhaus")?3:(b.v==="hafen"||b.v==="banken")?2:1}};
-const K3_BIETEN_ZEIT=9, K3_NACHLEGEN=4, K3_ANGRIFF_ZEIT=20, K3_ANWALT_CD=150;
+const K3_BIETEN_ZEIT=9, K3_NACHLEGEN=4, K3_ANGRIFF_ZEIT=20, K3_ANWALT_CD=150, K3_RUHE=40;   // K3_RUHE: Sekunden Luft nach einem Angriff
 const k3Rv=k=>{ const R=S.k3.r=S.k3.r||{}; return R[k]=R[k]||{nextT:S.k3.t0+K3_CHARAKTER[k].erst}; };
 const k3Schritt=p=>Math.round(Math.max(p*1.1,p+1000)/1000)*1000;
 // Wie weit ein Rivale bei diesem Haus mitgeht. Jede deiner Kanzleien nimmt seiner Verteidigung etwas.
@@ -59,7 +59,7 @@ function k3Uebernehmen(id){ const b=k3Geb(id), G=S.k3.g[id]; if(!k3Kaufbar(b)||!
 // ---------- Angriffe auf dich ----------
 // Am Anfang ist die Abwehr billig, mit jedem Haus kostet sie mehr. Bei festen vierzig Prozent verdiente
 // ein kleines Haus zwischen zwei Angriffen weniger, als seine Verteidigung kostete.
-const k3AbwehrPreis=b=>Math.round(S.k3.g[b.id].wert*Math.min(0.4*(1+k3Gewicht()),0.12+k3Gewicht()*2)/1000)*1000;
+const k3AbwehrPreis=b=>Math.round(S.k3.g[b.id].wert*Math.min(0.4*(1+k3Gewicht()),0.12+k3Gewicht()*2)*(k3IstRaus("hammer")?K3_ERBE.abwehr:1)/1000)*1000;
 const k3AnwaltBereit=()=>k3Anz("kanzlei")>0&&k3Cooldown(S.k3.anwaltT,K3_ANWALT_CD,k3Anz("kanzlei"))===0;
 function k3AngriffStart(k){ const K=S.k3; if(K.angriff||k3AKlopft()) return false; const C=K3_CHARAKTER[k];
   const ziel=k3Meine().filter(b=>b.typ!=="turm"&&!(K.auktion&&K.auktion.id===b.id)).sort((a,b)=>C.mag(b)*K.g[b.id].wert-C.mag(a)*K.g[a.id].wert)[0];
@@ -81,14 +81,14 @@ function k3RivalenStep(){ const K=S.k3; if(!K.seen.ankunft) return;
   k3AuktionStep(); k3AngriffStep();
   const anteil=k3Gewicht();
   for(const k of Object.keys(K3_CHARAKTER)){ const R=k3Rv(k), C=K3_CHARAKTER[k];
-    if(S.t<R.nextT||(k==="goldhorn"&&k3FFertig())) continue;   // wer den Turm verloren hat, spielt nicht mehr mit
+    if(S.t<R.nextT||k3IstRaus(k)||(k==="goldhorn"&&k3FFertig())) continue;   // wer den Turm verloren hat, spielt nicht mehr mit
     if(k3Skandal(k)){ R.nextT=S.t+5; continue; }
     const frei=K3_GEB.filter(b=>!K.g[b.id].o&&b.typ!=="turm"&&!(K.auktion&&K.auktion.id===b.id));
     // Je größer du bist, desto öfter wirst du zum Ziel
     // Nach einem verlorenen Übernahmeversuch kommt die Rache sicher
-    const angreifen=k3Meine().length>=1&&(R.rache||(k3Meine().length>=2&&S.t>=(K.ruheT||0)&&Math.random()<Math.min(0.8,C.angriff*(0.35+anteil*1.6))));
+    const angreifen=!k3Friede(k)&&k3Meine().length>=1&&(R.rache||(k3Meine().length>=2&&S.t>=(K.ruheT||0)&&Math.random()<Math.min(0.8,C.angriff*(0.35+anteil*1.6))));
     let getan=false;
-    if(angreifen&&!K.angriff){ getan=k3AngriffStart(k); if(getan){ K.ruheT=S.t+K3_ANGRIFF_ZEIT+25; R.rache=false; } }
+    if(angreifen&&!K.angriff){ getan=k3AngriffStart(k); if(getan){ K.ruheT=S.t+K3_ANGRIFF_ZEIT+K3_RUHE; R.rache=false; } }
     else if(R.rache&&K.angriff){ R.nextT=S.t+5; continue; }   // die Rache wartet, bis der laufende Angriff vorbei ist   // nach einem Angriff kurz Ruhe
     if(!getan&&frei.length&&!K.auktion){ const b=frei.sort((a,c)=>C.mag(c)-C.mag(a)||K.g[a.id].wert-K.g[c.id].wert)[0];
       getan=k3AuktionStart(b.id,k,"frei",K.g[b.id].wert,k); }

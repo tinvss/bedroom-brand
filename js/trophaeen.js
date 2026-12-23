@@ -24,6 +24,8 @@ const TROPHAEEN=[
  {id:"tempo",     kap:2, ok:()=>S.meisterFertig&&(S.k3?S.k3alt?S.k3alt.t:S.k3.t0:S.t)<=3600},
  {id:"haus",      kap:3, ok:()=>!!S.k3&&k3Meine().length>=1},
  {id:"viertel",   kap:3, ok:()=>!!S.k3&&K3_VIERTEL.some(v=>k3ViertelKomplett(v.id))},
+ {id:"raus",      kap:3, ok:()=>!!S.k3&&Object.keys(k3Raus()).length>=1},
+ {id:"allein",    kap:3, ok:()=>!!S.k3&&K3_RAUS.every(k3IstRaus), st:()=>[S.k3?Object.keys(k3Raus()).length:0,3]},
  {id:"blase",     kap:3, ok:()=>!!S.k3&&!!S.k3.p&&(S.k3.p.platz||0)>=1},
  {id:"rekord",    kap:3, ok:()=>!!S.k3&&!!S.k3.p&&(S.k3.p.rekord||0)>=S.k3.budget},
  {id:"finale",    kap:3, ok:trFinale},

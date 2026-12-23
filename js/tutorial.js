@@ -83,7 +83,7 @@ function tutUpdate(){
   else ring.style.display="none";
   const key=stepKey+"|"+text+"|"+prog;
   if(box.dataset.key!==key){ box.dataset.key=key;
-    box.innerHTML=`<div class="st">${fromQ?TX.what_just_happened:TX.step+(tutI+1)+TX.of_4+TUT.length}</div>${text}${prog?`<div style="color:#F2B441;font-weight:800;margin-top:4px">${prog}</div>`:""}${TX.end_tutorial}${st.info?`<button id="tutNext">${st.last?TX.x_los:TX.continue_2}</button>`:""}</div>`;
+    box.innerHTML=`<div class="st">${fromQ?(S.k3?"NOVA HARBOR":TX.what_just_happened):TX.step+(tutI+1)+TX.of_4+TUT.length}</div>${text}${prog?`<div style="color:#F2B441;font-weight:800;margin-top:4px">${prog}</div>`:""}${TX.end_tutorial}${st.info?`<button id="tutNext">${st.last?TX.x_los:TX.continue_2}</button>`:""}</div>`;
     $("tutEnd").onclick=()=>{ tutOn=false; tutQ=[]; S.tutDone=true; if(S.tapPause||S.alarmPause){ S.tapPause=false; S.alarmPause=false; paused=false; setPauseUI(); } tutUpdate(); };
     if($("tutNext")) $("tutNext").onclick=()=>{ if(fromQ){ const q=tutQ.shift(); if(q&&q.onNext) q.onNext(); } else tutI++; box.dataset.key=""; tutUpdate(); }; }
   box.style.display="block";

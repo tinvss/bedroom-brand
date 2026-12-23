@@ -12,7 +12,7 @@ const k3HypeFaktor=()=>0.5+k3Hype()/100;
 // Der Turm am Ende zählt nicht mit, sonst wäre der Rest der Stadt danach unbezahlbar
 const k3Gewicht=()=>k3Anteil("du")-(S.k3.g.goldhorn.o==="du"?S.k3.g.goldhorn.wert/k3Gesamt():0);
 const k3Macht=()=>1+k3Gewicht()*2.5;
-const k3Aufschlag=()=>Math.max(1.2,K3_AUFSCHLAG-0.15*k3Anz("kanzlei"))*k3Macht();
+const k3Aufschlag=()=>Math.max(1.2,K3_AUFSCHLAG-0.15*k3Anz("kanzlei")-(k3IstRaus("hammer")?K3_ERBE.aufschlag:0))*k3Macht();
 const k3Skandal=o=>!!(o&&o!=="du"&&S.k3.skandal&&S.k3.skandal[o]>S.t);
 const k3Gesperrt=b=>(S.k3.g[b.id].sperreT||0)>S.t;
 const k3Kaufbar=b=>b.typ!=="turm"&&S.k3.g[b.id].o!=="du"&&!(S.k3.auktion&&S.k3.auktion.id===b.id)&&!k3Gesperrt(b);
@@ -24,9 +24,9 @@ const k3RenoPreis=b=>{ const f=K3_RENO[S.k3.g[b.id].reno||0]; return f===undefin
 function k3Renovieren(id){ const b=k3Geb(id), G=S.k3.g[id], p=k3RenoPreis(b); if(G.o!=="du"||p===null||!k3Zahlen(p)) return false;
   G.reno=(G.reno||0)+1; k3Hoch(4); k3Pop(b,TX.k3_pop_reno,"#F2B441"); return true; }
 // Was ein Gebäude pro Minute bringt
-function k3Rate(b){ const G=S.k3.g[b.id], T=K3_TYPEN[b.typ]; if(b.typ==="tech"&&G.aus>S.t) return 0;
+function k3Rate(b){ const G=S.k3.g[b.id], T=K3_TYPEN[b.typ]; if(G.aus>S.t) return 0;   // Server weg oder Streik
   let r=T.rate; if(b.typ==="parkhaus") r+=0.08*k3Meine().filter(x=>x.v===b.v&&x!==b).length;
-  r*=(1+K3_RENO_PLUS*(G.reno||0))*(k3ViertelKomplett(b.v)?K3_VIERTEL_PLUS:1);
+  r*=(1+K3_RENO_PLUS*(G.reno||0))*(k3ViertelKomplett(b.v)?K3_VIERTEL_PLUS:1)*(k3Fest(b.v)?2:1)*(k3IstRaus("bloom")?K3_ERBE.miete:1);
   // Trophäen rentieren sich langsamer: ein kleines Haus verdient sein Geld schnell, ein Prestigeturm nicht
   r*=Math.pow(S.k3.budget/G.wert,0.8);
   return G.wert*r*k3HypeFaktor(); }
@@ -79,7 +79,7 @@ function k3Netz(){ const K=S.k3, P=k3P(), M=k3Meine();
 
 function k3Step(){ const K=S.k3; if(K.hype===undefined) K.hype=50;
   // Oben fällt der Hype schneller als unten. Eine Werbeagentur bremst den Fall.
-  K.hype=Math.max(0,K.hype-(0.05+K.hype*0.007)*(k3Anz("werbung")?0.7:1)*DT);
+  K.hype=Math.max(0,K.hype-(0.05+K.hype*0.007)*(k3Anz("werbung")?0.7:1)*(k3IstRaus("blink")?K3_ERBE.hype:1)*DT);
   if(K.hype<12&&k3Meine().length) once("k3hypeweg",TX.k3_hypeweg_titel,TX.k3_hypeweg);
   for(const b of k3Meine()){ const G=K.g[b.id];
     // Die Techfirma hat Launen: ab und zu ist der Server weg und sie bringt nichts
@@ -90,7 +90,7 @@ function k3Step(){ const K=S.k3; if(K.hype===undefined) K.hype=50;
       S.money+=n; S.earned+=n; stat('k3_ein',n); k3Pop(b,"+"+k3Fmt(n),"#7CE0A6"); } }
   k3RivalenStep();
   // Das Parkett läuft ab der Ankunft. Telefone klingeln nur, solange du eine Aktie hältst.
-  if(K.seen.ankunft){ k3PStep(); k3AStep(); k3FStep(); k3Netz(); } }
+  if(K.seen.ankunft){ k3PStep(); k3AStep(); k3FStep(); k3StadtStep(); k3Netz(); } }
 
 // Das kleine Tutorial nach der Ankunft: ein Haus kaufen, Logo, Hype, Waffen
 function k3Tutorial(){ if(S.k3.seen.tut) return; S.k3.seen.tut=true; tutOn=true; tutI=TUT.length; tutQ=[];

@@ -224,3 +224,19 @@ body.k3 #app{padding-bottom:180px}
 .auf button{appearance:none; font:inherit; font-weight:800; font-size:13px; min-height:44px; padding:0 12px; border:0; border-radius:9px; background:var(--ink); color:var(--card); cursor:pointer} .auf button:active{transform:scale(.96)}
 .stern{letter-spacing:1px} .stern i{font-style:normal; color:var(--line)} .stern i.an{color:#F2B441}
 @media (max-width:350px){ .auf{gap:8px; padding:8px} .auf .txt>span{font-size:11.5px} .auf button{padding:0 9px} }
+/* Kapitel 3: Etappen, Ereignisse, Abgänge */
+#k3etappe:not(:empty){margin-bottom:8px}
+#k3etappe button{appearance:none; font:inherit; width:100%; min-height:44px; display:flex; align-items:center; gap:9px; padding:7px 12px; border:1px solid var(--line); border-radius:11px; background:var(--card); color:var(--ink); text-align:left; cursor:pointer}
+#k3etappe i, .k3etz i{flex:none; width:22px; height:22px; border-radius:50%; background:var(--bg); display:inline-flex; align-items:center; justify-content:center; font-style:normal; font-weight:800; font-size:12px}
+#k3etappe span{flex:1; min-width:0; font-size:13px; line-height:1.25} #k3etappe u{text-decoration:none; color:var(--soft); font-variant-numeric:tabular-nums}
+#k3etappe em{font-style:normal; font-weight:800; font-size:12.5px; color:var(--money); white-space:nowrap}
+#k3etappe .da{background:#F2B441; border-color:#F2B441; color:#1B1A17} #k3etappe .da em{color:#1B1A17} #k3etappe .da i{background:#1B1A17; color:#F2B441}
+.k3etz{display:flex; align-items:center; gap:10px; padding:9px 2px; border-top:1px solid var(--line)} .k3etz div{flex:1; min-width:0}
+.k3etz b{display:block; font-size:14px} .k3etz span{font-size:12.5px; color:var(--soft)} .k3etz em{font-style:normal; font-weight:800; font-size:12.5px; color:var(--money)}
+.k3etz.an{opacity:.55} .k3etz.an i{background:var(--money); color:#fff} .k3etz.dran i{background:#F2B441; color:#1B1A17}
+.k3erbe{border:1px solid var(--line); border-radius:11px; padding:10px 12px; margin-bottom:10px} .k3erbe b{display:block; font-size:13px} .k3erbe span{font-size:12.5px; color:var(--soft)} .k3erbe.an{border-color:var(--money)}
+#k3rivalen .raus{opacity:.45} #k3rivalen .raus b{text-decoration:line-through}
+.k3karte.breit{flex-wrap:wrap} .k3karte.breit .txt{flex:1 1 calc(100% - 60px)} .k3karte.breit .kn{flex:1 1 100%; flex-direction:row} .k3karte.breit .kn button{flex:1; padding:10px 8px}
+.k3karte.ere{border-color:#7CE0A6} .k3karte button.still{background:#4A4843; color:#FBF8F2} .k3karte .txt span span{opacity:1; font-weight:700}
+/* Ist ein Fenster offen, steht nur die dringendste Karte da, und zwar oben. Das Fenster lässt ihr Platz. */
+body.k3blatt #k3karten{bottom:auto; top:66px} body.k3blatt .k3karte:not(:first-child){display:none} body.k3blatt .sheet .in{max-height:calc(100vh - 210px)}
