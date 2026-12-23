@@ -97,7 +97,7 @@ function wachhaus(c,po,voll){ const weg=po.away; schatten(c,-26,-22,52,46,4); ru
   for(let k=0;k<(po.lvl||0);k++) kreis(c,-16+k*13,-46,4.5,"#F2B441"); }
 
 // Dein Haus sieht aus wie im Turm: gleiches Dach, gleiche Etagen. Es wächst mit.
-function eigenesHaus(c,t){ const n=Math.min(4,S.floors.length), eh=26, h=n*eh+16, u=56, D=dachFarbe(), arbeitet=S.floors.some(f=>f.slots.some(m=>m&&m.busy)); schatten(c,-44,u-h-12,88,h+12,4);
+function eigenesHaus(c,t,etagen){ const n=etagen||Math.min(4,S.floors.length), eh=26, h=n*eh+16, u=56, D=dachFarbe(), arbeitet=S.floors.some(f=>f.slots.some(m=>m&&m.busy)); schatten(c,-44,u-h-12,88,h+12,4);
   if(arbeitet) for(let k=0;k<3;k++){ const p=(t*.4+k/3)%1; c.globalAlpha=.7*(1-p); kreis(c,27+p*14,u-h-46-p*34,5+p*8,"#fff"); } c.globalAlpha=1;
   rund(c,20,u-h-42,12,28,2,"#8F4634"); rund(c,-44,u-h-4,88,h+4,[0,0,4,4],"#FFF1D8");
   for(let r=0;r<n;r++){ const y=u-h+4+r*eh; c.fillStyle=D.d; c.fillRect(-44,y+eh-5,88,4); for(let q=0;q<4;q++){ const an=hsh(r,q,Math.floor(t*.4))>.22; rund(c,-37+q*20,y+2,14,16,2,an?"#FFD56B":"#8FB4CE"); } }

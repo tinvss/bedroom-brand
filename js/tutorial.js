@@ -5,7 +5,7 @@ function once(key,title,html){ if(S.seen[key]) return; if(tutOn&&key==="empty") 
   if(!urgent && ((tutOn&&tutI<TUT.length) || tooSoon)){ S.defer=S.defer||[]; if(!S.defer.some(d=>d.key===key)) S.defer.push({key,title,html}); return; }
   S.lastExplain=S.t;
   if(key==="fac"){ html=`<div class="confetti">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%7)*0.12}s;animation-duration:${1.6+(i%5)*0.25}s"></i>`).join("")}</div>`+html; } S.seen[key]=true; paused=true; setPauseUI();
-  $("overlay").innerHTML=`<div class="over"><div class="box"><h2>${title}</h2>${html}${TX.continue}`;
+  $("overlay").innerHTML=`<div class="over"><div class="box">${momentBild(key)}<h2>${title}</h2>${html}${TX.continue}`;
   $("ok").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); }; }
 
 /* ================= Tutorial ================= */

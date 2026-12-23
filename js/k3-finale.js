@@ -49,16 +49,16 @@ function k3FSieg(preis){ const F=k3F(), K=S.k3, turm=k3Geb("goldhorn"), G=K.g.go
 // Schlussbild: schwarz, der ganze Weg in vier Zeilen, dann die Bilanz. Ein Tipp überspringt.
 function k3FSchluss(){ paused=true; setPauseUI(); const el=document.createElement("div"); el.id="k3intro"; document.body.appendChild(el);
   el.innerHTML=`${TX.k3_f_zeilen.map(z=>`<div class="z">${z}</div>`).join("")}<div class="z zahl" style="font-size:30px;line-height:1.25">${TX.k3_f_gross}</div><div class="weiter">${TX.k3_ue_tippen}</div>`;
-  const zz=[...el.querySelectorAll(".z")]; let fertig=false; const uhren=[];
+  const zz=[...el.querySelectorAll(".z")], seit=[], male=szAufstieg(seit); let fertig=false; const uhren=[]; szene(el,male);
   const ende=()=>{ if(fertig) return; fertig=true; uhren.forEach(clearTimeout); el.classList.remove("an"); setTimeout(()=>el.remove(),900); k3FBilanz(true); };
-  const plan=[[60,()=>el.classList.add("an")]].concat(zz.map((z,i)=>[900+i*1300,()=>z.classList.add("an")]),
-    [[1900+zz.length*1300,()=>{ el.innerHTML=`<div class="z kap an">${TX.k3_f_ende}</div><div class="z titel an">Bedroom Brand</div><div class="weiter">${TX.k3_ue_tippen}</div>`; }],[5200+zz.length*1300,ende]]);
+  const plan=[[60,()=>el.classList.add("an")]].concat(zz.map((z,i)=>[900+i*1300,()=>{ z.classList.add("an"); seit[i]=performance.now()/1000; }]),
+    [[1900+zz.length*1300,()=>{ el.innerHTML=`<div class="z kap an">${TX.k3_f_ende}</div><div class="z ktitel an">Bedroom Brand</div><div class="weiter">${TX.k3_ue_tippen}</div>`; szene(el,male); }],[5200+zz.length*1300,ende]]);
   plan.forEach(([ms,fn])=>uhren.push(setTimeout(()=>{ if(!fertig) fn(); },ms)));
   el.onclick=ende; saveGame(); }
 function k3FBilanz(neu){ const B=k3F().bilanz||{}; paused=true; setPauseUI();
   const conf=neu?`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`:"";
   const z=(n,w)=>`<div class="k3zeile"><span>${n}</span><b>${w}</b></div>`;
-  $("overlay").innerHTML=`<div class="over"><div class="box win">${conf}<h2>${TX.k3_f_bilanz_titel}</h2><p>${TX.k3_f_bilanz_text}</p>
+  $("overlay").innerHTML=`<div class="over"><div class="box win">${conf}${momentBild("hafen")}<h2>${TX.k3_f_bilanz_titel}</h2><p>${TX.k3_f_bilanz_text}</p>
     ${z(TX.k3_b_zeit,TX.k3_b_min(B.min))}${z(TX.k3_b_hafen,TX.k3_b_min(B.hafen))}${z(TX.k3_b_paare,k3Fmt(B.paare||0))}${z(TX.k3_b_haeuser,B.haeuser+" / "+K3_GEB.length)}
     ${z(TX.k3_b_rekord,k3Fmt(B.rekord||0))}${z(TX.k3_b_platz,B.platz)}${z(TX.k3_b_razzien,B.razzien)}${z(TX.k3_b_strafen,k3Fmt(B.strafen||0))}
     <p style="font-size:13px;margin-top:12px">${TX.k3_f_weiter_text}</p><button id="k3fok">${TX.k3_f_weiter}</button>

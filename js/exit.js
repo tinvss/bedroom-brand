@@ -12,9 +12,9 @@ function valuation(){ const mins=Math.max(10,(S.t-(S.wakeT||0))/60); const perMi
   return Math.round((perMinRev*45 + S.floors.length*800 + S.districts.filter(d=>d.shop).length*1500)/100)*100; }
 function exitOffer(){ const v=valuation(); S.offer=v; paused=true; setPauseUI();
   const conf=`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`;
-  $("overlay").innerHTML=`<div class="over"><div class="box win">${conf}${TX.fashion_week_is_yours}${v.toLocaleString(TX.en_us)}${TX.based_on_your_revenue}${S.sold}${TX.pairs_sold}${S.floors.length}${TX.floors}${S.cleared}${TX.hideouts_cleared}${Math.round(S.t/60)}${TX.minutes_accept_not_yet}`;
+  $("overlay").innerHTML=`<div class="over"><div class="box win">${conf}${momentBild("fwgo")}${TX.fashion_week_is_yours}${v.toLocaleString(TX.en_us)}${TX.based_on_your_revenue}${S.sold}${TX.pairs_sold}${S.floors.length}${TX.floors}${S.cleared}${TX.hideouts_cleared}${Math.round(S.t/60)}${TX.minutes_accept_not_yet}`;
   $("acc").onclick=()=>{ S.exited=true; S.exitMoney=v; S.money+=v; S.earned+=v; S.exitBezahlt=true; $("overlay").innerHTML=""; paused=false; setPauseUI();
-    once("ch2",TX.x_neues_gebiet,`${TX.with}${v.toLocaleString(TX.en_us)}${TX.behind_you_you_can}`); };
+    kapitelKarte(TX.x_kap2_kap,TX.x_kap2_titel,szKapitel2,()=>once("ch2",TX.x_neues_gebiet,`${TX.with}${v.toLocaleString(TX.en_us)}${TX.behind_you_you_can}`)); };
   $("later").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); };
 }
 function regionCard(){ const el=$("region"); if(!el||!el.dataset) return; let h;

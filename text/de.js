@@ -1294,5 +1294,8 @@ const TX={
  x_zl_aus: "Gar nichts zählen",
  x_zl_aus_s: "Es wird nichts mehr gesendet.",
  x_zl_klein: "Wir senden keinen Namen und keine Kennung und setzen keine Cookies. Gezählt wird mit GoatCounter. Ändern kannst du das jederzeit unter Pause.",
+ x_sz_verkauft: "VERKAUFT",
+ x_kap2_kap: "KAPITEL 2",
+ x_kap2_titel: "Die Manufaktur",
  x_viertel: {},
 };

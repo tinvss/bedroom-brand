@@ -1294,5 +1294,8 @@ const TX={
  x_zl_aus: "Count nothing at all",
  x_zl_aus_s: "Nothing is sent any more.",
  x_zl_klein: "We send no name and no identifier and set no cookies. Counted with GoatCounter. You can change this any time under pause.",
+ x_sz_verkauft: "SOLD",
+ x_kap2_kap: "CHAPTER 2",
+ x_kap2_titel: "The manufactory",
  x_viertel: {"Zuhause": "Home", "Weststadt": "West Side", "Oststadt": "East Side", "Altstadt": "Old Town", "Hafen": "Harbor", "Nordstadt": "North Side", "Westend": "West End", "Ostend": "East End"},
 };
