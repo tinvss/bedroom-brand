@@ -4,13 +4,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/spiel.css?v=10">
+<link rel="stylesheet" href="css/spiel.css?v=11">
 <div id="app">
-  <div class="top">
+  <div class="top" id="kopf">
     <div class="n m" id="money">0<u>GELD</u></div>
     <div class="n" id="pairs">0<u>PAARE</u></div>
     <div class="n a" id="ammo">0<u>AUSRÜSTUNG</u></div>
-    <button class="pz" id="pause">Pause</button>
+    <div class="kn"><button class="pz" id="ton"></button><button class="pz" id="pause"></button></div><span id="plus"></span>
   </div>
   <div class="tabs"><button class="tab on" id="tTurm">Turm</button><button class="tab" id="tStadt">Stadt</button><button class="tab" id="tForsch">Forschung</button></div>
   <div class="tip" id="tip"></div>
@@ -18,7 +18,7 @@
   <div class="stock" id="stock" style="cursor:pointer"></div>
   <div id="turmView"><div id="haeuser"></div><canvas id="tc"></canvas><div id="hand"></div></div>
   <div id="stadtView" style="display:none"><div id="region"></div><div class="fleet" id="fleet"></div><canvas id="c"></canvas></div>
-  <div id="k3View" style="display:none"><div class="k3tabs"><button class="tab on" id="k3tSky"></button><button class="tab" id="k3tPar"></button></div><div id="k3status"></div>
+  <div id="k3View" style="display:none"><div class="k3tabs"><button class="tab on" id="k3tSky"></button><button class="tab" id="k3tPar"></button></div><div id="k3status"></div><div id="k3aufsicht" style="display:none"></div>
     <div id="k3sky"><canvas id="k3c"></canvas><div id="k3aktionen"></div><canvas id="k3karte"></canvas><div id="k3rivalen"></div></div>
     <div id="k3par" style="display:none"><canvas id="k3pc"></canvas><div id="k3parinfo"></div></div></div>
   <div class="mk" id="market"></div>
@@ -28,31 +28,34 @@
 <div id="alarm"></div>
 <div id="k3karten"></div>
 <div id="tutRing"></div><div id="tutBox"></div>
-<script src="text/de.js?v=10"></script>
-<script src="js/daten.js?v=10"></script>
-<script src="js/zustand.js?v=10"></script>
-<script src="js/helfer.js?v=10"></script>
-<script src="js/turm.js?v=10"></script>
-<script src="js/stadt.js?v=10"></script>
-<script src="js/schritt.js?v=10"></script>
-<script src="js/kapitel2.js?v=10"></script>
-<script src="js/kapitel2-forschung.js?v=10"></script>
-<script src="js/meisterstueck.js?v=10"></script>
-<script src="js/forschung.js?v=10"></script>
-<script src="js/exit.js?v=10"></script>
-<script src="js/tutorial.js?v=10"></script>
-<script src="js/eingaben-turm.js?v=10"></script>
-<script src="js/eingaben-stadt.js?v=10"></script>
-<script src="js/forschung-fenster.js?v=10"></script>
-<script src="js/zeichnen-turm.js?v=10"></script>
-<script src="js/zeichnen-stadt.js?v=10"></script>
-<script src="js/anzeige.js?v=10"></script>
-<script src="js/k3-daten.js?v=10"></script>
-<script src="js/k3-skyline.js?v=10"></script>
-<script src="js/k3-anzeige.js?v=10"></script>
-<script src="js/k3-wirtschaft.js?v=10"></script>
-<script src="js/k3-rivalen.js?v=10"></script>
-<script src="js/k3-parkett.js?v=10"></script>
-<script src="js/k3-uebergang.js?v=10"></script>
-<script src="js/speichern.js?v=10"></script>
-<script src="js/start.js?v=10"></script>
+<script src="text/de.js?v=11"></script>
+<script src="js/daten.js?v=11"></script>
+<script src="js/zustand.js?v=11"></script>
+<script src="js/helfer.js?v=11"></script>
+<script src="js/turm.js?v=11"></script>
+<script src="js/stadt.js?v=11"></script>
+<script src="js/schritt.js?v=11"></script>
+<script src="js/kapitel2.js?v=11"></script>
+<script src="js/kapitel2-forschung.js?v=11"></script>
+<script src="js/meisterstueck.js?v=11"></script>
+<script src="js/forschung.js?v=11"></script>
+<script src="js/exit.js?v=11"></script>
+<script src="js/tutorial.js?v=11"></script>
+<script src="js/eingaben-turm.js?v=11"></script>
+<script src="js/eingaben-stadt.js?v=11"></script>
+<script src="js/forschung-fenster.js?v=11"></script>
+<script src="js/zeichnen-turm.js?v=11"></script>
+<script src="js/zeichnen-stadt.js?v=11"></script>
+<script src="js/anzeige.js?v=11"></script>
+<script src="js/gefuehl.js?v=11"></script>
+<script src="js/k3-daten.js?v=11"></script>
+<script src="js/k3-skyline.js?v=11"></script>
+<script src="js/k3-anzeige.js?v=11"></script>
+<script src="js/k3-wirtschaft.js?v=11"></script>
+<script src="js/k3-rivalen.js?v=11"></script>
+<script src="js/k3-parkett.js?v=11"></script>
+<script src="js/k3-aufsicht.js?v=11"></script>
+<script src="js/k3-finale.js?v=11"></script>
+<script src="js/k3-uebergang.js?v=11"></script>
+<script src="js/speichern.js?v=11"></script>
+<script src="js/start.js?v=11"></script>

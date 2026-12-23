@@ -2,17 +2,17 @@
 // Eintrittskarte ist die Werkstatt für Einzelstücke, danach vier seltene Zutaten, dann mehrere Minuten Bangen.
 
 const MEISTER_TEILE={
- saphir:  {n:"Saphirglas",        d:TX.forty_panes_of_glass, braucht:{glas:40}},
+ saphir:  {n:TX.x_saphir,        d:TX.forty_panes_of_glass, braucht:{glas:40}},
  werkE:   {n:"Tourbillon",        d:TX.thirty_movements_are_used, braucht:{uhrwerk:30}},
- stein:   {n:"Meteoritengestein", d:TX.lies_at_the_very,                    expedition:true},
- band:    {n:"Das Armband",       d:TX.sewn_by_the_very,                      mitarbeiter:true}};
+ stein:   {n:TX.x_meteorit, d:TX.lies_at_the_very,                    expedition:true},
+ band:    {n:TX.x_armband,       d:TX.sewn_by_the_very,                      mitarbeiter:true}};
 const MEISTER_BAUZEIT=150;   // so lange liegt die Uhr halbfertig in der Werkstatt
 // Die Werkstatt wird in drei Raten gebaut. Sonst spart man zwanzig Minuten am Stück,
 // ohne dass unterwegs etwas passiert. Jede Rate macht etwas auf.
 const MEISTER_STUFEN=[
- {n:"Der Raum",        d:TX.four_walls_and_a},
- {n:"Der Wagen",       d:TX.an_armoured_van_only},
- {n:"Die Montagebank", d:TX.the_bench_the_piece}];
+ {n:TX.x_raum,        d:TX.four_walls_and_a},
+ {n:TX.x_wagen,       d:TX.an_armoured_van_only},
+ {n:TX.x_bank, d:TX.the_bench_the_piece}];
 const mwStufe=()=>S.mw?(S.mw.stufe||1):0;
 const ratePreis=()=>Math.round((S.mw?S.mw.preis:grossPreis())/3/100)*100;
 
@@ -38,7 +38,7 @@ function zeigWerkstattPlatz(){ if(!S.uhr||!werkstattKaufbar()) return; const p=f
 
 function meisterStart(){ if(S.mw||!S.uhr||!RES2().tourbillon) return;
   S.mw={phase:"sammeln", teile:{}, t0:S.t, preis:grossPreis(), lohn:Math.max(50000,Math.round(umsatzProMin()*60/1000)*1000), stufe:1};
-  once("mw","Der Auftrag",`${TX.a_big_watch_house}`); }
+  once("mw",TX.x_auftrag,`${TX.a_big_watch_house}`); }
 function werkstattAusbauen(){ const M=S.mw; if(!M||M.stufe>=3) return; const c=ratePreis(); if(S.money<c) return;
   S.money-=c; M.stufe++; pop(S.uhr.ort,MEISTER_STUFEN[M.stufe-1].n+TX.is_ready,"#7B5BC0");
   if(M.stufe===2) once("mwstufe2",TX.the_van_is_ready,`${TX.the_armoured_van_is}`);
@@ -65,18 +65,21 @@ function meisterSammeln(){ const M=S.mw, U=S.uhr; if(!M||!U||M.phase!=="sammeln"
     for(const t in T.braucht){ if((M.sammel[t]||0)>=T.braucht[t]) continue;
       if((U.parts[t]||0)>0){ U.parts[t]--; M.sammel[t]=(M.sammel[t]||0)+1; }
       if((M.sammel[t]||0)<T.braucht[t]) fertig=false; }
-    if(fertig){ M.teile[k]=true; delete M.auftrag[k]; pop(U.ort,T.n+" fertig","#1F7A55"); if(alleDa()) alleDaHinweis(); } } }
+    if(fertig){ M.teile[k]=true; delete M.auftrag[k]; pop(U.ort,T.n+TX.x_fertig,"#1F7A55"); if(alleDa()) alleDaHinweis(); } } }
 function meisterGeben(k){ const M=S.mw; if(!M||M.phase!=="sammeln"||M.teile[k]) return;
   const T=MEISTER_TEILE[k];
   if(T.braucht) return meisterAuftrag(k);
   if(T.mitarbeiter&&!mitarbeiterDa()){ const c=mitarbeiterPreis(); if(S.money<c) return; S.money-=c; M.zurueckgeholt=true; }
-  M.teile[k]=true; pop(S.uhr.ort,T.n+" bereit","#1F7A55"); if(alleDa()) alleDaHinweis();
+  M.teile[k]=true; pop(S.uhr.ort,T.n+TX.x_bereit,"#1F7A55"); if(alleDa()) alleDaHinweis();
 }
 const alleDa=()=>{ const M=S.mw; return !!M&&Object.keys(MEISTER_TEILE).every(x=>M.teile[x]); };
-function alleDaHinweis(){ once("mwbereit","Alles da",`${TX.the_four_ingredients_are}${MEISTER_BAUZEIT}${TX.seconds_and_all_that}`); }
+function alleDaHinweis(){ once("mwbereit",TX.x_alles_da,`${TX.the_four_ingredients_are}${MEISTER_BAUZEIT}${TX.seconds_and_all_that}`); }
 // Expedition an den Kartenrand. Ein einzelner Wagen, lange Strecke, und alle wissen, was er holt.
 // Er gehört zur Manufaktur, startet dort und bringt das Gestein auch dorthin zurück.
 const EXP_ZIELE=[{x:0.5,y:-3.8},{x:8.5,y:-3.8}];
+// Jeder verlorene Wagen macht den nächsten zäher. Ohne das kam er bei schwacher Verteidigung nie an.
+const EXP_HP=90, EXP_MAL=2;
+const expLeben=()=>EXP_HP*Math.pow(EXP_MAL,Math.min(8,(S.mw&&S.mw.expWeg)||0));
 const expZiel=()=>{ const o=S.uhr.ort; return EXP_ZIELE.slice().sort((a,b)=>dist(b,o)-dist(a,o))[0]; };
 const laengs=x=>ROADS_X.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);
 // Über der alten Stadt gibt es keine Querstraßen: erst auf einer Längsstraße herunter, unten quer, dann wieder hoch.
@@ -86,9 +89,9 @@ function expeditionWeg(z){ const o=S.uhr.ort, ax=laengs(o.x), p=[{x:o.x,y:o.y}];
   p.push({x:z.x,y:z.y}); return p; }
 function expeditionStart(){ const M=S.mw; if(!M||M.teile.stein||M.exp||mwStufe()<2||!S.uhr) return;
   const z=expZiel(), o=S.uhr.ort;
-  M.exp={pos:{x:o.x,y:o.y}, d:0, weg:expeditionWeg(z), ziel:z, zurueck:false, hp:90, max:90};
+  M.exp={pos:{x:o.x,y:o.y}, d:0, weg:expeditionWeg(z), ziel:z, zurueck:false, hp:expLeben(), max:expLeben()};
   expeditionWelle();
-  once("exp","Die Expedition",`${TX.a_single_van_leaves}`); }
+  once("exp",TX.x_expedition,`${TX.a_single_van_leaves}`); }
 // Beim Losfahren und beim Aufladen bricht aus jedem Versteck eine eigene Welle auf, zusätzlich zum normalen Takt
 function expeditionWelle(){ if(!S.awake) return 0; const e=evo(), leben=3*Math.sqrt(e)*3; let n=0;
   for(const nest of S.nests){ if(!nest.alive) continue;
@@ -96,17 +99,17 @@ function expeditionWelle(){ if(!S.awake) return 0; const e=evo(), leben=3*Math.s
   if(n){ S.alarmT=S.t; pop(S.uhr.ort,n+TX.crews_want_the_rock,"#B8432F"); }
   return n; }
 function expeditionVerloren(){ const M=S.mw; if(!M||!M.exp) return;
-  pop(M.exp.pos,"Expedition verloren","#B8432F"); M.exp=null; S.alarmT=S.t;
+  pop(M.exp.pos,TX.x_exp_verloren,"#B8432F"); M.exp=null; M.expWeg=(M.expWeg||0)+1; S.alarmT=S.t;
   once("expweg",TX.the_van_is_gone,`${TX.they_caught_the_expedition}`); }
 function expeditionStep(){ const M=S.mw; if(!M||!M.exp) return; const e=M.exp, L2=pathLen(e.weg);
-  if(!e.zurueck&&e.d>=L2&&!e.hat){ e.grab=(e.grab||0)+DT; if(e.grab<6) return; e.hat=true; e.zurueck=true; pop(e.pos,"Gestein geladen","#1F7A55"); expeditionWelle(); }
+  if(!e.zurueck&&e.d>=L2&&!e.hat){ e.grab=(e.grab||0)+DT; if(e.grab<6) return; e.hat=true; e.zurueck=true; pop(e.pos,TX.x_exp_geladen,"#1F7A55"); expeditionWelle(); }
   e.d += (e.zurueck?-1:1)*1.1*DT;
   if(!e.zurueck&&e.d>L2) e.d=L2;
-  if(e.zurueck&&e.d<=0){ M.exp=null; M.teile.stein=true; pop(S.uhr.ort,"Meteoritengestein da","#1F7A55"); if(alleDa()) alleDaHinweis(); return; }
+  if(e.zurueck&&e.d<=0){ M.exp=null; M.teile.stein=true; pop(S.uhr.ort,TX.x_exp_da,"#1F7A55"); if(alleDa()) alleDaHinweis(); return; }
   e.pos=pointAt(e.weg,Math.max(0,Math.min(L2,e.d)));
 }
 // Zusammenbau: drei Minuten Bangen
-function meisterBauen(){ const M=S.mw; if(!M||M.phase!=="sammeln"||!alleDa()||mwStufe()<3) return; M.phase="bau"; M.bauT=S.t;
+function meisterBauen(){ const M=S.mw; if(!M||M.phase!=="sammeln"||!alleDa()||mwStufe()<3) return; M.phase="bau"; M.bauT=S.t; M.tuer=tuerStark();
   once("mwbau",TX.it_s_lying_in,`${TX.all_the_ingredients_are}`); }
 function meisterStep(){ const M=S.mw; if(!M) return;
   if(M.exp) expeditionStep();
@@ -114,9 +117,12 @@ function meisterStep(){ const M=S.mw; if(!M) return;
   if(M.phase!=="bau") return;
   if(S.t-M.bauT>=MEISTER_BAUZEIT){ M.phase="fertig"; meisterFertig(); }
 }
-// Ein Raub in der Bauzeit zerstört das Stück
+// Ein Raub in der Bauzeit zerstört das Stück. Meteorit und Armband liegen im Tresor und bleiben, sonst warf ein
+// einziger Dieb eine halbe Stunde zurück. Nach jedem Verlust hält die Tür mehr Crews auf: 0, 4, 12, 28.
+const tuerStark=()=>4*(Math.pow(2,Math.min(8,(S.mw&&S.mw.kaputt)||0))-1);
 function meisterUeberfall(){ const M=S.mw; if(!M||M.phase!=="bau") return;
-  M.phase="sammeln"; M.teile={}; M.sammel={}; M.auftrag={}; M.kaputt=(M.kaputt||0)+1;
+  if(M.tuer>0){ M.tuer--; pop(S.uhr.ort,TX.x_tuer,"#1F7A55"); return; }
+  M.phase="sammeln"; delete M.teile.saphir; delete M.teile.werkE; M.sammel={}; M.auftrag={}; M.kaputt=(M.kaputt||0)+1;
   once("mwweg"+M.kaputt,TX.they_took_it,`${TX.while_the_watch_lay}`); }
 function meisterFertig(){ paused=true; setPauseUI();
   const conf=`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`;
@@ -139,7 +145,7 @@ function meisterSheet(){ reopen=meisterSheet; const M=S.mw;
   const U=S.uhr, st=mwStufe();
   let h=`${TX.the_masterpiece_your_workshop}${MEISTER_STUFEN[st-1].n}${TX.stage}${st}${TX.of_3}`;
   if(st<3){ const c=ratePreis(), ok=S.money>=c, naechste=MEISTER_STUFEN[st];
-    h+=`<div class="opt ${ok?"":"off"}" ${ok?`data-aus="1"`:""}><div><b>Ausbauen: ${naechste.n}</b><span>${naechste.d}</span></div><em>${c.toLocaleString("de-DE")}</em></div>`; }
+    h+=`<div class="opt ${ok?"":"off"}" ${ok?`data-aus="1"`:""}><div><b>${TX.x_ausbauen}${naechste.n}</b><span>${naechste.d}</span></div><em>${c.toLocaleString(TX.en_us)}</em></div>`; }
   h+=`${TX.four_ingredients_each_a}`;
   for(const [k,T] of Object.entries(MEISTER_TEILE)){ const da=M.teile[k];
     let kann=false, hinweis="";
@@ -151,10 +157,10 @@ function meisterSheet(){ reopen=meisterSheet; const M=S.mw;
     else if(T.mitarbeiter){ const platz=!mitarbeiterDa()&&platzInSohle();
       kann=mitarbeiterDa()||!!platz||S.money>=mitarbeiterPreis();
       hinweis=mitarbeiterDa()?TX.he_is_still_standing
-        :platz?`${TX.you_removed_him_tap}${mitarbeiterPreis().toLocaleString("de-DE")}.`
-        :`${TX.you_removed_him_and}${mitarbeiterPreis().toLocaleString("de-DE")}.`; }
-    const em=da?"✓":T.braucht&&sammeltGerade(M,k)?"sammelt":"";
-    h+=`<div class="opt ${da?"off":""}" ${!da&&kann?`data-mt="${k}"`:""}><div><b>${T.n}${da?" · bereit":""}</b><span>${T.d}</span><span style="display:block;margin-top:3px">${da?"":hinweis}</span></div><em>${em}</em></div>`;
+        :platz?`${TX.you_removed_him_tap}${mitarbeiterPreis().toLocaleString(TX.en_us)}.`
+        :`${TX.you_removed_him_and}${mitarbeiterPreis().toLocaleString(TX.en_us)}.`; }
+    const em=da?"✓":T.braucht&&sammeltGerade(M,k)?TX.x_sammelt:"";
+    h+=`<div class="opt ${da?"off":""}" ${!da&&kann?`data-mt="${k}"`:""}><div><b>${T.n}${da?TX.x_dot_bereit:""}</b><span>${T.d}</span><span style="display:block;margin-top:3px">${da?"":hinweis}</span></div><em>${em}</em></div>`;
     if(k==="stein"&&!da&&!M.exp) h+= st>=2
       ? `${TX.send_the_expedition_a}`
       : `${TX.send_the_expedition_the}`;

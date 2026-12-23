@@ -1,5 +1,7 @@
 // Formeln und kleine Helfer: Wege, Preise, Kosten, Statistik
 /* ================= Helfer ================= */
+// Viertel heißen im Spielstand immer deutsch, angezeigt werden sie in der Sprache der Seite
+const viertelName=n=>TX.x_viertel[n]||n;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const ROADY=[2.6,5.3,7.9,10.2,12.5];
 const pathOf=src=>{ const r=ROADY.reduce((a,b)=>Math.abs(b-src.y)<Math.abs(a-src.y)?b:a);
@@ -17,7 +19,10 @@ const lagerSum=()=>S.lager.leder+S.lager.gummi+S.lager.metall;
 const fachVoll=k=>S.lager[k]>=S.lagerCap;
 const basePrice=(d,m)=>MODELS[m].p0/(1+d.s[m]/10);
 const fakeLoad=(d,m)=>S.fakes.filter(f=>f.d===d&&f.m===m).reduce((a,f)=>a+f.str,0);
-const priceIn=(d,m)=>Math.max(4,Math.round(basePrice(d,m)/(1+fakeLoad(d,m)/6)));
+// Buden drücken den Preis, aber nie unter vierzig Prozent. Vorher fiel ein Paar bis auf 8, davon lief
+// nicht einmal der Fuhrpark, und das rettende Siegel war nicht mehr zu bezahlen.
+const FAKE_MAX=9;
+const priceIn=(d,m)=>Math.max(4,Math.round(basePrice(d,m)/(1+Math.min(FAKE_MAX,fakeLoad(d,m))/6)));
 const sealedIn=(d,m)=>Math.max(4,Math.round(basePrice(d,m)*1.3));
 const sueCost=()=>150+S.sues*90;
 // Wie stark die Banden sind. Vorher lief das fast nur über die Spielzeit: Wer nichts tat, bekam
@@ -33,10 +38,17 @@ const truckUpkeep=0.6, SUPPLY_R=3.4;
 const RES=()=>S.research||{}; const postMax=()=>RES().vorrat?30:20;
 const speedOf=(W,m)=>{ const M=W.mach[m.t]||{t:[5]}, T=M.t[Math.min(m.lvl||0,M.t.length-1)]; return Math.max(1,Math.round(T*(RES().tempo?0.75:1))); };
 const inRange=po=>dist(po,HQ)<=SUPPLY_R||(S.uhr&&S.uhr.ort&&dist(po,S.uhr.ort)<=SUPPLY_R);   // die Manufaktur versorgt ihre Posten selbst                   // pro Sekunde und Transporter
+// Mit Tausenderpunkt, sonst liest sich 128450 auf dem Handy wie Rauschen
+const zahl=n=>Math.round(n).toLocaleString(TX.en_us);
 function pop(p,t,c){ S.pops.push({x:p.x,y:p.y,t,c,ttl:1.3}); }
 // Was ein Dieb aus der Kasse nimmt: höchstens die Hälfte, nie den Rest.
 // Wer auf null gesetzt wird, kann nichts mehr bauen und kommt aus eigener Kraft nicht zurück.
-const beuteGeld=max=>Math.max(0,Math.min(Math.floor(S.money/2),max));
+// Alle Diebe zusammen nehmen pro Minute höchstens ein Viertel vom Umsatz: Ohne diese Grenze trugen die Crews
+// in Kapitel 2 mehr weg, als Sohle und die Manufaktur zusammen verdienten.
+const BEUTE_ANTEIL=0.25, BEUTE_MIN=80;
+const beuteGeld=max=>{ const frei=Math.max(BEUTE_MIN,umsatzJetzt()*BEUTE_ANTEIL)-perMin("geklaut");
+  const n=Math.max(0,Math.round(Math.min(Math.floor(S.money/2),max,frei))); if(n) stat("geklaut",n); return n; };
+const popBeute=(p,n,text)=>pop(p,n?"-"+n+text:TX.x_kasse_zu,"#B8432F");
 
 const fakeSkill=()=>1+S.t/900+S.sold/700;
 // Beute, die Diebe ins Versteck geschleppt haben
@@ -44,7 +56,7 @@ function beuteRein(n,L){ if(!L) return; const b=n.beute=n.beute||{money:0,leder:
   if(L.money) b.money+=L.money; if(L.k) b[L.k]=(b[L.k]||0)+L.n; if(L.ammo) b.ammo+=L.ammo; if(L.fin) b.fin[L.fin]=(b.fin[L.fin]||0)+1; if(L.uhr) b.uhren=(b.uhren||0)+1; }
 function beuteWert(n){ const b=n.beute; if(!b) return 0; return Math.round(b.money+ (b.leder+b.gummi+b.metall)*8 + b.ammo*4 + Object.values(b.fin).reduce((a,c)=>a+c,0)*40); }
 function beuteText(n){ const b=n.beute; if(!b||!beuteWert(n)) return ""; const t=[];
-  if(b.money) t.push(Math.round(b.money)+TX.money); for(const k of ["leder","gummi","metall"]) if(b[k]) t.push(b[k]+" "+k[0].toUpperCase()+k.slice(1));
+  if(b.money) t.push(Math.round(b.money)+TX.money); for(const k of ["leder","gummi","metall"]) if(b[k]) t.push(b[k]+" "+{leder:TX.leather,gummi:TX.rubber,metall:TX.metal}[k]);
   if(b.uhren) t.push(b.uhren+TX.watches); if(b.band) t.push(b.band+TX.straps); if(b.ammo) t.push(b.ammo+TX.gear); const sch=Object.values(b.fin).reduce((a,c)=>a+c,0); if(sch) t.push(sch+TX.pairs_of_shoes);
   return t.join(", "); }
 // Ausgehobenes Versteck gibt alles zurück

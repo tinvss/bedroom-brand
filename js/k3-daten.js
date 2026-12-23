@@ -58,5 +58,9 @@ const K3_GEB=[
  {id:"kurs",     n:TX.k3_g_kurs,     v:"banken",  x:2006, w:74,  h:330, stil:"altbau",   typ:"zeitung",  f:2.3,  o:"goldhorn"},
  {id:"paragraf", n:TX.k3_g_paragraf, v:"banken",  x:2092, w:132, h:610, stil:"artdeco",  typ:"kanzlei",  f:6,    o:"goldhorn"},
  {id:"yacht",    n:TX.k3_g_yacht,    v:"insel",   x:2396, w:96,  h:120, stil:"klassik",  typ:"hotel",    f:1.5,  o:"goldhorn"},
- {id:"goldhorn", n:TX.k3_g_goldhorn, v:"insel",   x:2508, w:178, h:800, stil:"goldhorn", typ:"turm",     f:40,   o:"goldhorn"}];
+ {id:"goldhorn", get n(){ return S&&S.k3&&k3FFertig()?TX.k3_g_dein_turm:TX.k3_g_goldhorn; }, v:"insel",   x:2508, w:178, h:800, stil:"goldhorn", typ:"turm",     f:40,   o:"goldhorn"}];
+// Renovieren: Preis als Anteil am Wert, dafür die Hälfte mehr Miete je Stufe. Lohnt sich nur bei Geldmaschinen.
+const K3_RENO=[0.35,0.7], K3_RENO_PLUS=0.5;
+// Gehört dir ein ganzes Viertel, bringt jedes Haus darin mehr
+const K3_VIERTEL_PLUS=1.5;
 const k3Geb=id=>K3_GEB.find(b=>b.id===id);

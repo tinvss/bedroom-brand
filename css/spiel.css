@@ -12,7 +12,21 @@ html,body{margin:0; background:var(--bg); color:var(--ink); font-family:"Archivo
 .n.m{color:var(--money)} .n.a{color:var(--ammo)}
 .pz{appearance:none; font:inherit; font-weight:800; font-size:12.5px; background:var(--ink); color:var(--card); border:0; border-radius:9px; padding:13px 14px; min-height:44px; cursor:pointer}
 .pz.on{background:var(--money)}
+.kn{display:flex; gap:6px} .kn .pz{width:44px; padding:0; display:flex; align-items:center; justify-content:center}
+#ton{background:var(--card); color:var(--ink); border:1px solid var(--line)} #ton.aus{color:var(--dim)}
+@media (max-width:400px){ .n{font-size:19px} .top{gap:4px} .lang .n{font-size:14px} .lang .n u{letter-spacing:.02em} }
+@media (max-width:350px){ .top{gap:2px} .kn{gap:4px} .kn .pz{width:40px} .n u{font-size:8px; letter-spacing:0; white-space:nowrap} }
+.n small{font-size:14px; color:var(--dim)}
+/* Rückmeldung: Knöpfe geben unter dem Finger nach, Verkäufe hüpfen am Geld */
+.pz:active, .tab:active, .opt:not(.off):active, .m button:active, .box button:active, .close:active, .hand button:active{transform:scale(.96)}
+.n.m.hops{animation:hops .35s ease-out} @keyframes hops{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+#plus{position:absolute; left:4px; top:100%; font-weight:800; font-size:15px; color:#fff; background:var(--money); border-radius:8px; padding:2px 7px; opacity:0; pointer-events:none; font-variant-numeric:tabular-nums}
+#plus.an{animation:plus .95s ease-out} @keyframes plus{0%{opacity:0; transform:translateY(8px)}18%{opacity:1; transform:translateY(-4px)}70%{opacity:1; transform:translateY(-6px)}100%{opacity:0; transform:translateY(-16px)}}
+.hand button.stich{animation:stich .14s ease-out} @keyframes stich{0%{transform:scale(.93)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){ .n.m.hops, .hand button.stich{animation:none} }
 .tabs{display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:8px}
+/* Auf hohen Handys bleiben die Reiter beim Scrollen stehen, auf kleinen kosten sie zu viel Platz */
+@media (min-height:640px){ .tabs{position:sticky; top:calc(var(--kopfhoch,74px) - 1px); z-index:19; background:var(--bg); padding:3px 0; margin:-3px 0 5px} }
 .tab{appearance:none; font:inherit; font-weight:800; font-size:14px; padding:13px 10px; min-height:44px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--soft); cursor:pointer}
 .tab.on{background:var(--ink); color:var(--card); border-color:var(--ink)}
 .tab i{font-style:normal; color:var(--bad); margin-left:6px}
@@ -55,8 +69,8 @@ canvas{display:block; width:100%; border-radius:12px}
 .m button{appearance:none; width:100%; margin-top:6px; font:inherit; font-weight:700; font-size:11.5px; cursor:pointer; background:var(--ink); color:var(--card); border:0; border-radius:7px; padding:12px 7px; min-height:44px}
 .m button:disabled{opacity:.35}
 .sheet{position:fixed; inset:0; background:rgba(20,18,14,.45); display:flex; align-items:flex-end; z-index:20}
-.top{position:relative; z-index:22; background:var(--bg)}   /* über dem Fenster, damit Geld und Paare sichtbar bleiben */
-.sheet .in{background:var(--card); width:100%; max-width:520px; margin:0 auto; border-radius:16px 16px 0 0; padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px)); max-height:85vh; overflow-y:auto}
+.top{position:sticky; top:0; z-index:22; background:var(--bg)}   /* über dem Fenster, damit Geld und Paare sichtbar bleiben */
+.sheet .in{background:var(--card); width:100%; max-width:520px; margin:0 auto; border-radius:16px 16px 0 0; padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px)); max-height:min(85vh,var(--fensterhoch,85vh)); overflow-y:auto}
 .sheet h3{margin:0 0 4px; font-size:18px; font-weight:800}
 .sheet p{margin:0 0 12px; font-size:13px; color:var(--soft); line-height:1.45}
 .opt{display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--line); border-radius:11px; padding:11px 12px; margin-bottom:7px; cursor:pointer; background:var(--bg)}
@@ -81,6 +95,7 @@ canvas{display:block; width:100%; border-radius:12px}
 .frow button:disabled{opacity:.3}
 #tutRing{position:absolute; z-index:25; pointer-events:none; border:3px solid #E4572E; border-radius:14px; display:none;
   box-shadow:0 0 0 4000px rgba(20,18,14,.28); animation:tp 1.2s ease-in-out infinite}
+#tutRing.hell{box-shadow:none}
 @keyframes tp{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 #tutBox{position:fixed; z-index:26; left:12px; right:12px; max-width:496px; margin:0 auto; background:var(--ink); color:var(--card);
   border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.45; display:none; box-shadow:0 8px 30px rgba(0,0,0,.25)}
@@ -176,3 +191,9 @@ body.k3 #app{padding-bottom:180px}
 #k3dump.heiss{background:#B8432F; animation:ap .6s ease-in-out infinite}
 #k3pzeile{font-size:12.5px; color:var(--soft); margin-top:6px; font-variant-numeric:tabular-nums}
 .k3leg{display:flex; flex-wrap:wrap; gap:6px 12px; width:100%; margin-top:6px}
+
+#k3aufsicht{display:flex; gap:12px; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:11px; padding:6px 12px; margin-bottom:8px; cursor:pointer; min-height:44px}
+#k3aufsicht>span{font-size:12px; color:var(--soft); font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums}
+#k3aufsicht.heiss{border-color:var(--bad)} #k3aufsicht.heiss>span{color:var(--bad)}
+.k3pzu{width:100%; margin:0; padding:16px; border-radius:12px; background:var(--ink); color:var(--card)} .k3pzu b{display:block; font-size:16px; margin-bottom:4px}
+.k3aktien{display:flex; gap:3px; margin:10px 0 8px} .k3aktien i{font-style:normal; font-weight:800; font-size:12px; text-align:center; padding:8px 0; border-radius:7px; background:#C9A227; color:#1B1A17} .k3aktien i.du{background:#E4572E; color:#fff}

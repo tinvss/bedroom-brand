@@ -30,8 +30,8 @@ function cityTap(x,y){
   if(dist({x,y},HQ)<0.9){ S.haus="sohle"; switchView("turm"); return; }
   const fk=S.fakes.find(f=>dist(f,{x,y})<0.45);
   if(fk){ const c=sueCost(), ok=S.money>=c;
-    openSheet(`${TX.counterfeit_stall_sells_fake}${MODELS[fk.m].n} in ${fk.d.n}${TX.strength}${fk.str.toFixed(1)}${TX.a_cease_and_desist}${ok?"":"off"}" ${ok?'data-go="1"':""}${TX.send_cease_and_desist}${c}</em></div>`,
-      ()=>{ const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=c; S.sues++; S.fakes=S.fakes.filter(g=>g!==fk); pop(fk,"ABGEMAHNT","#1F7A55"); $("sheet").innerHTML=""; }; });
+    openSheet(`${TX.counterfeit_stall_sells_fake}${MODELS[fk.m].n} in ${viertelName(fk.d.n)}${TX.strength}${fk.str.toFixed(1)}${TX.a_cease_and_desist}${ok?"":"off"}" ${ok?'data-go="1"':""}${TX.send_cease_and_desist}${c}</em></div>`,
+      ()=>{ const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=c; S.sues++; S.fakes=S.fakes.filter(g=>g!==fk); pop(fk,TX.x_abgemahnt,"#1F7A55"); $("sheet").innerHTML=""; }; });
     return; }
   const nest=S.nests.find(n=>n.alive&&dist(n,{x,y})<0.8);
   if(nest){ const laeuft=S.squads.filter(q=>S.nests[q.nest]===nest&&!q.back);
@@ -39,7 +39,7 @@ function cityTap(x,y){
       if(S.t<(S.handCd||0)){ pop(nest,TX.net_reloading,"#7A7366"); return; }
       S.handCd=S.t+0.6; nest.hp-=4; nest.hitT=S.t;   // aus dem Turm geworfen, kostet nichts, wie bei Dieben
       S.shots.push({a:{x:HQ.x,y:HQ.y-0.4},b:{x:nest.x,y:nest.y},ttl:0.25,max:0.25});
-      if(nest.hp<=0){ nest.alive=false; S.cleared++; S.lastClear=S.t; const dd=S.districts[nest.district]; if(dd) delete dd.nest; pop(nest,"AUSGEHOBEN","#1F7A55"); beuteZurueck(nest); }
+      if(nest.hp<=0){ nest.alive=false; S.cleared++; S.lastClear=S.t; const dd=S.districts[nest.district]; if(dd) delete dd.nest; pop(nest,TX.x_ausgehoben,"#1F7A55"); beuteZurueck(nest); }
       return; }
     const avail=S.posts.filter(p=>!p.away&&p.hp>0), mitAus=avail.filter(p=>p.stock>=10).length, str=avail.length*10+mitAus*4;
     const cost=200+S.razzias*100, ok=avail.length>0&&S.money>=cost;
@@ -53,7 +53,7 @@ function cityTap(x,y){
       ()=>{ const w=document.querySelector("[data-wf]"); if(w) w.onclick=()=>{ werferSchuss(nest); if(nest.alive) cityTap(x,y); else $("sheet").innerHTML=""; };
         const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=cost; S.razzias++; S.razziaT=S.t; const ni=S.nests.indexOf(nest);
         avail.forEach(po=>{ po.away=true; const eq=po.stock>=10; if(eq) po.stock-=10;   // Ausrüstung kommt mit
-          S.squads.push({x:po.x,y:po.y,home:{x:po.x,y:po.y},post:po,nest:ni,hp:eq?14:10,eq}); }); $("sheet").innerHTML=""; }; });
+          S.squads.push({x:po.x,y:po.y,home:{x:po.x,y:po.y},post:po,nest:ni,hp:(eq?14:10)*postStufe(po).trupp,eq}); }); $("sheet").innerHTML=""; }; });
     return; }
   const mann=S.squads.find(q=>dist(q,{x,y})<0.6);
   if(mann){ const trupp=S.squads.filter(q=>q.nest===mann.nest&&!q.back), n2=S.nests[mann.nest], mit=trupp.filter(q=>q.eq).length;
@@ -77,17 +77,20 @@ function cityTap(x,y){
     const kaputt=S.posts.filter(q=>q.hp<q.max), rcAll=Math.round(kaputt.reduce((a2,q)=>a2+(q.max-q.hp)*3,0)), okAll=rcAll>0&&S.money>=rcAll;
     // Eigene Variable statt Backtick im Backtick, sonst zerschneidet der Textextraktor die englische Fassung
     const alleZeile = kaputt.length>1 ? `<div class="opt ${okAll?"":"off"}" ${okAll?'data-all="1"':""}${TX.repair_every_guard_post}${kaputt.length}${TX.posts_are_damaged_after}${rcAll}</em></div>` : "";
+    const nx=(post.lvl||0)+1, P2=POST_STUFEN[nx], okA=P2&&S.money>=P2.c;
+    const ausbau = P2 ? `<div class="opt ${okA?"":"off"}" ${okA?'data-ausbau="1"':""}><div><b>${TX.x_post_ausbau(nx+1)}</b><span>${TX.x_post_ausbau_d(P2.hp)}</span></div><em>${P2.c}</em></div>` : `<p><b>${TX.x_voll_ausgebaut}</b></p>`;
     openSheet(`${TX.guard_post_condition}${Math.round(post.hp)}${TX.of_2}${post.max}${TX.supply}${post.stock}${TX.of_2}${postMax()}, ${inRange(post)?TX.refilled_directly:TX.needs_a_supply_van}.${post.away?TX.the_people_are_out:""}</p>
       ${post.away?`${TX.call_the_squad_back}`:""}
       <div class="opt ${ok?"":"off"}" ${ok?'data-go="1"':""}${TX.repair}${rc||""}</em></div>
-      ${alleZeile}${TX.move_then_tap_an}`,
+      ${alleZeile}${ausbau}${TX.move_then_tap_an}`,
       ()=>{ const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=rc; post.hp=post.max; $("sheet").innerHTML=""; };
         const ab=document.querySelector("[data-all]"); if(ab) ab.onclick=()=>{ if(S.money<rcAll) return; S.money-=rcAll; kaputt.forEach(q=>q.hp=q.max); pop(post,TX.all_repaired,"#1F7A55"); $("sheet").innerHTML=""; };
         const rcb=document.querySelector("[data-rc]"); if(rcb) rcb.onclick=()=>{ S.squads.forEach(q=>q.back=true); $("sheet").innerHTML=""; };
+        const au=document.querySelector("[data-ausbau]"); if(au) au.onclick=()=>{ postAusbauen(post); $("sheet").innerHTML=""; };
         const mv=document.querySelector("[data-mv]"); if(mv) mv.onclick=()=>{ S.movePost=post; $("sheet").innerHTML=""; pop(post,TX.tap_an_empty_square,"#1F7A55"); };
         const sl=document.querySelector("[data-sell]"); if(sl) sl.onclick=()=>{ S.money+=60; S.ammo=Math.min(S.ammoCap,S.ammo+post.stock); S.posts=S.posts.filter(o=>o!==post); $("sheet").innerHTML=""; }; });
     return; }
-  if(S.movePost){ const mp=S.movePost; S.movePost=null; if(S.posts.includes(mp)&&dist({x,y},HQ)>=0.9){ mp.x=Math.floor(x)+.5; mp.y=Math.floor(y)+.5; pop(mp,"verschoben","#1F7A55"); } return; }
+  if(S.movePost){ const mp=S.movePost; S.movePost=null; if(S.posts.includes(mp)&&dist({x,y},HQ)>=0.9){ mp.x=Math.floor(x)+.5; mp.y=Math.floor(y)+.5; pop(mp,TX.x_verschoben,"#1F7A55"); } return; }
   const c=postCost(), ok=S.money>=c;
   const inside=dist({x:Math.floor(x)+.5,y:Math.floor(y)+.5},HQ)<=SUPPLY_R;
   openSheet(`${TX.guard_post_guards_catch}${postMax()}${TX.supplies_at_the_post}${S.seen.firstPost?(dist({x:Math.floor(x)+.5,y:Math.floor(y)+.5},HQ)<=1.8?TX.right_by_the_tower:TX.a_new_post_starts):TX.your_first_post_comes} ${inside?TX.this_spot_is_inside:TX.this_spot_is_outside}</p>
@@ -96,6 +99,8 @@ function cityTap(x,y){
     ()=>{ const dcb=document.querySelector("[data-dc]"); if(dcb) dcb.onclick=()=>{ S.money-=120; S.decoys=S.decoys||[]; S.decoys.push({x:Math.floor(x)+.5,y:Math.floor(y)+.5,hp:40,max:40}); $("sheet").innerHTML=""; };
       const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ postBauen(x,y); $("sheet").innerHTML=""; }; });
 }
+function postAusbauen(po){ const nx=(po.lvl||0)+1, P=POST_STUFEN[nx]; if(!P||S.money<P.c) return false;
+  S.money-=P.c; po.lvl=nx; po.max=P.hp; po.hp=P.hp; pop(po,TX.x_post_stufe(nx+1),"#1F7A55"); return true; }
 // Wachposten bauen, von der Karte aus oder aus dem Viertel heraus
 function postBauen(x,y){ const c=postCost(); if(S.money<c) return;
   const p={x:Math.floor(x)+.5, y:Math.floor(y)+.5};
@@ -103,7 +108,7 @@ function postBauen(x,y){ const c=postCost(); if(S.money<c) return;
   S.money-=c; const first=!S.seen.firstPost; S.seen.firstPost=true;
   const nearHQ=dist(p,HQ)<=1.8;
   S.posts.push({x:p.x,y:p.y,hp:70,max:70,cd:0,stock:first?postMax():nearHQ?10:0});
-  if(first) pop(p,"Grundausstattung","#C98A1B"); else if(!inRange(p)) pop(p,TX.empty_needs_supplies,"#B8432F"); }
+  if(first) pop(p,TX.x_grundausstattung,"#C98A1B"); else if(!inRange(p)) pop(p,TX.empty_needs_supplies,"#B8432F"); }
 
 function truckState(tr){ return tr.wait?"voll":TX.driving; }
 function removeTruck(src){ const i=S.sources.indexOf(src);
@@ -116,9 +121,9 @@ function fleetSheet(){ reopen=fleetSheet;
   if(fleetUsed()>=S.fleet) h+=`${TX.all}${S.fleet}${TX.slots_are_taken_for}`;
   S.sources.forEach((src,i)=>{ const trs=S.trucks.filter(t=>t.src===i);
     const st=trs.map(truckState);
-    const status = !trs.length ? TX.no_route : st.includes("voll") ? TX.waiting+(src.k==="leder"?TX.leather:src.k==="gummi"?TX.rubber:TX.metal)+TX.bay_full : "fahren";
+    const status = !trs.length ? TX.no_route : st.includes("voll") ? TX.waiting+(src.k==="leder"?TX.leather:src.k==="gummi"?TX.rubber:TX.metal)+TX.bay_full : TX.driving;
     const addCost=src.trucks?90:routeCost(src), canAdd=fleetUsed()<S.fleet&&S.money>=addCost;
-    h+=`<div class="frow"><div><b>${src.n||RAW[src.k].n} <span style="font-weight:600">· ${src.k==="metall"?TX.centre:i<2?TX.near:TX.far_out}</span></b><span><span style="color:${/voll|full/.test(status)?"var(--bad)":"inherit"}">${status}</span>${S.uhr?` · an <b>${zielName(src)}</b>`:""}</span></div>
+    h+=`<div class="frow"><div><b>${src.n||RAW[src.k].n} <span style="font-weight:600">· ${src.k==="metall"?TX.centre:i<2?TX.near:TX.far_out}</span></b><span><span style="color:${/voll|full/.test(status)?"var(--bad)":"inherit"}">${status}</span>${S.uhr?`${TX.x_an_haus}${zielName(src)}</b>`:""}</span></div>
       <button data-rm="${i}" ${trs.length?"":"disabled"}>−</button><div class="cnt">${trs.length}</div>
       <button data-ad="${i}" ${canAdd?"":"disabled"} title="${addCost}">+</button></div>`; });
   const vok=fleetUsed()<S.fleet&&S.money>=150;
@@ -152,10 +157,10 @@ function addTruck(src){ const i=S.sources.indexOf(src), p=pathOf(src); src.truck
 
 /* ================= Ein Viertel: alles an einem Ort ================= */
 const ladenPreis=()=>500+S.districts.filter(d=>d.shop).length*300;
-const vOpt=(ok,attr,titel,text,preis)=>`<div class="opt ${ok?"":"off"}" ${ok?attr:""}><div><b>${titel}</b><span>${text}</span></div><em>${preis?preis.toLocaleString("de-DE"):""}</em></div>`;
+const vOpt=(ok,attr,titel,text,preis)=>`<div class="opt ${ok?"":"off"}" ${ok?attr:""}><div><b>${titel}</b><span>${text}</span></div><em>${preis?preis.toLocaleString(TX.en_us):""}</em></div>`;
 function viertelSheet(d){ reopen=()=>viertelSheet(d);
   const blocked=d.nest!==undefined, gross=d.flagship;
-  let h=`<h3>${d.n}</h3><p>${blocked?TX.a_gang_sits_here
+  let h=`<h3>${viertelName(d.n)}</h3><p>${blocked?TX.a_gang_sits_here
     :gross?TX.your_flagship_store_stands
     :TX.on_the_left_is}</p>`;
   if(d.shop&&!gross) h+=`${TX.sneaker_shop_is_open}`;
@@ -175,7 +180,7 @@ function viertelSheet(d){ reopen=()=>viertelSheet(d);
     document.querySelectorAll("[data-fs]").forEach(f=>f.onclick=()=>{ const art=f.dataset.fs, gc=grossPreis(); if(S.money<gc) return;
       S.money-=gc; S.flagship=art; d.flagship=art;
       if(art==="sohle") d.shop=true; else boutiqueBauen(d,true);   // im Flagship-Preis ist die Boutique schon drin
-      once("flagship","Dein Flagship-Store",`${TX.your_flagship_store_now}${d.n}${TX.it_sells}${art==="sohle"?TX.sneakers_twice_as_often:TX.watches_almost_twice_as}${TX.than_a_normal_shop}${art==="sohle"?TX.counterfeiters_2:TX.replicas}${TX.turn_up_there_twice}`);
+      once("flagship",TX.x_flagship,`${TX.your_flagship_store_now}${viertelName(d.n)}${TX.it_sells}${art==="sohle"?TX.sneakers_twice_as_often:TX.watches_almost_twice_as}${TX.than_a_normal_shop}${art==="sohle"?TX.counterfeiters_2:TX.replicas}${TX.turn_up_there_twice}`);
       $("sheet").innerHTML=""; });
     const w=document.querySelector("[data-wp]"); if(w) w.onclick=()=>{ postBauen(Math.floor(d.x)+.5,Math.floor(d.y)+.5); $("sheet").innerHTML=""; }; });
 }

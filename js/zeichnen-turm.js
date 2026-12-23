@@ -186,11 +186,12 @@ function drawTower(dt){
         const lamp=state==="run"?"#2FA36B":state==="block"?"#D6452E":state==="full"?"#C98A1B":"#E8B429";
         c.fillStyle=lamp; c.beginPath(); c.arc(x+13,laneY-60,4.5,0,7); c.fill(); c.strokeStyle="#1B1A17"; c.lineWidth=.8; c.stroke();
         if(m.prio){ c.fillStyle="#E4572E"; c.font="800 11px Archivo, system-ui, sans-serif"; c.textAlign="center"; c.fillText("★",x+SLW-13,laneY-56); }
+        if(m.t!=="bench") for(let k=0;k<(m.lvl||0);k++){ c.fillStyle="#F2B441"; c.beginPath(); c.arc(x+24+k*8,laneY-60,3,0,7); c.fill(); }
         m._state=state; m._miss=miss;
         if(m.t==="bench"){ c.fillStyle="#8A6A4A"; c.fillRect(x+10,laneY-34,SLW-20,4); drawWorker(c,x+SLW/2-6,laneY-44,m.busy);
           c.fillStyle="#7A7366"; c.font="800 8px Archivo, system-ui, sans-serif"; c.textAlign="right"; c.fillText(TX.level_2+((m.lvl||0)+1),x+SLW-9,laneY-58); }
         else cIcon(c,m.t,x+SLW/2,laneY-42,col,m.t==="werkstatt"?(S.mw&&S.mw.phase==="bau"):m.busy);
-        if(m.t==="werkstatt"){ const Mw=S.mw, txt=!Mw?"AUFTRAG WARTET":Mw.phase==="bau"?Math.ceil(MEISTER_BAUZEIT-(S.t-Mw.bauT))+" S":Mw.phase==="fertig"?"FERTIG":Object.keys(Mw.teile).length+TX.of_4_2;
+        if(m.t==="werkstatt"){ const Mw=S.mw, txt=!Mw?TX.x_auftrag_wartet:Mw.phase==="bau"?Math.ceil(MEISTER_BAUZEIT-(S.t-Mw.bauT))+" S":Mw.phase==="fertig"?TX.x_fertig_gross:Object.keys(Mw.teile).length+TX.of_4_2;
           c.fillStyle=Mw&&Mw.phase==="bau"?"#B8432F":"#7B5BC0"; c.font="800 8px Archivo, system-ui, sans-serif"; c.textAlign="center"; c.fillText(txt,x+SLW/2,laneY-18); }
         if(m.busy){ const pr=Math.min(1,(m.p+taktPhase())/T0);
           c.strokeStyle=col; c.lineWidth=3; c.beginPath(); c.arc(x+SLW/2,laneY-42,17,-Math.PI/2,-Math.PI/2+Math.PI*2*pr); c.stroke(); }
@@ -198,8 +199,8 @@ function drawTower(dt){
         if(m._state==="wait"&&m._miss&&!m.full&&!(m.t==="seal")){ c.fillStyle="rgba(232,180,41,.25)"; c.beginPath(); c.arc(x+SLW/2,laneY-20,8,0,7); c.fill();
           c.save(); c.translate(x+SLW/2,laneY-20); c.scale(.6,.6); cItem(c,m._miss==="fertig"?Object.keys(W.models)[0]:m._miss,0,0); c.restore(); }
         if(m._state==="block"){ c.fillStyle="#D6452E"; c.font="800 9px Archivo, system-ui, sans-serif"; c.textAlign="center"; c.fillText(TX.jam,x+SLW/2,laneY-18); }
-        if(m.full){ c.fillStyle="#C98A1B"; c.font="800 8px Archivo, system-ui, sans-serif"; c.textAlign="center"; c.fillText("LAGER VOLL",x+SLW/2,laneY-18); }
-        if(m.t==="seal"&&S.t-(m.last||m.born||0)>15&&!W.floors.some(F2=>F2.slots.some(a=>a&&a!==m&&a.t==="seal"&&S.t-(a.last||-99)<10))&&W.floors.some(F2=>F2.slots.some(a=>a&&a.t==="asm"&&S.t-(a.last||-99)<10))){ c.fillStyle="#B8432F"; c.font="800 8px Archivo, system-ui, sans-serif"; c.textAlign="center"; c.fillText("KEINE SCHUHE",x+SLW/2,laneY-18); }
+        if(m.full){ c.fillStyle="#C98A1B"; c.font="800 8px Archivo, system-ui, sans-serif"; c.textAlign="center"; c.fillText(TX.x_lager_voll,x+SLW/2,laneY-18); }
+        if(m.t==="seal"&&S.t-(m.last||m.born||0)>15&&!W.floors.some(F2=>F2.slots.some(a=>a&&a!==m&&a.t==="seal"&&S.t-(a.last||-99)<10))&&W.floors.some(F2=>F2.slots.some(a=>a&&a.t==="asm"&&S.t-(a.last||-99)<10))){ c.fillStyle="#B8432F"; c.font="800 8px Archivo, system-ui, sans-serif"; c.textAlign="center"; c.fillText(TX.x_keine_schuhe,x+SLW/2,laneY-18); }
         c.fillStyle=col; c.fillRect(x+SLW/2-1.5,laneY-14,3,7); }
       if(moving&&moving.f===f&&moving.i===i){ c.strokeStyle="#1F7A55"; c.lineWidth=2.6; c.beginPath(); c.roundRect(x+2,laneY-76,SLW-4,66,9); c.stroke(); }
       if(melderZiel&&melderZiel.art==="platz"&&melderZiel.f===f&&melderZiel.i===i) melderRing(c,{x:x+5,y:laneY-72,w:SLW-10,h:58});
@@ -257,6 +258,6 @@ function drawTower(dt){
 function renderHand(){
   const canSew=S.lager.leder>0&&S.lager.gummi>0;
   $("hand").innerHTML = S.factory ? "" : `<div class="hand"><button id="sew" ${canSew?"":"disabled style='opacity:.4'"}${TX.sew_i_style_width}${S.hand/6*100}%"></i></div><span>${canSew?TX.six_stitches_one_pair:TX.out_of_material_build}</span></div></div>`;
-  if($("sew")) $("sew").onclick=()=>{ sew(); renderHand(); hud(); };
+  if($("sew")) $("sew").onclick=()=>{ sew(); nachStich(); renderHand(); hud(); $("sew").classList.add("stich"); };
 }
 function renderTower(){ renderHand(); }

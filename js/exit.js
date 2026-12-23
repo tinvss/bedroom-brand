@@ -7,14 +7,14 @@ function fwStep(){ const F=S.fw; if(!F||F.state!=="live") return;
   for(const m in FW_NEED){ while(F.got[m]<FW_NEED[m]){ const k=(S.fin[m+"_s"]||0)>0?m+"_s":S.fin[m]>0?m:null; if(!k) break; S.fin[k]--; F.got[m]++; } }
   if(Object.keys(FW_NEED).every(m=>F.got[m]>=FW_NEED[m])){ F.state="won"; exitOffer(); }
   else if(S.t-F.t0>FW_TIME){ F.state="lost"; F.retry=S.t+120; S.lastExplain=-99;
-    once("fwlost"+Math.round(S.t),"Nicht geschafft",`${TX.fashion_week_is_over}`); } }
+    once("fwlost"+Math.round(S.t),TX.x_nicht_geschafft,`${TX.fashion_week_is_over}`); } }
 function valuation(){ const mins=Math.max(10,(S.t-(S.wakeT||0))/60); const perMinRev=S.earned/Math.max(10,S.t/60);
   return Math.round((perMinRev*45 + S.floors.length*800 + S.districts.filter(d=>d.shop).length*1500)/100)*100; }
 function exitOffer(){ const v=valuation(); S.offer=v; paused=true; setPauseUI();
   const conf=`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`;
   $("overlay").innerHTML=`<div class="over"><div class="box win">${conf}${TX.fashion_week_is_yours}${v.toLocaleString(TX.en_us)}${TX.based_on_your_revenue}${S.sold}${TX.pairs_sold}${S.floors.length}${TX.floors}${S.cleared}${TX.hideouts_cleared}${Math.round(S.t/60)}${TX.minutes_accept_not_yet}`;
   $("acc").onclick=()=>{ S.exited=true; S.exitMoney=v; S.money+=v; S.earned+=v; S.exitBezahlt=true; $("overlay").innerHTML=""; paused=false; setPauseUI();
-    once("ch2","Neues Gebiet freigeschaltet",`${TX.with}${v.toLocaleString(TX.en_us)}${TX.behind_you_you_can}`); };
+    once("ch2",TX.x_neues_gebiet,`${TX.with}${v.toLocaleString(TX.en_us)}${TX.behind_you_you_can}`); };
   $("later").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); };
 }
 function regionCard(){ const el=$("region"); if(!el||!el.dataset) return; let h;
@@ -68,8 +68,8 @@ function drawZone(c,F,t){ const w=W*T, h=TOPR()*T, st=zoneState();
     c.fillStyle="#24231F"; c.fillRect(ox-T*0.36,oy-T*1.0,T*0.72,T*1.0);
     c.fillStyle="#C98A1B"; c.fillRect(ox-T*0.36,oy-T*1.0,T*0.72,T*0.09);
     for(let r=0;r<3;r++) for(let q=0;q<2;q++){ c.fillStyle=hsh(r,q,Math.floor(t*0.5))>0.3?"#F2D38A":"#4A4843"; c.fillRect(ox-T*0.24+q*T*0.26,oy-T*0.78+r*T*0.22,T*0.18,T*0.13); } }
-  const title = st==="open"?"KAPITEL 2 · BALD": st==="ready"?"FASHION WEEK STARTEN": st==="live"?TX.fashion_week_running: st==="offer"?"ANGEBOT ANSEHEN": st==="wait"?"NEUER VERSUCH GLEICH":"GESPERRT";
-  const sub = st==="locked"?`${TX.noch}${FW_FORSCHUNGEN-resFertig()}${TX.research_steps_to_go}${resFertig()}${TX.of_2}${FW_FORSCHUNGEN}`: st==="ready"?"Hier tippen": st==="open"?`Startkapital ${S.exitMoney.toLocaleString("de-DE")}`: st==="wait"?`in ${Math.ceil(S.fw.retry-S.t)} Sekunden`: "";
+  const title = st==="open"?TX.x_kap2_bald: st==="ready"?TX.x_fw_starten: st==="live"?TX.fashion_week_running: st==="offer"?TX.x_angebot: st==="wait"?TX.x_neuer_versuch:TX.x_gesperrt;
+  const sub = st==="locked"?`${TX.noch}${FW_FORSCHUNGEN-resFertig()}${TX.research_steps_to_go}${resFertig()}${TX.of_2}${FW_FORSCHUNGEN}`: st==="ready"?TX.x_hier_tippen: st==="open"?`${TX.x_startkapital}${S.exitMoney.toLocaleString(TX.en_us)}`: st==="wait"?`in ${Math.ceil(S.fw.retry-S.t)}${TX.x_sekunden}`: "";
   if(st==="ready"||st==="offer"){ c.fillStyle="rgba(242,180,65,"+(0.55+Math.sin(t*4)*0.25)+")"; c.beginPath(); c.roundRect(w/2-T*2.4,h*0.2,T*4.8,h*0.5,10); c.fill(); }
   // Schloss
   if(st==="locked"||st==="wait"){ const lx=w/2, ly=h*0.3; c.fillStyle="#FBF8F2"; c.beginPath(); c.roundRect(lx-T*0.2,ly,T*0.4,T*0.32,4); c.fill();
@@ -81,7 +81,7 @@ function drawZone(c,F,t){ const w=W*T, h=TOPR()*T, st=zoneState();
 function grundstueckSheet(){ reopen=grundstueckSheet;
   let h=`${TX.chapter_2_pick_a_2}`;
   for(const g of GRUNDSTUECKE){ const c=grundPreis(g), ok=S.money>=c;
-    h+=`<div class="opt ${ok?"":"off"}" ${ok?`data-gr="${g.id}"`:""}><div><b>${g.n}</b><span>${g.d}</span></div><em>${c.toLocaleString("de-DE")}</em></div>`; }
+    h+=`<div class="opt ${ok?"":"off"}" ${ok?`data-gr="${g.id}"`:""}><div><b>${g.n}</b><span>${g.d}</span></div><em>${c.toLocaleString(TX.en_us)}</em></div>`; }
   h+=`${TX.you_have}${Math.round(S.money).toLocaleString(TX.en_us)}${TX.whatever_is_left_over}`;
   openSheet(h,()=>document.querySelectorAll("[data-gr]").forEach(b=>b.onclick=()=>{ kaufeGrundstueck(GRUNDSTUECKE.find(g=>g.id===b.dataset.gr)); $("sheet").innerHTML=""; }));
 }
@@ -107,7 +107,7 @@ function drawOberstadt(c,F,t,w,h){
     c.fillStyle="#24231F"; c.fillRect(ox-T*0.36,oy-T*1.0,T*0.72,T*1.0);
     c.fillStyle="#C98A1B"; c.fillRect(ox-T*0.36,oy-T*1.0,T*0.72,T*0.09);
     for(let r=0;r<3;r++) for(let q=0;q<2;q++){ c.fillStyle=hsh(r,q,Math.floor(t*0.5))>0.3?"#F2D38A":"#4A4843"; c.fillRect(ox-T*0.24+q*T*0.26,oy-T*0.78+r*T*0.22,T*0.18,T*0.13); }
-    c.fillStyle="#1B1A17"; c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; c.fillText("MANUFAKTUR",ox,oy+T*0.18); }
+    c.fillStyle="#1B1A17"; c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; c.fillText(TX.x_manufaktur,ox,oy+T*0.18); }
 }
 function fwSheet(){ reopen=fwSheet;
   const zeile=m=>{ const habe=(S.fin[m]||0)+(S.fin[m+"_s"]||0), will=FW_NEED[m], ok=habe>=will;

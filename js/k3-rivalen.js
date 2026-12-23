@@ -1,6 +1,6 @@
 // Kapitel 3: die Rivalen. Sie kaufen, wenn du wartest, wehren sich, wenn du übernimmst,
-// und greifen an, sobald du groß genug bist. Die Aufsicht bestraft später, wer zu dreckig gewinnt,
-// die Rivalen bestrafen schon jetzt, wer zu langsam ist.
+// und greifen an, sobald du groß genug bist. Die Aufsicht bestraft, wer zu dreckig gewinnt,
+// die Rivalen bestrafen, wer zu langsam ist.
 /* ================= Kapitel 3: Rivalen ================= */
 // takt: Sekunden zwischen zwei Zügen, erst: erster Zug nach der Ankunft
 // frei: wie weit sie für ein freies Haus mitbieten, wehr: wie weit sie ihr eigenes verteidigen (je mal Wert)
@@ -19,6 +19,7 @@ const k3Rv=k=>{ const R=S.k3.r=S.k3.r||{}; return R[k]=R[k]||{nextT:S.k3.t0+K3_C
 const k3Schritt=p=>Math.round(Math.max(p*1.1,p+1000)/1000)*1000;
 // Wie weit ein Rivale bei diesem Haus mitgeht. Jede deiner Kanzleien nimmt seiner Verteidigung etwas.
 function k3RivalMax(k,b,art){ const C=K3_CHARAKTER[k], G=S.k3.g[b.id];
+  if(art==="turm") return k3FMax();
   if(k3Skandal(k)) return 0;
   const f=art==="frei"?C.frei:Math.max(1,C.wehr-0.1*k3Anz("kanzlei"));
   return Math.round(G.wert*f*(C.mag(b)>=3?1.1:1)*(art==="frei"?1:k3Macht())*(1+k3Kasse(k))); }
@@ -39,6 +40,7 @@ function k3AuktionStep(){ const A=S.k3.auktion; if(!A) return; const b=k3Geb(A.i
     else { A.raus=true; k3Pop(b,TX.k3_pop_steigt_aus(K3_RIVALEN[A.rival].n.split(" ").slice(-1)[0]),"#FBF8F2"); A.ende=Math.min(A.ende,S.t+1.5); } }
   if(S.t<A.ende) return;
   S.k3.auktion=null;
+  if(A.art==="turm"){ if(A.fuehrt==="du") k3FSieg(A.preis); else k3FVerloren(); return; }
   if(A.fuehrt==="du"){ if(!k3Kaufen(A.id,A.preis)){ G.o=A.art==="frei"?A.rival:G.o; G.kaufT=S.t; } }
   else if(A.art==="frei"){ G.o=A.rival; G.kaufT=S.t; k3Pop(b,TX.k3_pop_rivale_kauft(K3_RIVALEN[A.rival].n.split(" ").slice(-1)[0]),k3Farbe(A.rival)); if(A.du) k3Hoch(-5); }
   else k3Verloren(A,b,G); }
@@ -55,10 +57,12 @@ function k3Uebernehmen(id){ const b=k3Geb(id), G=S.k3.g[id]; if(!k3Kaufbar(b)||!
   return k3Kaufen(id); }
 
 // ---------- Angriffe auf dich ----------
-const k3AbwehrPreis=b=>Math.round(S.k3.g[b.id].wert*0.4*(1+k3Anteil("du"))/1000)*1000;
+// Am Anfang ist die Abwehr billig, mit jedem Haus kostet sie mehr. Bei festen vierzig Prozent verdiente
+// ein kleines Haus zwischen zwei Angriffen weniger, als seine Verteidigung kostete.
+const k3AbwehrPreis=b=>Math.round(S.k3.g[b.id].wert*Math.min(0.4*(1+k3Gewicht()),0.12+k3Gewicht()*2)/1000)*1000;
 const k3AnwaltBereit=()=>k3Anz("kanzlei")>0&&k3Cooldown(S.k3.anwaltT,K3_ANWALT_CD,k3Anz("kanzlei"))===0;
-function k3AngriffStart(k){ const K=S.k3; if(K.angriff) return false; const C=K3_CHARAKTER[k];
-  const ziel=k3Meine().filter(b=>!(K.auktion&&K.auktion.id===b.id)).sort((a,b)=>C.mag(b)*K.g[b.id].wert-C.mag(a)*K.g[a.id].wert)[0];
+function k3AngriffStart(k){ const K=S.k3; if(K.angriff||k3AKlopft()) return false; const C=K3_CHARAKTER[k];
+  const ziel=k3Meine().filter(b=>b.typ!=="turm"&&!(K.auktion&&K.auktion.id===b.id)).sort((a,b)=>C.mag(b)*K.g[b.id].wert-C.mag(a)*K.g[a.id].wert)[0];
   if(!ziel) return false; K.angriff={id:ziel.id, rival:k, ende:S.t+K3_ANGRIFF_ZEIT};
   k3Pop(ziel,TX.k3_pop_angriff,"#FF6B5B"); k3Erklaer("k3angriff",TX.k3_angriff_titel,TX.k3_angriff_erkl); return true; }
 function k3Abwehren(){ const A=S.k3.angriff; if(!A) return; const b=k3Geb(A.id), c=k3AbwehrPreis(b); if(S.money<c) return;
@@ -75,9 +79,9 @@ function k3AngriffStep(){ const A=S.k3.angriff; if(!A) return; const G=S.k3.g[A.
 // ---------- Der Zug eines Rivalen ----------
 function k3RivalenStep(){ const K=S.k3; if(!K.seen.ankunft) return;
   k3AuktionStep(); k3AngriffStep();
-  const anteil=k3Anteil("du");
+  const anteil=k3Gewicht();
   for(const k of Object.keys(K3_CHARAKTER)){ const R=k3Rv(k), C=K3_CHARAKTER[k];
-    if(S.t<R.nextT) continue;
+    if(S.t<R.nextT||(k==="goldhorn"&&k3FFertig())) continue;   // wer den Turm verloren hat, spielt nicht mehr mit
     if(k3Skandal(k)){ R.nextT=S.t+5; continue; }
     const frei=K3_GEB.filter(b=>!K.g[b.id].o&&b.typ!=="turm"&&!(K.auktion&&K.auktion.id===b.id));
     // Je größer du bist, desto öfter wirst du zum Ziel
