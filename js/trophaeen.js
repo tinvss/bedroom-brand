@@ -15,6 +15,8 @@ const TROPHAEEN=[
  {id:"stadt",     kap:1, ok:()=>S.districts.every(d=>d.shop), st:()=>[S.districts.filter(d=>d.shop).length,S.districts.length]},
  {id:"anwalt",    kap:1, ok:()=>S.sues>=3, st:()=>[S.sues,3]},
  {id:"forschung", kap:1, ok:()=>allResearched(), st:()=>[resFertig(),TECH.length]},
+ {id:"auftrag",   kap:1, ok:()=>(S.ruf||0)>=1},
+ {id:"ruf",       kap:1, ok:()=>rufSterne()>=5, st:()=>[S.ruf||0,RUF_STUFEN[4]]},
  {id:"modewoche", kap:1, ok:()=>S.exited||!!(S.fw&&S.fw.state==="won")},
  {id:"uhr",       kap:2, ok:()=>!!S.uhr&&boutiquen().some(b=>b.verkauft>=1)},
  {id:"meister",   kap:2, ok:()=>S.meisterFertig},
@@ -35,11 +37,15 @@ function trPruefe(){ if(!S) return; const neu=TROPHAEEN.filter(t=>!trHat[t.id]&&
   neu.forEach(t=>trHat[t.id]=Date.now()); try{ localStorage.setItem(TR_KEY,JSON.stringify(trHat)); }catch(e){}
   // Lädt jemand einen alten Stand, kommen viele auf einmal: dann eine Meldung statt zehn hintereinander
   if(neu.length>2) trWarten.push({t:TX.x_tr_mehrere(neu.length), s:TX.x_tr_mehrere_s}); else neu.forEach(t=>trWarten.push({t:TX.x_tr[t.id][0], s:TX.x_tr_neu})); }
+// Auch andere dürfen hier etwas melden. still: ohne Fanfare, tap: was ein Tipp auf die Meldung tut
+function meldung(t,s,still,tap){ if(trWarten.length<4) trWarten.push({t,s,still,tap,schuh:true}); }
 // Läuft in der Spielschleife, prüft einmal pro Sekunde
 function trStep(dt){ trT+=dt; if(trT<1) return; trT=0; trPruefe(); const el=$("trophae"), jetzt=performance.now();
   if(jetzt<trZeigtBis) return; el.classList.remove("an");
   if(!trWarten.length||$("overlay").innerHTML||$("sheet").innerHTML||$("k3intro")) return;
-  const m=trWarten.shift(); el.innerHTML=TR_POKAL(true)+`<div><span>${m.s}</span><b>${m.t}</b></div>`; el.classList.add("an"); trZeigtBis=jetzt+3600; KLANG.feier(); brumm([20,40,20]); }
+  const m=trWarten.shift(); el.innerHTML=(m.schuh?shoeIcon("runner",28):TR_POKAL(true))+`<div><span>${m.s}</span><b>${m.t}</b></div>`; el.classList.add("an"); trZeigtBis=jetzt+3600;
+  el.style.pointerEvents=m.tap?"auto":""; el.onclick=m.tap?()=>{ trZeigtBis=0; el.classList.remove("an"); m.tap(); }:null;
+  if(m.tap) KLANG.paar(); else if(!m.still){ KLANG.feier(); brumm([20,40,20]); } }
 function trSheet(){ reopen=null; let h=`<h3 data-still="1">${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</h3><p>${TX.x_tr_text}</p>`, kap=0;
   for(const t of TROPHAEEN){ const an=!!trHat[t.id], [n,d]=TX.x_tr[t.id];
     if(t.kap!==kap){ kap=t.kap; h+=`<p class="trkap">${TX.x_tr_kapitel(kap)}</p>`; }

@@ -81,8 +81,8 @@ function overview(){
     h+=row(TX.leather_straps,perMin("band_hoch"),perMin("band_weg"),TX.arriving_up_top,TX.x_verbraucht_pl,
       S.uhr.lager.band<2?TX.without_straps_final_assembly:""); }
   h+=`${TX.supplies_to_your_posts}${out}${TX.per_minute_in_the}${S.ammo}${TX.of_2}${S.ammoCap}.</p>`;
-  h+=`<p style="margin-top:10px">${speicherGeht===false?TX.this_browser_saves_nothing:TX.your_game_is_saved}</p><div class="opt" data-tr2="1"><div><b>${TX.x_tr_titel}</b><span>${TX.x_tr_text}</span></div><em>${trZahl()}/${TROPHAEEN.length}</em></div>${TX.new_game_starts_over}`;
-  openSheet(h,()=>{ document.querySelector("[data-neu]").onclick=neuSheet; document.querySelector("[data-tr2]").onclick=trSheet; });
+  h+=`<p style="margin-top:10px">${speicherGeht===false?TX.this_browser_saves_nothing:TX.your_game_is_saved}</p><div class="opt" data-tr2="1"><div><b>${TX.x_tr_titel}</b><span>${TX.x_tr_text}</span></div><em>${trZahl()}/${TROPHAEEN.length}</em></div>${appMoeglich()?`<div class="opt" data-app="1"><div><b>${TX.x_app_titel}</b><span>${TX.x_app_s}</span></div></div>`:""}${TX.new_game_starts_over}`;
+  openSheet(h,()=>{ document.querySelector("[data-neu]").onclick=neuSheet; document.querySelector("[data-tr2]").onclick=trSheet; const ap=document.querySelector("[data-app]"); if(ap) ap.onclick=appSheet; });
 }
 
 /* ================= Anzeige ================= */

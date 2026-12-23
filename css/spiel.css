@@ -127,7 +127,7 @@ canvas{display:block; width:100%; border-radius:12px}
 #region .fwb i{display:block; height:6px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:3px} #region .fwb i u{display:block; height:100%}
 .paused canvas{filter:grayscale(.6) opacity(.8)}
 /* Kapitel 3: Nova Harbor */
-body.k3 .tabs, body.k3 #resbar, body.k3 #stock, body.k3 #turmView, body.k3 #stadtView, body.k3 #market, body.k3 #alarm{display:none!important}
+body.k3 .tabs, body.k3 #resbar, body.k3 #stock, body.k3 #turmView, body.k3 #stadtView, body.k3 #market, body.k3 #auftrag, body.k3 #alarm{display:none!important}
 #k3c{touch-action:pan-y; background:#1B1A17}
 #k3karte{display:block; width:100%; height:44px; margin-top:8px; border-radius:9px; touch-action:none; cursor:pointer}
 #k3rivalen{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px}
@@ -213,3 +213,14 @@ body.k3 #app{padding-bottom:180px}
 #pausenleiste.an{display:flex}
 #pausenleiste button{flex:1; appearance:none; font:inherit; font-weight:800; font-size:14px; min-height:50px; padding:8px 12px; border:0; border-radius:12px; background:var(--ink); color:var(--card); display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #pausenleiste div{flex:1 1 100%; text-align:center} #pausenleiste i{display:inline-block; font-style:normal; font-weight:800; font-size:12.5px; color:#fff; background:var(--bad); border-radius:9px; padding:5px 11px}
+
+/* Sonderaufträge */
+#auftrag:empty{display:none}
+.auf{display:flex; align-items:center; gap:11px; height:88px; margin-top:10px; padding:8px 11px; background:var(--card); border:2px solid #F2B441; border-radius:12px; overflow:hidden}
+.auf.leer{border:1px solid var(--line)} .auf.an{border-color:var(--money)}
+.auf svg{flex:none} .auf .txt{flex:1; min-width:0} .auf b{font-weight:800; font-size:14px} .auf .txt>span{display:block; font-size:12.5px; line-height:1.35; color:var(--soft)}
+.auf .bar{height:7px; margin-top:5px; background:var(--line); border-radius:5px; overflow:hidden} .auf .bar i{display:block; height:100%; background:var(--money); transition:width .3s}
+.auf .re{flex:none; display:flex; flex-direction:column; align-items:center; gap:4px} .auf em{font-style:normal; font-weight:800; font-size:13px; font-variant-numeric:tabular-nums} .auf em.knapp{color:var(--bad)}
+.auf button{appearance:none; font:inherit; font-weight:800; font-size:13px; min-height:44px; padding:0 12px; border:0; border-radius:9px; background:var(--ink); color:var(--card); cursor:pointer} .auf button:active{transform:scale(.96)}
+.stern{letter-spacing:1px} .stern i{font-style:normal; color:var(--line)} .stern i.an{color:#F2B441}
+@media (max-width:350px){ .auf{gap:8px; padding:8px} .auf .txt>span{font-size:11.5px} .auf button{padding:0 9px} }
