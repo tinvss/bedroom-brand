@@ -314,4 +314,4 @@ function intro(){ paused=true;
   if(hasSave()&&loadGame()){ $("overlay").innerHTML=""; paused=false; setPauseUI();
     if(S.k3){ k3Modus(true); if(!S.k3.seen.ankunft) k3Ankunft(); } return; }
   $("overlay").innerHTML=titelHtml();
-  $("go").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); tutOn=true; tutI=0; }; }
+  $("go").onclick=()=>{ zaehle("los"); $("overlay").innerHTML=""; paused=false; setPauseUI(); tutOn=true; tutI=0; }; }
