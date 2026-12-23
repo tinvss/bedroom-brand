@@ -52,14 +52,14 @@ const k3PZone=A=>{ const n=k3BranchenAnz(A.br); if(!n) return null; const b=n>=3
 // Drei Einsätze. Wer knapp bei Kasse ist, steigt mit dem kleinsten mit dem ein, was da ist. Sonst säße man nach zwei Pleiten fest.
 function k3PEinsatz(br,stufe){ const e=Math.round(k3PMax(br)*[1/3,2/3,1][stufe]/1000)*1000;
   if(stufe===0&&S.money<e&&S.money>=5000) return Math.floor(S.money/1000)*1000; return e; }
-function k3PEinsteigen(i,stufe){ const P=k3P(); if(P.akt) return false; const O=P.angebote[i]; if(!O) return false;
+function k3PEinsteigen(i,stufe){ const P=k3P(); if(P.akt||k3AZu()||k3AKlopft()) return false; const O=P.angebote[i]; if(!O) return false;
   const e=k3PEinsatz(O.br,stufe); if(S.money<e||e<1000) return false;
   S.money-=e; P.akt={name:O.name, br:O.br, temp:O.temp, einsatz:e, kurs:1, hitze:0, grenze:(P.gew+P.platz<3?0.7+Math.random()*0.28:0.45+Math.random()*0.53), t0:S.t,   // die ersten drei sind gutmütig
     vor:0.05+Math.random()*0.1, zoneOff:(Math.random()*2-1)*0.7};
   P.nextT=Math.min(P.nextT,S.t+0.8); return true; }
-// Verkaufen: Einsatz mal Kurs. In Phase 5 schaut sich die Aufsicht das an.
+// Verkaufen: Einsatz mal Kurs. Große Gewinne schaut sich die Aufsicht an.
 function k3PVerkaufen(){ const P=k3P(), A=P.akt; if(!A) return 0; const n=Math.round(A.einsatz*A.kurs);
-  S.money+=n; S.earned+=n; stat('k3_ein',Math.max(0,n-A.einsatz)); P.gew++; P.akt=null; P.anrufe=[]; P.angebote=k3PNeueAngebote();
+  S.money+=n; S.earned+=n; stat('k3_ein',Math.max(0,n-A.einsatz)); P.gew++; P.rekord=Math.max(P.rekord||0,n-A.einsatz); k3AGewinn(A); P.akt=null; P.anrufe=[]; P.angebote=k3PNeueAngebote();
   k3Hoch(Math.min(12,3+6*(A.kurs-1))); k3PPop(250,140,TX.k3_p_verkauft_pop((n>=A.einsatz?"+":"−")+k3Fmt(Math.abs(n-A.einsatz))),n>=A.einsatz?"#7CE0A6":"#FF8A7A"); return n; }
 function k3PPlatzt(){ const P=k3P(), A=P.akt; const rest=Math.round(A.einsatz*0.1); S.money+=rest; P.platz++; P.akt=null; P.anrufe=[]; P.angebote=k3PNeueAngebote();
   k3Hoch(-10); k3PPop(250,140,TX.k3_p_platzt_pop,"#FF6B5B"); P.knallT=animT; k3Erklaer("k3platzt",TX.k3_p_platzt_titel,TX.k3_p_platzt_erkl); }
@@ -93,6 +93,7 @@ function k3PAnnehmen(a,broker){ const P=k3P(), A=P.akt; if(!A||!P.anrufe.include
   P.anrufe=P.anrufe.filter(x=>x!==a); P.an++; const F=K3P_SORTEN[a.typ], sp=k3PSprung(a);
   A.kurs+=sp; A.hitze=Math.max(0,A.hitze+F.hitze*K3P_TEMP[A.temp].hitze);
   if(!broker) k3Hoch(F.hype);
+  if(K3A_QUELLEN[a.typ]) k3AVerdacht(K3A_QUELLEN[a.typ]);
   const p=K3P_PLAETZE[a.platz]; k3PPop(p.x,p.y-70*p.s,a.typ==="tipp"?TX.k3_p_kuehlt:"▲ "+Math.round(sp*100)+" %",broker?"#BFE9D2":F.farbe==="#D9372B"?"#FF8A7A":"#7CE0A6");
   // Ein Gerücht aus deiner Zeitung: der Rivale steht eine halbe Minute schlecht da
   if(a.typ==="tipp"&&a.rival){ S.k3.skandal=S.k3.skandal||{}; S.k3.skandal[a.rival]=Math.max(S.k3.skandal[a.rival]||0,S.t+30);
@@ -197,8 +198,10 @@ function drawParkett(dt){ if(!k3pctx||!S||!S.k3) return; const d=k3PGroesse(), c
   c.fillStyle="#C9BEA8"; for(let x=60;x<K3P_VW;x+=95){ c.fillRect(x,0,2,8); c.beginPath(); c.arc(x+1,10,8,0,Math.PI); c.fill(); }
   c.fillStyle="#9A8468"; c.fillRect(0,196,K3P_VW,K3P_VH); c.fillStyle="rgba(0,0,0,.06)"; for(let y=200;y<K3P_VH;y+=22) c.fillRect(0,y,K3P_VW,1.5);
   c.fillStyle="#7C2E2A"; c.beginPath(); c.moveTo(150,K3P_VH); c.lineTo(205,200); c.lineTo(295,200); c.lineTo(350,K3P_VH); c.fill();
+  k3AInspektoren(c,t);
   // Tische, hinten zuerst
   for(const i of [5,6,7,8,1,3,4,2,0]) k3PTisch(c,i,t,P.anrufe.find(a=>a.platz===i));
+  k3ASperre(c,t);
   // Zahlen steigen auf
   k3PPops=k3PPops.filter(q=>animT-q.t0<1.6&&animT>=q.t0-0.1); c.textAlign="center"; c.font="800 17px Archivo, sans-serif"; c.lineJoin="round";
   for(const q of k3PPops){ const a=(animT-q.t0)/1.6; c.globalAlpha=Math.min(1,(1-a)*1.6); c.lineWidth=4; c.strokeStyle="rgba(20,18,14,.7)";

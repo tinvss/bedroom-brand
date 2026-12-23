@@ -71,10 +71,10 @@ function drawCity(){
       c.fillStyle="#FBF8F2"; c.fillRect(lx-T*0.34,y-T*0.3,T*0.68,T*0.52);
       for(let k=0;k<5;k++){ c.fillStyle=k%2?"#FBF8F2":"#1F7A55"; c.fillRect(lx-T*0.34+k*T*0.136,y-T*0.3,T*0.136,T*0.14); }
       c.fillStyle="#2B2A26"; c.fillRect(lx-T*0.1,y-T*0.02,T*0.2,T*0.24); }
-    else if(!d.shop&&!d.flagship&&d.nest===undefined) bauplatz(lx,y,"LADEN");
-    if(S.uhr&&!d.boutique&&d.nest===undefined&&d.flagship!=="uhren") bauplatz(bx,y,"UHREN");
+    else if(!d.shop&&!d.flagship&&d.nest===undefined) bauplatz(lx,y,TX.x_laden);
+    if(S.uhr&&!d.boutique&&d.nest===undefined&&d.flagship!=="uhren") bauplatz(bx,y,TX.x_uhren);
     c.fillStyle=d.shop?"#1F7A55":"#6E685D"; c.font=`800 ${T*0.18}px ${F}`; c.textAlign="center";
-    c.fillText(d.n.toUpperCase(),x,y+T*0.46); });
+    c.fillText(viertelName(d.n).toUpperCase(),x,y+T*0.46); });
   // Solange Wachleute auf Razzia sind, steht die Stadt offen. Das zeigt der Kreis.
   const leer=S.posts.some(p=>p.away);
   c.strokeStyle=leer?"rgba(184,67,47,.75)":"rgba(31,122,85,.6)"; c.fillStyle=leer?"rgba(184,67,47,.07)":"rgba(31,122,85,.06)"; c.lineWidth=leer?3:2; c.setLineDash([8,6]); c.lineDashOffset=-t*6;
@@ -98,7 +98,7 @@ function drawCity(){
     c.fillStyle="#F2D38A"; c.beginPath(); c.arc(x,y-T*0.08,T*0.08,0,7); c.fill(); });
   if(S.uhr) (S.uhr.repliken||[]).forEach(r=>{ const x=X(r.x), y=X(r.y), w=T*0.34;
     c.fillStyle="#E7DDCC"; c.fillRect(x-w/2,y-w/2,w,w*0.7);
-    c.fillStyle="#B8432F"; c.font=`800 ${T*0.12}px ${F}`; c.textAlign="center"; c.fillText("KOPIE",x,y-w/2-2); });
+    c.fillStyle="#B8432F"; c.font=`800 ${T*0.12}px ${F}`; c.textAlign="center"; c.fillText(TX.x_kopie,x,y-w/2-2); });
   // Reichweite der Wachen
   S.posts.forEach(po=>{ if(po.away) return; c.strokeStyle="rgba(31,122,85,.28)"; c.fillStyle="rgba(31,122,85,.05)"; c.lineWidth=1.2; c.setLineDash([3,5]);
     c.beginPath(); c.arc(X(po.x),X(po.y),X(RES().fern?3.4:2.6),0,7); c.fill(); c.stroke(); c.setLineDash([]); });
@@ -110,7 +110,7 @@ function drawCity(){
     c.fillStyle="rgba(255,255,255,.18)"; for(let k=0;k<3;k++){ c.beginPath(); c.moveTo(x-w/2+k*w/3,y-h/2); c.lineTo(x-w/2+(k+1)*w/3,y-h/2-T*0.12); c.lineTo(x-w/2+(k+1)*w/3,y-h/2); c.fill(); }
     c.fillStyle=col; c.fillRect(x+w*0.28,y-h/2-T*0.32,T*0.1,T*0.34);
     if(f>0&&s.trucks){ c.fillStyle="rgba(200,195,185,.55)"; for(let k=0;k<3;k++){ const ph=(t*0.6+k*0.33)%1; c.beginPath(); c.arc(x+w*0.33+ph*T*0.25,y-h/2-T*0.36-ph*T*0.4,T*(0.06+ph*0.08),0,7); c.fill(); } }
-    c.fillStyle="#fff"; c.font=`800 ${T*0.17}px ${F}`; c.textAlign="center"; c.fillText({leder:"LEDER",gummi:"GUMMI",metall:"METALL",sand:"SAND"}[s.k]||s.k.toUpperCase(),x,y+T*0.07);
+    c.fillStyle="#fff"; c.font=`800 ${T*0.17}px ${F}`; c.textAlign="center"; c.fillText(TX.x_quellen[s.k]||s.k.toUpperCase(),x,y+T*0.07);
     c.fillStyle="#1F7A55"; c.fillRect(x-w/2,y+h/2+4,w,4); });
   // Verstecke: Hütte mit Wellblech, Glut und Rauch
   S.nests.forEach(n=>{ if(!n.alive) return; const pl=1+Math.sin(t*3)*0.05;
@@ -164,7 +164,7 @@ function drawCity(){
     c.fillStyle=po.away?"#8E877A":"#1F7A55"; c.fillRect(x-T*0.28,y-T*0.26,T*0.56,T*0.1);
     if(!po.away){ c.fillStyle="#1F7A55"; c.beginPath(); c.arc(x,y-T*0.02,T*0.07,0,7); c.fill(); c.fillRect(x-T*0.08,y+T*0.05,T*0.16,T*0.12); }
     c.fillStyle="rgba(0,0,0,.25)"; c.fillRect(x+T*0.3,y-T*0.2,4,T*0.42); c.fillStyle=po.stock>5?"#C98A1B":"#B8432F"; const sh=T*0.42*po.stock/postMax(); c.fillRect(x+T*0.3,y-T*0.2+T*0.42-sh,4,sh);
-    if(po.stock<=0){ c.fillStyle="#B8432F"; c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; c.fillText("LEER",x,y-T*0.34); }
+    if(po.stock<=0){ c.fillStyle="#B8432F"; c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; c.fillText(TX.x_leer,x,y-T*0.34); }
     if(po.hp<po.max){ c.fillStyle="rgba(0,0,0,.25)"; c.fillRect(x-T*0.28,y+T*0.28,T*0.56,4); c.fillStyle="#B8432F"; c.fillRect(x-T*0.28,y+T*0.28,T*0.56*po.hp/po.max,4); } });
   // Transporter, in Fahrtrichtung gedreht
   S.trucks.forEach(tr=>{ if(!tr.pos) return; const p=tr.path, a=pointAt(p,Math.max(0,tr.d-0.05)), b=pointAt(p,tr.d+0.05);
@@ -200,7 +200,7 @@ function drawCity(){
   if(S.mw&&S.mw.exp){ const e=S.mw.exp, z=e.ziel||EXP_ZIELE[1], ep=weiter(e.weg,e.d,e.grab&&!e.hat?0:(e.zurueck?-1.1:1.1)),
       x=X(ep.x), y=X(ep.y), zx=X(z.x), zy=X(z.y);
     if(!e.hat){ c.strokeStyle="rgba(123,91,192,.7)"; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.arc(zx,zy,T*0.3,0,7); c.stroke(); c.setLineDash([]);
-      c.fillStyle="#7B5BC0"; c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; c.fillText("Meteorit",zx,zy-T*0.4); }
+      c.fillStyle="#7B5BC0"; c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; c.fillText(TX.x_meteor,zx,zy-T*0.4); }
     c.fillStyle="rgba(0,0,0,.3)"; c.fillRect(x-T*0.24+3,y-T*0.15+4,T*0.48,T*0.3);
     c.fillStyle="#5B4A7A"; c.beginPath(); c.roundRect(x-T*0.24,y-T*0.15,T*0.48,T*0.3,4); c.fill();
     c.fillStyle="#7B5BC0"; c.fillRect(x-T*0.24,y-T*0.03,T*0.48,T*0.06);

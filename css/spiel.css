@@ -176,3 +176,9 @@ body.k3 #app{padding-bottom:180px}
 #k3dump.heiss{background:#B8432F; animation:ap .6s ease-in-out infinite}
 #k3pzeile{font-size:12.5px; color:var(--soft); margin-top:6px; font-variant-numeric:tabular-nums}
 .k3leg{display:flex; flex-wrap:wrap; gap:6px 12px; width:100%; margin-top:6px}
+
+#k3aufsicht{display:flex; gap:12px; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:11px; padding:6px 12px; margin-bottom:8px; cursor:pointer; min-height:44px}
+#k3aufsicht>span{font-size:12px; color:var(--soft); font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums}
+#k3aufsicht.heiss{border-color:var(--bad)} #k3aufsicht.heiss>span{color:var(--bad)}
+.k3pzu{width:100%; margin:0; padding:16px; border-radius:12px; background:var(--ink); color:var(--card)} .k3pzu b{display:block; font-size:16px; margin-bottom:4px}
+.k3aktien{display:flex; gap:3px; margin:10px 0 8px} .k3aktien i{font-style:normal; font-weight:800; font-size:12px; text-align:center; padding:8px 0; border-radius:7px; background:#C9A227; color:#1B1A17} .k3aktien i.du{background:#E4572E; color:#fff}

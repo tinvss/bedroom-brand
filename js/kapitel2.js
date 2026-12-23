@@ -44,7 +44,7 @@ function uhrWerk(){ const U=S.uhr; if(!U) return null;
 const OBERSTADT=[{n:"Boulevard", x:2.2, y:-1.5}, {n:TX.gallery, x:6.8, y:-1.5}, {n:"Promenade", x:4.5, y:-3.2}];
 const GRUNDSTUECKE=[
  {id:"mitte", n:TX.on_the_main_road, x:4.5, y:-0.9, teil:0.5,  d:TX.right_behind_the_barrier},
- {id:"west",  n:"Westseite",          x:1.5, y:-2.6, teil:0.34, d:TX.in_the_middle_of},
+ {id:"west",  n:TX.x_westseite,          x:1.5, y:-2.6, teil:0.34, d:TX.in_the_middle_of},
  {id:"rand",  n:TX.right_at_the_top,  x:8.1, y:-3.5, teil:0.2,  d:TX.the_corner_at_the}];
 const grundPreis=g=>Math.round((S.exitMoney||10000)*g.teil/100)*100;
 function kaufeGrundstueck(g){ if(S.uhr||S.money<grundPreis(g)) return;
@@ -54,7 +54,7 @@ function kaufeGrundstueck(g){ if(S.uhr||S.money<grundPreis(g)) return;
   S.sources.push({x:6.2,y:3.0,k:"sand",n:TX.sand_pit,left:1500,max:1500,trucks:0});
   S.liefer={pos:{x:HQ.x,y:HQ.y}, d:0, cargo:0, state:"laden", weg:lieferWeg(g)};   // der gepanzerte Wagen gehört dazu
   S.bandAnteil=S.bandAnteil||0;
-  once("ch2haus","Dein zweites Haus",`${TX.you_bought}${g.n}${TX.up_here_you_build}`); }
+  once("ch2haus",TX.x_zweites_haus,`${TX.you_bought}${g.n}${TX.up_here_you_build}`); }
 
 // Häuser: beliebig viele, angezeigt wird immer das aktive. Kapitel 1 hat nur Sohle.
 function haeuser(){ const a=[{id:"sohle", n:"Sohle", werk:sohleWerk}];
@@ -119,13 +119,13 @@ function boutiqueStep(){ const U=S.uhr; if(!U) return;
     U.fin[zert?best+"_s":best]--; stat('umsatz',bp); S.money+=bp; S.earned+=bp; B.verkauft=(B.verkauft||0)+1; B.umsatz=(B.umsatz||0)+bp;
     B.s[best]+=1; B.heat=B.heat||{}; B.heat[best]=(B.heat[best]||0)+(zert?0.3:1);
     stat('uhr_verkauft'); stat('uhr_'+best);
-    const ort=B.d!==undefined?S.districts[B.d]:U.ort; if(ort) pop(ort,"+"+bp.toLocaleString("de-DE"),"#1F7A55");
+    const ort=B.d!==undefined?S.districts[B.d]:U.ort; if(ort) pop(ort,"+"+bp.toLocaleString(TX.en_us),"#1F7A55");
     B.cd=fd?8:14;                                         // etwa alle vierzehn Sekunden kommt ein Käufer, im Flagship öfter
     // Läuft ein Modell gut, tauchen Replikas auf. Zertifikate halten sie klein.
     if(zert){ const meine=(U.repliken||[]).filter(r=>r.b===B&&r.m===best); if(meine.length){ const w=meine.sort((a,b)=>b.str-a.str)[0]; w.str-=RES2().serien?2.4:1.2; w.hit=S.t; } }
     if((B.heat[best]||0)>=(fd?6:12)){ B.heat[best]=0; if((U.repliken||[]).filter(r=>r.b===B).length<3){
       U.repliken.push(Object.assign({b:B,m:best,str:1.2,hit:-9}, replikaOrt(ort)));
-      once("replika","Replikas",`${TX.your_2}${UHREN[best].n}${TX.sells_so_well_that}`); } }
+      once("replika",TX.x_replikas,`${TX.your_2}${UHREN[best].n}${TX.sells_so_well_that}`); } }
   }
   U.repliken=(U.repliken||[]).filter(r=>{ r.str=Math.min(4,r.str+0.01*DT); return r.str>0.1; });
 }

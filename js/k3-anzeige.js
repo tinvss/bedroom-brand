@@ -19,7 +19,7 @@ function k3Hud(){ releaseDeferred();
   setzeWennNeu($("money"),k3Fmt(S.money)+`<u>${TX.k3_kapital}</u>`); $("money").style.color=S.money<0?"var(--bad)":"";
   setzeWennNeu($("pairs"),k3Prozent("du")+`%<u>${TX.k3_skyline}</u>`);
   setzeWennNeu($("ammo"),k3Meine().length+`<u>${TX.k3_gebaeude}</u>`);
-  k3Tipp(); k3Status(); k3Aktionen(); k3Karten();
+  k3Tipp(); k3Status(); k3ABalken(); k3Aktionen(); k3Karten();
   // Am Tab: Feuer, wenn die Blase gleich platzt, sonst die klingelnden Telefone
   const n=k3PKlingelt(), A=k3P().akt; setzeWennNeu($("k3tPar"),TX.k3_tab_parkett+(S.k3.ansicht!=="par"&&A?`<i>${k3PWarnung(A)?"🔥":"☎ "+n}</i>`:""));
   k3PumpPanel();
@@ -30,15 +30,19 @@ function k3Hud(){ releaseDeferred();
     return `<button data-rv="${k}">${k3LogoSvg(k,26)}<b>${R.n.split(" ").slice(-1)[0]}</b><span>${k3Prozent(k)}%</span></button>`; }).join(""));
   document.querySelectorAll("#k3rivalen [data-rv]").forEach(b=>b.onclick=()=>k3RivalSheet(b.dataset.rv));
 }
-// Der Melder oben: was gerade dran ist, mit "Zeig mir" auf das günstigste Haus, das du dir leisten kannst
-function k3Tipp(){ const ziel=K3_GEB.filter(b=>k3Kaufbar(b)&&k3Leistbar(b)).sort((a,b)=>k3Preis(a)-k3Preis(b))[0];
+// Der Melder oben: was gerade dran ist, mit "Zeig mir" auf das günstigste Haus, das du dir leisten kannst, oder im Finale auf den Turm
+const k3TippZiel=()=>k3F().offen&&!k3FFertig()?k3Geb("goldhorn"):K3_GEB.filter(b=>k3Kaufbar(b)&&k3Leistbar(b)).sort((a,b)=>k3Preis(a)-k3Preis(b))[0];
+function k3Tipp(){ const ziel=k3TippZiel(), finale=!!ziel&&ziel.typ==="turm";
   const h = !k3Meine().length ? TX.k3_tipp_start
+    : k3A().v>=75 ? TX.k3_tipp_aufsicht
     : k3Hype()<25 ? TX.k3_tipp_hype
+    : finale ? TX.k3_tipp_finale(k3FProzent())
     : ziel ? TX.k3_tipp_ziel(ziel.n)
     : TX.k3_tipp_sparen;
   const html=tipKurz(h,false)+(ziel&&k3Meine().length?`<div class="knopfzeile"><button id="k3zeig">${TX.k3_zeig}</button></div>`:"");
   if($("tip").dataset.h!==html){ $("tip").dataset.h=html; $("tip").innerHTML=html;
-    const z=$("k3zeig"); if(z) z.onclick=e=>{ e.stopPropagation(); const b=K3_GEB.filter(b=>k3Kaufbar(b)&&k3Leistbar(b)).sort((a,b)=>k3Preis(a)-k3Preis(b))[0]; if(!b) return;
+    const z=$("k3zeig"); if(z) z.onclick=e=>{ e.stopPropagation(); if(k3A().v>=75){ k3ASheet(); return; } const b=k3TippZiel(); if(!b) return;
+      if(S.k3.ansicht==="par") k3Ansicht("sky");
       k3Fahre(b.x+b.w/2-k3Sicht()/2,0.8); setTimeout(()=>k3GebSheet(b.id),850); }; } }
 // Hype und Einnahmen über der Skyline. Einmal gebaut, danach ändern sich nur Breite und Zahlen.
 function k3Status(){ const el=$("k3status");
@@ -102,8 +106,9 @@ function k3GebSheet(id){ reopen=()=>k3GebSheet(id); const b=k3Geb(id), G=S.k3.g[
     if(b.typ==="werbung"){ const cd=k3Cooldown(S.k3.kampagneT,K3_KAMPAGNE_CD,k3Anz("werbung")); h+=`<div class="opt ${cd?"off":""}" ${cd?"":`data-kamp="1"`}><div><b>${TX.k3_akt_kampagne}</b><span>${cd?TX.k3_noch_s(cd):TX.k3_akt_kampagne_s}</span></div><em></em></div>`; }
     if(b.typ==="zeitung") h+=`<div class="opt" data-zeit="1"><div><b>${TX.k3_akt_schlagzeile}</b><span>${TX.k3_akt_schlagzeile_s}</span></div><em>›</em></div>`;
     if(b.typ==="bank") h+=`<div class="opt" data-kred="1"><div><b>${TX.k3_akt_kredit}</b><span>${TX.k3_frei_betrag(k3Fmt(k3KreditFrei()))}</span></div><em>›</em></div>`;
-    h+=`<div class="opt" data-verk="1"><div><b>${TX.k3_verkaufen_80}</b><span>${TX.k3_verkaufen_d}</span></div><em>${k3Fmt(G.wert*0.8)}</em></div>`; }
-  else if(b.typ==="turm") h+=`<p><b>${TX.k3_wert}</b> ${k3Fmt(G.wert)}</p><p style="color:var(--bad);font-weight:700">${TX.k3_turm_nicht}</p>`;
+    if(b.typ==="turm") h+=`<div class="opt" data-bil="1"><div><b>${TX.k3_f_bilanz_titel}</b><span>${TX.k3_f_bilanz_s}</span></div><em>›</em></div>`;
+    else h+=`<div class="opt" data-verk="1"><div><b>${TX.k3_verkaufen_80}</b><span>${TX.k3_verkaufen_d}</span></div><em>${k3Fmt(G.wert*0.8)}</em></div>`; }
+  else if(b.typ==="turm"&&!(S.k3.auktion&&S.k3.auktion.id===id)) h+=k3FTurmHtml();
   else if(o&&k3Gesperrt(b)) h+=`<p><b>${TX.k3_wert}</b> ${k3Fmt(G.wert)}</p><p style="color:var(--bad);font-weight:700">${TX.k3_gesperrt(K3_RIVALEN[o].n.split(" ").slice(-1)[0],Math.ceil(G.sperreT-S.t))}</p>`;
   else if(S.k3.auktion&&S.k3.auktion.id===id){ const A=S.k3.auktion, p=k3Schritt(A.preis), ok=A.fuehrt!=="du"&&S.money+k3KreditFrei()>=p;
     h+=`<p><b>${TX.k3_wert}</b> ${k3Fmt(G.wert)}</p><p style="color:var(--bad);font-weight:700">${TX.k3_auktion_laeuft}</p>
@@ -120,7 +125,10 @@ function k3GebSheet(id){ reopen=()=>k3GebSheet(id); const b=k3Geb(id), G=S.k3.g[
     if(q("[data-verk]")) q("[data-verk]").onclick=()=>{ k3Verkaufen(id); $("sheet").innerHTML=""; reopen=null; hud(); };
     if(q("[data-kamp]")) q("[data-kamp]").onclick=()=>{ k3Kampagne(); $("sheet").innerHTML=""; reopen=null; hud(); };
     if(q("[data-zeit]")) q("[data-zeit]").onclick=()=>k3ZeitungSheet();
-    if(q("[data-kred]")) q("[data-kred]").onclick=()=>k3KreditSheet(); }); }
+    if(q("[data-kred]")) q("[data-kred]").onclick=()=>k3KreditSheet();
+    if(q("[data-paket]")) q("[data-paket]").onclick=()=>{ if(k3FKaufen()){ $("sheet").innerHTML=""; reopen=null; hud(); } };
+    if(q("[data-bil]")) q("[data-bil]").onclick=()=>{ $("sheet").innerHTML=""; reopen=null; k3FBilanz(false); };
+    document.querySelectorAll("#sheet [data-zg]").forEach(el=>el.onclick=()=>{ const z=k3Geb(el.dataset.zg); k3Fahre(z.x+z.w/2-k3Sicht()/2,0.9); k3GebSheet(z.id); }); }); }
 
 function k3ZeitungSheet(){ reopen=k3ZeitungSheet; const cd=k3Cooldown(S.k3.zeitungT,K3_SCHLAGZEILE_CD,k3Anz("zeitung"));
   openSheet(`<h3>${TX.k3_akt_schlagzeile}</h3><p>${TX.k3_schlagzeile_d}</p>${cd?`<p style="color:var(--bad);font-weight:700">${TX.k3_noch_s(cd)}</p>`:""}
@@ -141,8 +149,9 @@ function k3RivalSheet(k){ reopen=()=>k3RivalSheet(k); const R=K3_RIVALEN[k], sei
     ${seine.map(b=>`<div class="opt" data-zg="${b.id}"><div><b>${b.n}</b><span>${K3_TYPEN[b.typ].n}</span></div><em>${k3Fmt(S.k3.g[b.id].wert)}</em></div>`).join("")}`,
     ()=>document.querySelectorAll("[data-zg]").forEach(el=>el.onclick=()=>{ const b=k3Geb(el.dataset.zg); $("sheet").innerHTML=""; reopen=null; k3Fahre(b.x+b.w/2-k3Sicht()/2,0.9); })); }
 
-// Karten unten am Rand: Bieterkampf und Angriff. Die Knöpfe bleiben stehen, nur Zahlen und Sekunden ändern sich.
+// Karten unten am Rand: Aufsicht, Bieterkampf und Angriff. Die Knöpfe bleiben stehen, nur Zahlen und Sekunden ändern sich.
 function k3Karten(){ const el=$("k3karten"), K=S.k3, A=K.auktion, X=K.angriff, teile=[], werte=[];
+  if(k3AKlopft()){ teile.push(k3AKarte()); werte.push(TX.k3_a_karte_s(Math.max(0,Math.ceil(k3A().klopf.ende-S.t)))); }
   if(X){ const b=k3Geb(X.id), R=K3_RIVALEN[X.rival], c=k3AbwehrPreis(b), ok=S.money>=c, an=k3AnwaltBereit();
     teile.push(`<div class="k3karte bad" data-geh="${X.id}">${k3LogoSvg(X.rival,34)}<div class="txt"><b>${TX.k3_k_angriff(R.n.split(" ").slice(-1)[0],b.n)}</b><span data-w="${werte.length}"></span></div>
       <div class="kn"><button data-abw="1" ${ok?"":"disabled"}>${TX.k3_k_abwehren(k3Fmt(c))}</button>${k3Anz("kanzlei")?`<button data-anw="1" ${an?"":"disabled"}>${TX.k3_akt_anwaelte}</button>`:""}</div></div>`);
@@ -156,6 +165,8 @@ function k3Karten(){ const el=$("k3karten"), K=S.k3, A=K.auktion, X=K.angriff, t
     const q=s=>el.querySelector(s);
     if(q("[data-abw]")) q("[data-abw]").onclick=e=>{ e.stopPropagation(); k3Abwehren(); hud(); };
     if(q("[data-anw]")) q("[data-anw]").onclick=e=>{ e.stopPropagation(); k3Anwaelte(); hud(); };
+    if(q("[data-azahl]")) q("[data-azahl]").onclick=e=>{ e.stopPropagation(); k3AZahlen(); hud(); };
+    if(q("[data-aanw]")) q("[data-aanw]").onclick=e=>{ e.stopPropagation(); k3AAnwaelte(); hud(); };
     if(q("[data-bt]")) q("[data-bt]").onclick=e=>{ e.stopPropagation(); k3Bieten(); hud(); };
     el.querySelectorAll("[data-geh]").forEach(k=>k.onclick=()=>{ const b=k3Geb(k.dataset.geh); k3Fahre(b.x+b.w/2-k3Sicht()/2,0.7); }); }
   el.querySelectorAll("[data-w]").forEach(sp=>{ const t=werte[+sp.dataset.w]; if(sp.textContent!==t) sp.textContent=t; }); }
@@ -163,6 +174,7 @@ function k3Karten(){ const el=$("k3karten"), K=S.k3, A=K.auktion, X=K.angriff, t
 // Unter dem Parkett: ohne Aktie die drei Angebote mit Einsätzen, mit Aktie der große Verkaufen-Knopf
 function k3PumpPanel(){ const el=$("k3parinfo"), P=k3P(), A=P.akt; let key, html;
   if(A){ key="akt"; html=`<div class="k3pump"><button id="k3dump"><b>${TX.k3_p_verkaufen}</b><span id="k3dumpw"></span></button><div id="k3pzeile"></div></div><div class="k3leg">${TX.k3_p_legende}</div>`; }
+  else if(k3AZu()||k3AKlopft()){ key=k3AZu()?"zu":"klopf"; html=`<p class="k3pzu"><b>${k3AZu()?TX.k3_a_zu_titel:TX.k3_a_karte}</b><span id="k3pzu"></span></p>`; }
   else { html=`<p class="k3pwaehl">${TX.k3_p_waehl}</p>`+P.angebote.map((O,i)=>{ const st=[0,1,2].map(k=>k3PEinsatz(O.br,k));
       return `<div class="k3akt"><div class="kopf">${k3BrSvg(O.br,20)}<div><b>${O.name}</b><span>${TX["k3_temp_"+O.temp]} · ${TX["k3_br_"+O.br]} ×${k3Dez(k3BranchenFaktor(O.br),1)}${k3Insider(O.br)?` · <em>${TX.k3_p_insider}</em>`:""}</span></div></div>
         <div class="ein">${st.map((e,k)=>`<button data-ein="${i}:${k}" ${S.money>=e?"":"disabled"}>${k3Fmt(e)}</button>`).join("")}</div></div>`; }).join("");
@@ -170,6 +182,7 @@ function k3PumpPanel(){ const el=$("k3parinfo"), P=k3P(), A=P.akt; let key, html
   if(el.dataset.h!==key){ el.dataset.h=key; el.innerHTML=html;
     const d=$("k3dump"); if(d) d.onclick=()=>{ k3PVerkaufen(); hud(); };
     el.querySelectorAll("[data-ein]").forEach(b=>b.onclick=()=>{ const [i,k]=b.dataset.ein.split(":").map(Number); if(k3PEinsteigen(i,k)) hud(); }); }
+  if($("k3pzu")){ const zu=k3AZu()?TX.k3_a_zu(k3AZu()):TX.k3_a_zu_klopft; if($("k3pzu").textContent!==zu) $("k3pzu").textContent=zu; }
   if(A){ const d=Math.round(A.einsatz*(A.kurs-1)), w=TX.k3_p_dumpwert(k3Fmt(A.einsatz*A.kurs),(d>=0?"+":"−")+k3Fmt(Math.abs(d))); if($("k3dumpw").textContent!==w) $("k3dumpw").textContent=w;
     const z=TX.k3_p_zeile(A.name,k3Fmt(A.einsatz),Math.round(A.hitze*100)); if($("k3pzeile").textContent!==z) $("k3pzeile").textContent=z;
     $("k3dump").classList.toggle("heiss",k3PWarnung(A)); } }

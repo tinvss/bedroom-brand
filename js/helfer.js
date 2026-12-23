@@ -1,5 +1,7 @@
 // Formeln und kleine Helfer: Wege, Preise, Kosten, Statistik
 /* ================= Helfer ================= */
+// Viertel heißen im Spielstand immer deutsch, angezeigt werden sie in der Sprache der Seite
+const viertelName=n=>TX.x_viertel[n]||n;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const ROADY=[2.6,5.3,7.9,10.2,12.5];
 const pathOf=src=>{ const r=ROADY.reduce((a,b)=>Math.abs(b-src.y)<Math.abs(a-src.y)?b:a);
@@ -44,7 +46,7 @@ function beuteRein(n,L){ if(!L) return; const b=n.beute=n.beute||{money:0,leder:
   if(L.money) b.money+=L.money; if(L.k) b[L.k]=(b[L.k]||0)+L.n; if(L.ammo) b.ammo+=L.ammo; if(L.fin) b.fin[L.fin]=(b.fin[L.fin]||0)+1; if(L.uhr) b.uhren=(b.uhren||0)+1; }
 function beuteWert(n){ const b=n.beute; if(!b) return 0; return Math.round(b.money+ (b.leder+b.gummi+b.metall)*8 + b.ammo*4 + Object.values(b.fin).reduce((a,c)=>a+c,0)*40); }
 function beuteText(n){ const b=n.beute; if(!b||!beuteWert(n)) return ""; const t=[];
-  if(b.money) t.push(Math.round(b.money)+TX.money); for(const k of ["leder","gummi","metall"]) if(b[k]) t.push(b[k]+" "+k[0].toUpperCase()+k.slice(1));
+  if(b.money) t.push(Math.round(b.money)+TX.money); for(const k of ["leder","gummi","metall"]) if(b[k]) t.push(b[k]+" "+{leder:TX.leather,gummi:TX.rubber,metall:TX.metal}[k]);
   if(b.uhren) t.push(b.uhren+TX.watches); if(b.band) t.push(b.band+TX.straps); if(b.ammo) t.push(b.ammo+TX.gear); const sch=Object.values(b.fin).reduce((a,c)=>a+c,0); if(sch) t.push(sch+TX.pairs_of_shoes);
   return t.join(", "); }
 // Ausgehobenes Versteck gibt alles zurück

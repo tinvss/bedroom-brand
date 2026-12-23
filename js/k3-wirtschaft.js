@@ -9,7 +9,9 @@ const k3Hype=()=>S.k3.hype===undefined?50:S.k3.hype;
 const k3HypeFaktor=()=>0.5+k3Hype()/100;
 // Jede Kanzlei findet eine Lücke mehr im Vertrag: der Aufschlag für Übernahmen sinkt
 // Je mehr dir gehört, desto teurer wird jeder Rest: die anderen wissen, was du vorhast
-const k3Macht=()=>1+k3Anteil("du")*2.5;
+// Der Turm am Ende zählt nicht mit, sonst wäre der Rest der Stadt danach unbezahlbar
+const k3Gewicht=()=>k3Anteil("du")-(S.k3.g.goldhorn.o==="du"?S.k3.g.goldhorn.wert/k3Gesamt():0);
+const k3Macht=()=>1+k3Gewicht()*2.5;
 const k3Aufschlag=()=>Math.max(1.2,K3_AUFSCHLAG-0.15*k3Anz("kanzlei"))*k3Macht();
 const k3Skandal=o=>!!(o&&o!=="du"&&S.k3.skandal&&S.k3.skandal[o]>S.t);
 const k3Gesperrt=b=>(S.k3.g[b.id].sperreT||0)>S.t;
@@ -34,16 +36,19 @@ let k3Pops=[];
 function k3Pop(b,text,farbe){ k3Pops.push({x:b.x+b.w/2, y:K3_GY-b.h-70, text, farbe, t0:animT}); if(k3Pops.length>40) k3Pops.shift(); }
 
 function k3Hoch(n){ S.k3.hype=Math.max(0,Math.min(100,k3Hype()+n)); }
+// Bezahlen: was in der Kasse fehlt, leiht die eigene Bank, mit einem Zehntel obendrauf
+function k3Zahlen(p){ if(S.money+k3KreditFrei()<p) return false;
+  if(S.money<p){ const k=p-Math.max(0,Math.round(S.money)); S.k3.schuld=(S.k3.schuld||0)+Math.round(k*1.1); S.money+=k; }
+  S.money-=p; return true; }
 // preis: was ein Bieterkampf am Ende gekostet hat, sonst der normale Preis
 function k3Kaufen(id,preis){ const b=k3Geb(id), G=S.k3.g[id], p=preis||k3Preis(b), vorher=G.o;
-  if(!k3Kaufbar(b)||S.money+k3KreditFrei()<p) return false;
-  if(S.money<p){ const k=p-Math.max(0,Math.round(S.money)); S.k3.schuld=(S.k3.schuld||0)+Math.round(k*1.1); S.money+=k; }
-  S.money-=p; G.o="du"; G.kaufT=S.t; G.zahlT=S.t; G.topf=0; S.k3.kaeufe=(S.k3.kaeufe||0)+1;
+  if(!k3Kaufbar(b)||!k3Zahlen(p)) return false;
+  G.o="du"; G.kaufT=S.t; G.zahlT=S.t; G.topf=0; S.k3.kaeufe=(S.k3.kaeufe||0)+1;
   k3Hoch((vorher?18:12)+Math.min(10,4*p/S.k3.budget));
   k3Pop(b,vorher?TX.k3_pop_uebernommen:TX.k3_pop_gekauft,"#F2B441");
   if(K3_TYPEN[b.typ].waffe) once("k3w_"+b.typ,K3_TYPEN[b.typ].n,TX["k3_waffe_"+b.typ]);
   return true; }
-function k3Verkaufen(id){ const b=k3Geb(id), G=S.k3.g[id]; if(G.o!=="du") return;
+function k3Verkaufen(id){ const b=k3Geb(id), G=S.k3.g[id]; if(G.o!=="du"||b.typ==="turm") return;
   G.o=null; G.kaufT=S.t; S.money+=Math.round(G.wert*0.8); k3Hoch(-8); k3Pop(b,TX.k3_pop_verkauft,"#FBF8F2"); }
 function k3Tilgen(){ const n=Math.min(Math.max(0,Math.floor(S.money)),S.k3.schuld||0); S.money-=n; S.k3.schuld-=n; }
 
@@ -51,7 +56,7 @@ function k3Tilgen(){ const n=Math.min(Math.max(0,Math.floor(S.money)),S.k3.schul
 function k3Kampagne(){ const n=k3Anz("werbung"); if(!n||k3Cooldown(S.k3.kampagneT,K3_KAMPAGNE_CD,n)>0) return;
   S.k3.kampagneT=S.t; k3Hoch(30); const b=k3Meine().find(x=>x.typ==="werbung"); if(b) k3Pop(b,TX.k3_pop_kampagne,"#F2B441"); }
 function k3Schlagzeile(o){ const n=k3Anz("zeitung"); if(!n||!K3_RIVALEN[o]||k3Cooldown(S.k3.zeitungT,K3_SCHLAGZEILE_CD,n)>0) return;
-  S.k3.zeitungT=S.t; S.k3.skandal=S.k3.skandal||{}; S.k3.skandal[o]=S.t+K3_SKANDAL;
+  S.k3.zeitungT=S.t; S.k3.skandal=S.k3.skandal||{}; S.k3.skandal[o]=S.t+K3_SKANDAL; k3AVerdacht(K3A_QUELLEN.schlagzeile);
   K3_GEB.filter(b=>S.k3.g[b.id].o===o).forEach(b=>k3Pop(b,TX.k3_pop_skandal,"#FF6B5B")); }
 
 function k3Step(){ const K=S.k3; if(K.hype===undefined) K.hype=50;
@@ -67,7 +72,7 @@ function k3Step(){ const K=S.k3; if(K.hype===undefined) K.hype=50;
       S.money+=n; S.earned+=n; stat('k3_ein',n); k3Pop(b,"+"+k3Fmt(n),"#7CE0A6"); } }
   k3RivalenStep();
   // Das Parkett läuft ab der Ankunft. Telefone klingeln nur, solange du eine Aktie hältst.
-  if(K.seen.ankunft) k3PStep(); }
+  if(K.seen.ankunft){ k3PStep(); k3AStep(); k3FStep(); } }
 
 // Das kleine Tutorial nach der Ankunft: ein Haus kaufen, Logo, Hype, Waffen
 function k3Tutorial(){ if(S.k3.seen.tut) return; S.k3.seen.tut=true; tutOn=true; tutI=TUT.length; tutQ=[];

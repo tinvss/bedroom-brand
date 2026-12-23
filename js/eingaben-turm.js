@@ -42,7 +42,7 @@ function openSlot(f,i){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;   //
     for(const [k,M] of Object.entries(W.mach)){
       const grossZu=M.gross&&!werkstattKaufbar(), preis=machPreis(W,k);
       const locked=(M.factory&&!S.factory)||(k==="lab"&&W.floors.length<3)||grossZu, ok=!locked&&S.money>=preis;
-      h+=`<div class="opt ${ok?"":"off"}" ${ok?`data-b="${k}"`:""}><div style="display:flex;gap:10px;align-items:center">${machIcon(k)}<div><b>${M.n}</b><span>${grossZu?werkstattGrund():locked?(k==="lab"&&S.factory?MACH_LOCK.lab:"Erst ab "+FACTORY_AT+" verkauften Paaren"):M.d}</span></div></div><em>${preis}</em></div>`; }
+      h+=`<div class="opt ${ok?"":"off"}" ${ok?`data-b="${k}"`:""}><div style="display:flex;gap:10px;align-items:center">${machIcon(k)}<div><b>${M.n}</b><span>${grossZu?werkstattGrund():locked?(k==="lab"&&S.factory?MACH_LOCK.lab:TX.x_erst_ab+FACTORY_AT+TX.x_verkauften_paaren):M.d}</span></div></div><em>${preis}</em></div>`; }
     openSheet(h,()=>document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const k=b.dataset.b; S.money-=machPreis(W,k);
       W.floors[f].slots[i]={t:k,buf:{},busy:false,p:0,model:Object.keys(W.models)[0],lvl:0,born:S.t};
       if(k==="werkstatt") meisterStart();   // der Raum steht, der Auftrag liegt darin
@@ -67,7 +67,7 @@ function openSlot(f,i){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;   //
   h+=`${TX.made}${m.made||0}</b>${bufTxt?TX.in_buffer+bufTxt:TX.buffer_empty}${m.prio?TX.has_priority:""}</p>`;
   if(M.t&&M.t.length>1){ const nx=(m.lvl||0)+1, c=(M.up||[0,60,300])[nx];
     if(nx<M.t.length){ const ok=S.money>=c; h+=`<div class="opt ${ok?"":"off"}" ${ok?'data-tr="1"':""}><div><b>${m.t==="bench"?TX.train:TX.upgrade}${TX.then_needs}${M.t[nx]}${TX.ticks_per_piece_instead}${M.t[m.lvl||0]}${TX.takte_pro_stck}${c}</em></div>`; }
-    else h+=`<p><b>${m.t==="bench"?"Voll ausgebildet.":"Voll ausgebaut."}</b></p>`; }
+    else h+=`<p><b>${m.t==="bench"?TX.x_voll_ausgebildet:TX.x_voll_ausgebaut}</b></p>`; }
   // Modellwahl bei jeder Maschine, die nach Modell baut: Montage in Sohle, Endmontage in der Manufaktur
   if(W.mach[m.t].need==="modell") for(const [k,Mo] of Object.entries(W.models)){ const ok=W.open?W.open[k]:S.open[k];
     const braucht=Object.entries(Mo.need).map(([t,n])=>n+" "+teilName(t,n)).join(", ");
@@ -98,9 +98,9 @@ function openIntake(f){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;
   const rawUsers=W.floors.slice(f,nextI).some(F=>F.slots.some(m=>m&&["bench","cut","press","equip"].includes(m.t)));
   const lvl=(W.intakeLvl||{})[f]||0, upC=[350,900][lvl]||0;
   openSheet(`${TX.goods_intake}${has?TX.level+(lvl+1):TX.build}</h3><p>${has?TX.this_is_where_material+(lvl===0?TX.one_part_every_two:lvl===1?TX.one_part_per_tick:TX.two_parts_per_tick)+(f>0||lvl>0?TX.straight_into_the_machine:TX.at_the_start_of)+TX.it_supplies_this_floor:TX.so_far_all_material}${TX.important_an_intake_only}${rawUsers?"":`${TX.nothing_here_needs_raw}`}
-    ${has?"":`<div class="opt ${ok?"":"off"}" ${ok?'data-go="1"':""}><div><b>Annahme einbauen</b><span></span></div><em>${c}</em></div>`}
-    ${has&&lvl<2?`<div class="opt ${S.money>=upC?"":"off"}" ${S.money>=upC?'data-up="1"':""}><div><b>Annahme ausbauen</b><span>${lvl===0?(f===0?TX.delivers_twice_as_often:"Liefert doppelt so oft."):TX.delivers_twice_as_fast}</span></div><em>${upC}</em></div>`:""}
-    ${has&&lvl>=2?`<p><b>Voll ausgebaut.</b></p>`:""}`,
+    ${has?"":`<div class="opt ${ok?"":"off"}" ${ok?'data-go="1"':""}><div><b>${TX.x_annahme_ein}</b><span></span></div><em>${c}</em></div>`}
+    ${has&&lvl<2?`<div class="opt ${S.money>=upC?"":"off"}" ${S.money>=upC?'data-up="1"':""}><div><b>${TX.x_annahme_aus}</b><span>${lvl===0?(f===0?TX.delivers_twice_as_often:TX.x_doppelt_so_oft):TX.delivers_twice_as_fast}</span></div><em>${upC}</em></div>`:""}
+    ${has&&lvl>=2?`<p><b>${TX.x_voll_ausgebaut}</b></p>`:""}`,
     ()=>{ const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=c; W.intakes.push(f); $("sheet").innerHTML=""; };
       const u=document.querySelector("[data-up]"); if(u) u.onclick=()=>{ S.money-=upC; W.intakeLvl[f]=lvl+1; $("sheet").innerHTML=""; }; });
 }

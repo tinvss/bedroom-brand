@@ -17,7 +17,7 @@ function alarmCheck(){ releaseDeferred(); marketHint(); fwHint(); shopHint(); in
   if(tutOn&&tutQ.length){ $("alarm").style.display="none"; return; }
   const what = near>=2 ? `${near}${TX.thieves_close_to_your}` : TX.something_is_being_raided;
   const al=$("alarm");
-  if(al.dataset.what!==what){ al.dataset.what=what; al.innerHTML=`<div class="ab"><div><b>Alarm</b><br><span>${what}${TX.to_the_city}`; }
+  if(al.dataset.what!==what){ al.dataset.what=what; al.innerHTML=`<div class="ab"><div><b>${TX.x_alarm}</b><br><span>${what}${TX.to_the_city}`; }
   al.style.display="block"; al.onclick=()=>switchView("stadt");
 }
 
@@ -34,20 +34,20 @@ function uhrSheet(k){ reopen=()=>uhrSheet(k); const M=UHREN[k], U=S.uhr, W=uhrWe
   let h=`<h3>${M.n}${TX.a_watch_is_built}`;
   h+=zeile(TX.metal,"giess",TX.a_case,hat("giess"));
   h+=zeile("Sand","ofen","Glas",hat("ofen"));
-  h+=zeile(TX.metal,"fein","ein Zahnrad, drei davon je Uhrwerk",hat("fein"));
-  h+=zeile(TX.three_gears,"werk","ein Uhrwerk",hat("werk"));
+  h+=zeile(TX.metal,"fein",TX.x_ein_zahnrad,hat("fein"));
+  h+=zeile(TX.three_gears,"werk",TX.x_ein_uhrwerk,hat("werk"));
   h+=`${TX.leather_strap_cut_for}${U.lager.band>0?"var(--money)":"var(--bad)"}">${U.lager.band}${TX.here_2}`;
   h+=zeile(TX.case_glass_movement_and_2,"endm",TX.a+M.n,hat("endm"));
   if(!U.open[k]) h+=`<div class="opt ${S.money>=M.unlock?"":"off"}" ${S.money>=M.unlock?'data-ue="1"':""}${TX.design_the}${M.n}${TX.one_off_after_that}${M.unlock}</em></div>`;
   else { const laeuft=W.floors.some(F=>F.slots.some(m=>m&&m.t==="endm"&&m.model===k));
-    h+= laeuft?`<p style="color:var(--money);font-weight:700">Eine Endmontage baut gerade ${M.n}.</p>`
+    h+= laeuft?`<p style="color:var(--money);font-weight:700">${TX.x_endmontage}${M.n}.</p>`
              : `${TX.no_final_assembly_is}${M.n}${TX.tap_one_and_switch}`; }
   openSheet(h,()=>{ const e=document.querySelector("[data-ue]"); if(e) e.onclick=()=>{ if(S.money<M.unlock) return; S.money-=M.unlock; U.open[k]=true; uhrSheet(k); }; });
 }
 function modellSheet(k){ reopen=()=>modellSheet(k); const M=MODELS[k];
   const laufen=S.floors.reduce((a,F)=>a+F.slots.filter(m=>m&&m.t==="asm"&&m.model===k).length,0);
   const andere=findM(m=>m.t==="asm"&&m.model!==k);
-  const braucht=Object.entries(M.need).map(([t,n])=>n+" "+(t==="schaft"?TX.upper:"Sohle")).join(TX.and);
+  const braucht=Object.entries(M.need).map(([t,n])=>n+" "+(t==="schaft"?TX.upper:TX.x_sohle_teil)).join(TX.and);
   let h=`<h3>${M.n}</h3>`;
   if(!S.open[k]) h+=`${TX.not_designed_yet_designing}${M.unlock}${TX.after_that_you_can}${S.factory&&S.money>=M.unlock?"":"off"}" ${S.factory&&S.money>=M.unlock?'data-ent="1"':""}${TX.design_one_off}${M.unlock}</em></div>`;
   else { h+=`${TX.sells_for_about}${Math.round(S.districts.filter(d=>d.shop).reduce((a,d)=>a+priceIn(d,k),0)/Math.max(1,S.districts.filter(d=>d.shop).length))}${TX.needs_2}${braucht}${TX.per_pair}`;
@@ -67,7 +67,7 @@ function overview(){
   for(const k of ["leder","gummi","metall"]){ const a=perMin("in_"+k), b=perMin("use_"+k), n=k[0].toUpperCase()+k.slice(1);
     const trs=S.trucks.filter(t=>S.sources[t.src].k===k).length;
     const warn = b>a&&S.lager[k]<8 ? `${TX.not_enough}${n}${TX.more_trucks_to_the}${k==="leder"?TX.tannery_2:k==="gummi"?TX.rubber_plant_2:TX.metal_yard_2}.` : S.lager[k]>=S.lagerCap&&trs ? `${TX.bay_full_trucks_waiting}` : "";
-    if(a||b||trs) h+=row(n+` <span style="font-weight:600">· ${trs}${TX.trucks}`,a,b,TX.coming_in,"wird verbraucht",warn); }
+    if(a||b||trs) h+=row(n+` <span style="font-weight:600">· ${trs}${TX.trucks}`,a,b,TX.coming_in,TX.x_verbraucht,warn); }
   const shoes=perMin("mk_schuh"), sold=perMin("sold"), fin=Object.values(S.fin).reduce((x,y)=>x+y,0);
   h+=row(TX.shoes,shoes,sold,TX.made_2,TX.sold, fin>12?TX.your_shops_can_t:"");
   const made=perMin("mk_equip")*10, used=perMin("ammoUse"), out=perMin("ammoOut"), eq=S.floors.reduce((a,F)=>a+F.slots.filter(m=>m&&m.t==="equip").length,0);
@@ -78,7 +78,7 @@ function overview(){
   if(S.uhr){ const geb=perMin("uhr_gebaut"), verk=perMin("uhr_verkauft"), lager=Object.values(S.uhr.fin).reduce((a,b)=>a+b,0);
     h+=row(`${TX.watches_3}${(S.uhr.boutiquen||[]).length+1}${TX.boutiques}`,geb,verk,TX.made_2,TX.sold,
       lager>8?TX.your_boutiques_can_t:"");
-    h+=row(TX.leather_straps,perMin("band_hoch"),perMin("band_weg"),TX.arriving_up_top,"werden verbraucht",
+    h+=row(TX.leather_straps,perMin("band_hoch"),perMin("band_weg"),TX.arriving_up_top,TX.x_verbraucht_pl,
       S.uhr.lager.band<2?TX.without_straps_final_assembly:""); }
   h+=`${TX.supplies_to_your_posts}${out}${TX.per_minute_in_the}${S.ammo}${TX.of_2}${S.ammoCap}.</p>`;
   h+=`<p style="margin-top:10px">${speicherGeht===false?TX.this_browser_saves_nothing:TX.your_game_is_saved}${TX.new_game_starts_over}`;
@@ -146,7 +146,7 @@ function hud(){
   document.querySelectorAll("#market [data-mk]").forEach(el=>el.onclick=()=>modellSheet(el.dataset.mk));
   const noEquip=!S.floors.some(F=>F.slots.some(m=>m&&m.t==="equip"));
   const melder=stockung();
-  const tipHtml = melder ? melder.t+` <button id="tipGo">Zeig mir wo</button>` :
+  const tipHtml = melder ? melder.t+` <button id="tipGo">${TX.x_zeig_wo}</button>` :
     moving ? `${TX.where_to_tap_another}`
     : !S.factory && S.sold<3 ? `${TX.you_start_in_your}`
     : !S.factory && !S.floors[0].slots.some(Boolean) ? `${TX.sewing_takes_time_tap}`
@@ -161,7 +161,7 @@ function hud(){
   melderZiel = melder && melder.zeig ? melder.zeig : null;
   $("fleet").classList.toggle("zeig", !!(melderZiel&&melderZiel.art==="fuhrpark"));
   document.querySelectorAll("#haeuser [data-haus]").forEach(b=>b.classList.toggle("zeig", !!(melderZiel&&melderZiel.art==="haus"&&melderZiel.id===b.dataset.haus)));
-  const tipKurzHtml=tipKurz(tipHtml.replace(/ <button id="tipGo">Zeig mir wo<\/button>/,""), !!melder);
+  const tipKurzHtml=tipKurz(tipHtml.replace(/ <button id="tipGo">[^<]*<\/button>/,""), !!melder);
   if($("tip").dataset.h!==tipKurzHtml){ $("tip").dataset.h=tipKurzHtml; $("tip").innerHTML=tipKurzHtml; $("tip").classList.remove("auf");
     $("tip").classList.toggle("knopf", !!melder);
     const g=$("tipGo"); if(g&&melder) g.onclick=e=>{ e.stopPropagation(); melder.go(); }; }
@@ -174,7 +174,7 @@ function tipKurz(html,mitKnopf){
   const teile=html.split(/(?<=\.(?:<\/b>)?)\s+/);
   const ersterSatz=teile.shift()||html, rest=teile.join(" ");
   return `<span class="kurz">${ersterSatz}</span>${rest?`<span class="rest">${rest}</span>`:""}`
-    +(mitKnopf?`<div class="knopfzeile"><button id="tipGo">Zeig mir wo</button></div>`:"");
+    +(mitKnopf?`<div class="knopfzeile"><button id="tipGo">${TX.x_zeig_wo}</button></div>`:"");
 }
 // Der Melder: sucht die erste Ursache, die gerade bremst, und liefert Text und Ziel für "Zeig mir wo"
 function stockung(){
@@ -223,9 +223,9 @@ function stockung(){
           go:()=>{ switchView("turm"); const i=F.slots.findIndex(m=>m&&(m.blockT||0)>40); guide({tower:()=>[f,i]},TX.this_machine_can_t); }}; } }
   // 4c. Eine Bande sitzt neben einem deiner Läden. Der verkauft nichts, und das sieht man sonst nirgends.
   { const d=S.districts.find(x=>x.shop&&x.nest!==undefined&&S.nests[x.nest]&&S.nests[x.nest].alive);
-    if(d) return {t:`${TX.your_shop_in}${d.n}${TX.is_shut_a_gang}`,
+    if(d) return {t:`${TX.your_shop_in}${viertelName(d.n)}${TX.is_shut_a_gang}`,
       zeig:{art:"stadt", ziel:S.nests[d.nest], text:TX.hideout_2},
-      go:()=>{ switchView("stadt"); guideCity(S.nests[d.nest],`${TX.this_hideout_keeps_your}${d.n}${TX.shut_a_raid_clears}`); }}; }
+      go:()=>{ switchView("stadt"); guideCity(S.nests[d.nest],`${TX.this_hideout_keeps_your}${viertelName(d.n)}${TX.shut_a_raid_clears}`); }}; }
   // 5. Schuhe stapeln sich, ein Laden fehlt
   { const fin=Object.values(S.fin).reduce((a,b)=>a+b,0), her=perMin("mk_schuh"), verk=perMin("sold");
     const frei=S.districts.find(d=>!d.shop&&d.nest===undefined&&d.n!=="Zuhause");
@@ -265,7 +265,7 @@ function stockung(){
 // Der Melder für die Manufaktur: sagt, welches Glied der Kette fehlt
 function stockungUhren(){ const W=aktivesWerk(), U=S.uhr;
   const hat=t=>W.floors.some(F=>F.slots.some(m=>m&&m.t===t));
-  const namen={metall:TX.metal,sand:"Sand",band:TX.leather_straps,gehaeuse:TX.cases,glas:"Glas",zahnrad:TX.gears,uhrwerk:"Uhrwerke"};
+  const namen={metall:TX.metal,sand:"Sand",band:TX.leather_straps,gehaeuse:TX.cases,glas:TX.x_glas,zahnrad:TX.gears,uhrwerk:TX.x_uhrwerke};
   const quelle=k=>S.sources.find(s=>s.k===k&&s.left>0);
   // Kette von hinten: Was fehlt der Endmontage?
   if(!hat("endm")) return {t:`${TX.no_watch_without_final}`, go:()=>guide({tower:()=>[0,W.floors[0].slots.findIndex(x=>!x)]},TX.place_a_final_assembly)};

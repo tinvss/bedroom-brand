@@ -42,4 +42,6 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
   renderTower(); hud(); intro();
   // Mit ?test=k3 in der Adresse direkt zum Angebot für Kapitel 3
   if(testModus()&&/[?&]test=k3/.test(location.search)&&!S.k3) setTimeout(testSprungKapitel3,300);
+  // Mit ?test=finale kurz vor das Finale: fast die ganze Stadt gehört dir schon
+  if(testModus()&&/[?&]test=finale/.test(location.search)&&!S.k3) setTimeout(testSprungFinale,300);
 }

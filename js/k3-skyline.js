@@ -202,6 +202,7 @@ function drawK3(dt){ if(!k3ctx||!S||!S.k3) return; k3Groesse();
       if(licht>0){ c.fillStyle=`rgba(255,215,140,${0.55*licht})`; for(let k=0;k<6;k++) if(hsh(Math.round(s.x),k,i)>0.5) c.fillRect(x+4+hsh(Math.round(s.x),k,i+3)*(s.w-8),K3_GY-s.h+10+hsh(Math.round(s.x),k,i+5)*(s.h-20),3,3); c.fillStyle=col; } } });
   // Ab hier Weltkoordinaten mit der Kamera
   c.setTransform(f,0,0,f,-cam*f,0);
+  k3FFeuerwerk(c,t,cam,sw);
   // Fluss und Brücke zur Insel
   const wasser=k3Mix("#5D8BA3","#16233A",dunkel);
   c.fillStyle=wasser; c.fillRect(K3_FLUSS.x0,K3_GY-20,K3_FLUSS.x1-K3_FLUSS.x0,K3_HH);
@@ -246,6 +247,7 @@ function drawK3(dt){ if(!k3ctx||!S||!S.k3) return; k3Groesse();
     c.fillStyle=col; c.fillRect(x-17,y-8,34,10); c.fillRect(x-9,y-14,18,7); c.fillStyle="#1B1A17"; c.fillRect(x-12,y+1,7,4); c.fillRect(x+5,y+1,7,4);
     if(taxi){ c.fillStyle="#1B1A17"; c.fillRect(x-3,y-17,6,3); }
     if(licht>0){ c.fillStyle=`rgba(255,240,180,${0.5*licht})`; const fx=rechts?x+17:x-17; c.beginPath(); c.moveTo(fx,y-5); c.lineTo(fx+(rechts?40:-40),y-12); c.lineTo(fx+(rechts?40:-40),y+4); c.fill(); } }
+  k3AWagen(c,t);
   // Viertelnamen im Vordergrund
   c.font="800 22px Archivo, sans-serif"; c.textAlign="center"; c.fillStyle="rgba(255,255,255,.7)";
   for(const v of K3_VIERTEL){ const x=(v.x0+v.x1)/2; if(x<cam-200||x>cam+sw+200) continue; c.fillText(v.n.toUpperCase(),x,K3_HH-36); }

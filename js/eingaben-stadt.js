@@ -30,8 +30,8 @@ function cityTap(x,y){
   if(dist({x,y},HQ)<0.9){ S.haus="sohle"; switchView("turm"); return; }
   const fk=S.fakes.find(f=>dist(f,{x,y})<0.45);
   if(fk){ const c=sueCost(), ok=S.money>=c;
-    openSheet(`${TX.counterfeit_stall_sells_fake}${MODELS[fk.m].n} in ${fk.d.n}${TX.strength}${fk.str.toFixed(1)}${TX.a_cease_and_desist}${ok?"":"off"}" ${ok?'data-go="1"':""}${TX.send_cease_and_desist}${c}</em></div>`,
-      ()=>{ const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=c; S.sues++; S.fakes=S.fakes.filter(g=>g!==fk); pop(fk,"ABGEMAHNT","#1F7A55"); $("sheet").innerHTML=""; }; });
+    openSheet(`${TX.counterfeit_stall_sells_fake}${MODELS[fk.m].n} in ${viertelName(fk.d.n)}${TX.strength}${fk.str.toFixed(1)}${TX.a_cease_and_desist}${ok?"":"off"}" ${ok?'data-go="1"':""}${TX.send_cease_and_desist}${c}</em></div>`,
+      ()=>{ const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=c; S.sues++; S.fakes=S.fakes.filter(g=>g!==fk); pop(fk,TX.x_abgemahnt,"#1F7A55"); $("sheet").innerHTML=""; }; });
     return; }
   const nest=S.nests.find(n=>n.alive&&dist(n,{x,y})<0.8);
   if(nest){ const laeuft=S.squads.filter(q=>S.nests[q.nest]===nest&&!q.back);
@@ -39,7 +39,7 @@ function cityTap(x,y){
       if(S.t<(S.handCd||0)){ pop(nest,TX.net_reloading,"#7A7366"); return; }
       S.handCd=S.t+0.6; nest.hp-=4; nest.hitT=S.t;   // aus dem Turm geworfen, kostet nichts, wie bei Dieben
       S.shots.push({a:{x:HQ.x,y:HQ.y-0.4},b:{x:nest.x,y:nest.y},ttl:0.25,max:0.25});
-      if(nest.hp<=0){ nest.alive=false; S.cleared++; S.lastClear=S.t; const dd=S.districts[nest.district]; if(dd) delete dd.nest; pop(nest,"AUSGEHOBEN","#1F7A55"); beuteZurueck(nest); }
+      if(nest.hp<=0){ nest.alive=false; S.cleared++; S.lastClear=S.t; const dd=S.districts[nest.district]; if(dd) delete dd.nest; pop(nest,TX.x_ausgehoben,"#1F7A55"); beuteZurueck(nest); }
       return; }
     const avail=S.posts.filter(p=>!p.away&&p.hp>0), mitAus=avail.filter(p=>p.stock>=10).length, str=avail.length*10+mitAus*4;
     const cost=200+S.razzias*100, ok=avail.length>0&&S.money>=cost;
@@ -103,7 +103,7 @@ function postBauen(x,y){ const c=postCost(); if(S.money<c) return;
   S.money-=c; const first=!S.seen.firstPost; S.seen.firstPost=true;
   const nearHQ=dist(p,HQ)<=1.8;
   S.posts.push({x:p.x,y:p.y,hp:70,max:70,cd:0,stock:first?postMax():nearHQ?10:0});
-  if(first) pop(p,"Grundausstattung","#C98A1B"); else if(!inRange(p)) pop(p,TX.empty_needs_supplies,"#B8432F"); }
+  if(first) pop(p,TX.x_grundausstattung,"#C98A1B"); else if(!inRange(p)) pop(p,TX.empty_needs_supplies,"#B8432F"); }
 
 function truckState(tr){ return tr.wait?"voll":TX.driving; }
 function removeTruck(src){ const i=S.sources.indexOf(src);
@@ -152,10 +152,10 @@ function addTruck(src){ const i=S.sources.indexOf(src), p=pathOf(src); src.truck
 
 /* ================= Ein Viertel: alles an einem Ort ================= */
 const ladenPreis=()=>500+S.districts.filter(d=>d.shop).length*300;
-const vOpt=(ok,attr,titel,text,preis)=>`<div class="opt ${ok?"":"off"}" ${ok?attr:""}><div><b>${titel}</b><span>${text}</span></div><em>${preis?preis.toLocaleString("de-DE"):""}</em></div>`;
+const vOpt=(ok,attr,titel,text,preis)=>`<div class="opt ${ok?"":"off"}" ${ok?attr:""}><div><b>${titel}</b><span>${text}</span></div><em>${preis?preis.toLocaleString(TX.en_us):""}</em></div>`;
 function viertelSheet(d){ reopen=()=>viertelSheet(d);
   const blocked=d.nest!==undefined, gross=d.flagship;
-  let h=`<h3>${d.n}</h3><p>${blocked?TX.a_gang_sits_here
+  let h=`<h3>${viertelName(d.n)}</h3><p>${blocked?TX.a_gang_sits_here
     :gross?TX.your_flagship_store_stands
     :TX.on_the_left_is}</p>`;
   if(d.shop&&!gross) h+=`${TX.sneaker_shop_is_open}`;
@@ -175,7 +175,7 @@ function viertelSheet(d){ reopen=()=>viertelSheet(d);
     document.querySelectorAll("[data-fs]").forEach(f=>f.onclick=()=>{ const art=f.dataset.fs, gc=grossPreis(); if(S.money<gc) return;
       S.money-=gc; S.flagship=art; d.flagship=art;
       if(art==="sohle") d.shop=true; else boutiqueBauen(d,true);   // im Flagship-Preis ist die Boutique schon drin
-      once("flagship","Dein Flagship-Store",`${TX.your_flagship_store_now}${d.n}${TX.it_sells}${art==="sohle"?TX.sneakers_twice_as_often:TX.watches_almost_twice_as}${TX.than_a_normal_shop}${art==="sohle"?TX.counterfeiters_2:TX.replicas}${TX.turn_up_there_twice}`);
+      once("flagship",TX.x_flagship,`${TX.your_flagship_store_now}${viertelName(d.n)}${TX.it_sells}${art==="sohle"?TX.sneakers_twice_as_often:TX.watches_almost_twice_as}${TX.than_a_normal_shop}${art==="sohle"?TX.counterfeiters_2:TX.replicas}${TX.turn_up_there_twice}`);
       $("sheet").innerHTML=""; });
     const w=document.querySelector("[data-wp]"); if(w) w.onclick=()=>{ postBauen(Math.floor(d.x)+.5,Math.floor(d.y)+.5); $("sheet").innerHTML=""; }; });
 }

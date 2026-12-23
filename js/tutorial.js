@@ -60,8 +60,8 @@ function tutUpdate(){
   else if(sheetOpen){ const o=st.opt&&document.querySelector(st.opt);
     if(o){ if(tutSheetScrolled!==stepKey){ tutSheetScrolled=stepKey; o.scrollIntoView({block:"nearest"}); }
       const b=o.getBoundingClientRect(); r={x:b.left,y:b.top,w:b.width,h:b.height}; text=st.optT||st.t; }
-    else if(st.opt){ const off=[...document.querySelectorAll("#sheet .opt.off")].find(e=>st.optT&&e.textContent.includes((st.optT.match(/(Labor|Zuschnitt|Presse|Montage|Ausrüster|Werkbank|Route|Posten|Runner|Court|Hightop)/)||[])[1]||"@@"));
-      const locked=off&&/Erst /.test(off.textContent);
+    else if(st.opt){ const off=[...document.querySelectorAll("#sheet .opt.off")].find(e=>{ const b=e.querySelector("b"), n=b&&b.textContent.toLowerCase(); return !!n&&!!st.optT&&st.optT.toLowerCase().includes(n); });
+      const locked=off&&off.textContent.includes(TX.x_erst_ab);
       const c=$("cl"); if(c){ const b=c.getBoundingClientRect(); r={x:b.left,y:b.top,w:b.width,h:b.height}; }
       text=locked?TX.that_s_still_locked:TX.you_don_t_have_3; }
     else r=null; }
