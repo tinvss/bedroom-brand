@@ -5,12 +5,12 @@
 const zFreierPlatz=()=>{ const W=S.floors; for(let f=0;f<W.length;f++){ const i=W[f].slots.findIndex(x=>!x); if(i>=0) return [f,i]; } return null; };
 const zFrei=()=>S.districts.find(d=>!d.shop&&d.nest===undefined&&d.n!=="Zuhause");
 const ZIELE=[
- {id:"werkstatt", lohn:50,  ok:()=>S.factory, st:()=>[S.sold,FACTORY_AT], an:()=>({view:"turm", el:()=>$("sew")||$("pairs")})},
+ {id:"werkstatt", lohn:50,  ok:()=>S.factory, st:()=>[S.sold,FACTORY_AT], an:()=>({view:"turm", el:()=>$("sew")||$("ziel")})},
  {id:"kette",     lohn:80,  ok:()=>hasM("cut")&&hasM("press")&&hasM("asm"), st:()=>[["cut","press","asm"].filter(hasM).length,3], an:()=>({view:"turm", tower:zFreierPlatz})},
  {id:"posten",    lohn:80,  ok:()=>S.posts.length>=1, an:()=>({view:"stadt", city:()=>({x:5.5,y:10.5})})},
  {id:"etage",     lohn:150, ok:()=>S.floors.length>=2, st:()=>[Math.min(S.money,FLOOR_COST[1]),FLOOR_COST[1]], an:()=>({view:"turm", dach:true})},
  {id:"laden",     lohn:200, ok:()=>S.districts.filter(d=>d.shop).length>=2, an:()=>({view:"stadt", city:zFrei})},
- {id:"court",     lohn:200, ok:()=>S.open.court, an:()=>({view:"turm", el:()=>document.querySelector('#market [data-mk="court"]')})},
+ {id:"court",     lohn:200, ok:()=>S.open.court, an:()=>({view:"turm", el:()=>$("tSchuhe"), opt:'[data-un="court"]', optT:TX.x_z_court_opt})},
  {id:"versteck",  lohn:300, ok:()=>S.cleared>=1, an:()=>({view:"stadt", city:()=>S.nests.find(n=>n.alive)})},
  {id:"etage3",    lohn:300, ok:()=>S.floors.length>=3, st:()=>[S.floors.length,3], an:()=>({view:"turm", dach:true})},
  {id:"forschung", lohn:400, ok:()=>resFertig()>=1, an:()=>({view:"turm", el:()=>$("tForsch")})},
@@ -27,7 +27,7 @@ function zPruefe(){ const E=zStand(); for(const z of ZIELE) if(!E.da[z.id]&&z.ok
 function zHolen(){ const E=zStand(), z=zDran(); if(!z||!E.da[z.id]) return false; E.geholt[z.id]=true; S.money+=z.lohn; S.earned+=z.lohn; return true; }
 function zieleZeigen(){ zPruefe(); const el=$("ziel"), z=zDran(); let h="";
   if(z){ const da=!!zStand().da[z.id], st=!da&&z.st?z.st():null;
-    h=`<button class="${da?"da":""}"><i>${da?"✓":"★"}</i><span><small>${da?TX.x_z_geschafft:TX.x_z_titel}</small><b>${TX.x_z[z.id][0]}</b>${st?`<s><u style="width:${Math.min(100,st[0]/st[1]*100)}%"></u></s>`:""}</span><em>${da?`${TX.k3_et_holen} +${zahl(z.lohn)}`:st?`${zahl(st[0])}/${zahl(st[1])}`:TX.x_z_wie}</em></button>`; }
+    h=`<button class="${da?"da":""}"><i>${da?"✓":"★"}</i><span><b>${TX.x_z[z.id][0]}</b></span><em>${da?`<q>${TX.k3_et_holen} </q>+${zahl(z.lohn)}`:st?`${zahl(st[0])}/${zahl(st[1])}`:"›"}</em>${st?`<s style="width:${Math.min(100,st[0]/st[1]*100)}%"></s>`:""}</button>`; }
   if(el.dataset.h===h) return; el.dataset.h=h; el.innerHTML=h;
   const b=el.querySelector("button"); if(b) b.onclick=()=>{ if(b.classList.contains("da")){ if(zHolen()){ KLANG.feier(); brumm([20,40,20]); hud(); } } else zielSheet(); }; }
 // Ein Ziel: was, warum, und ein Knopf, der hinführt
@@ -41,7 +41,7 @@ function zielSheet(){ const z=zDran(); if(!z) return; reopen=null; const n=ZIELE
 function zielZeig(z){ $("sheet").innerHTML=""; reopen=null; if(paused&&!$("overlay").innerHTML){ paused=false; setPauseUI(); }
   const a=z.an(); if(a.view==="turm"&&z.id!=="uhr"&&S.haus==="uhren") S.haus="sohle";
   if(!tutOn) tutI=TUT.length; tutOn=true; switchView(a.view);
-  const ziel=a.dach?{tw:()=>({x:140,y:ROOF,w:220,h:54})}:a;
+  const ziel=a.dach?{tw:()=>({x:140,y:4,w:220,h:46})}:a;
   tutQ=[Object.assign({id:"z"+Math.round(S.t*10), info:true, t:TX.x_z[z.id][1]},ziel)]; }
 // Der Kreislauf des Spiels auf einen Blick, jederzeit über Pause oder das Ziel zu finden
 const GEHTS_BILD={

@@ -26,16 +26,21 @@ function auftragStep(){ if(!aufOffen()) return; const A=S.auftrag;
       pop(HQ,"+"+zahl(A.bonus),"#1F7A55"); meldung(rufSterne()>alt?TX.x_auf_stern(rufSterne()):TX.x_auf_fertig(zahl(A.bonus)),TX.x_auf_titel); aufEnde(); return; } }
   if(S.t>=A.ende){ if(A.phase==="laeuft") meldung(TX.x_auf_zuspaet(A.got,A.n),TX.x_auf_titel,true); aufEnde(); } }
 
-// Die Karte steht fest unter Turm und Stadt und ist immer gleich hoch, damit sich nichts unter dem Finger verschiebt
+// Der Kunde wartet als runder Knopf am Rand: Schuh, Menge und ein Ring für die Zeit. Alles Weitere steht im Fenster.
 let aufGesehen=null;
-function auftragKarte(){ const el=$("auftrag"); if(!aufOffen()){ setzeWennNeu(el,""); return; } const A=S.auftrag, r=rufSterne(), n=(S.ruf||0);
-  const stern=`<span class="stern" aria-label="${TX.x_auf_ruf} ${r}">${[0,1,2,3,4].map(i=>`<i class="${i<r?"an":""}">★</i>`).join("")}</span>`;
-  if(!A) setzeWennNeu(el,`<div class="auf leer"><div class="txt"><b>${TX.x_auf_ruf} ${stern}</b><span>${r<5?TX.x_auf_warten(RUF_STUFEN[r]-n):TX.x_auf_voll}</span></div></div>`);
-  else { const M=MODELS[A.m], [wer,satz]=TX.x_kunden[A.kunde%TX.x_kunden.length], an=A.phase==="laeuft";
-    setzeWennNeu(el,`<div class="auf ${an?"an":""}">${shoeIcon(A.m,34)}<div class="txt"><b>${wer}</b><span>${an?`${A.got} ${TX.x_auf_von} ${A.n} ${M.n}`:satz}</span><span>${an?TX.x_auf_bonus(zahl(A.bonus)):TX.x_auf_will(A.n,M.n,A.zeit,zahl(A.bonus))}</span>
-      ${an?`<div class="bar"><i style="width:${A.got/A.n*100}%"></i></div>`:""}</div><div class="re"><em></em>${an?"":`<button data-auf="1">${TX.x_auf_ja}</button>`}</div></div>`);
-    const uhr=el.querySelector("em"), s=Math.max(0,Math.ceil(A.ende-S.t)), t=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-    if(uhr&&uhr.textContent!==t){ uhr.textContent=t; uhr.classList.toggle("knapp",an&&s<=15); }
-    const b=el.querySelector("[data-auf]"); if(b) b.onclick=()=>{ auftragNehmen(); KLANG.gebaut(); brumm(15); auftragKarte(); };
-    // Ist die Karte gerade nicht im Bild, einmal Bescheid sagen. Ein Tipp auf die Meldung fährt hin.
-    if(!an&&aufGesehen!==A){ aufGesehen=A; const y=el.getBoundingClientRect(); if(y.top>innerHeight-60||y.bottom<80) meldung(wer,TX.x_auf_neu,false,()=>el.scrollIntoView({block:"center",behavior:"smooth"})); else KLANG.paar(); } } }
+const aufZeit=A=>{ const s=Math.max(0,Math.ceil(A.ende-S.t)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+const rufSterneHtml=r=>`<span class="stern" aria-label="${TX.x_auf_ruf} ${r}">${[0,1,2,3,4].map(i=>`<i class="${i<r?"an":""}">★</i>`).join("")}</span>`;
+function rufZeile(){ const r=rufSterne(), n=(S.ruf||0); return `<div class="ruf"><b>${TX.x_auf_ruf} ${rufSterneHtml(r)}</b><span>${r<5?TX.x_auf_warten(RUF_STUFEN[r]-n):TX.x_auf_voll}</span></div>`; }
+function auftragKarte(){ const el=$("auftrag"), A=aufOffen()?S.auftrag:null, offen=document.querySelector("#sheet [data-auftrag]");
+  if(!A){ setzeWennNeu(el,""); if(offen){ $("sheet").innerHTML=""; reopen=null; } return; }
+  const an=A.phase==="laeuft";
+  setzeWennNeu(el,`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#FFFDF8"/><circle class="uhr" cx="32" cy="32" r="28" pathLength="100"/></svg>${shoeIcon(A.m,34)}<b>${an?A.got+"/"+A.n:A.n}</b>`);
+  el.classList.toggle("an",an); el.classList.toggle("knapp",an&&A.ende-S.t<=15);
+  el.querySelector(".uhr").style.strokeDasharray=Math.max(0,(A.ende-S.t)/(an?A.zeit:AUF_ANGEBOT)*100)+" 100";
+  if(offen){ if(offen.dataset.auftrag!==A.phase) auftragSheet(); else { document.querySelector("#sheet .auz").textContent=aufZeit(A); const b=document.querySelector("#sheet .aub i"); if(b) b.style.width=A.got/A.n*100+"%"; } }
+  if(!an&&aufGesehen!==A){ aufGesehen=A; meldung(TX.x_kunden[A.kunde%TX.x_kunden.length][0],TX.x_auf_neu,false,auftragSheet); KLANG.paar(); } }
+function auftragSheet(){ const A=S.auftrag; if(!A) return; reopen=null; const M=MODELS[A.m], [wer,satz]=TX.x_kunden[A.kunde%TX.x_kunden.length], an=A.phase==="laeuft";
+  openSheet(`<div class="auk" data-auftrag="${A.phase}">${shoeIcon(A.m,64)}<div><h3>${wer}</h3><p>${satz}</p></div><em class="auz">${aufZeit(A)}</em></div>
+    <p>${an?`<b>${A.got} ${TX.x_auf_von} ${A.n} ${M.n}</b> · ${TX.x_auf_bonus(zahl(A.bonus))}`:TX.x_auf_will(A.n,M.n,A.zeit,zahl(A.bonus))}</p>
+    ${an?`<div class="aub"><i style="width:${A.got/A.n*100}%"></i></div>`:`<div class="opt haupt" data-auf="1"><div><b>${TX.x_auf_ja}</b></div><em>›</em></div>`}${rufZeile()}`,()=>{
+    const b=document.querySelector("[data-auf]"); if(b) b.onclick=()=>{ auftragNehmen(); KLANG.gebaut(); brumm(15); $("sheet").innerHTML=""; auftragKarte(); }; }); }

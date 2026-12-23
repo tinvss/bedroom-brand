@@ -92,43 +92,39 @@ function setzeWennNeu(el,html){ if(!el||el.dataset.h===html) return; el.dataset.
 // Am Anfang zählt nur Nähen, Verkaufen und die erste Werkbank. Was erst später Sinn ergibt, kommt erst dann ins Bild.
 function anfangsUI(){ const B=document.body.classList, da=S.awake||S.posts.length>0||S.ammo>0||S.floors.some(F=>F.slots.some(m=>m&&m.t==="equip"));
   B.toggle("anfang",!S.factory); B.toggle("ohneausr",!da);
-  B.toggle("ohnestadt",!S.factory&&view==="turm"&&!S.sources.some(q=>q.trucks>0)&&Math.min(S.lager.leder,S.lager.gummi)>3&&(tutOn?tutI<4:!S.tutDone));
-  const n=S.factory?TX.x_tab_turm:TX.x_tab_zimmer; if($("tTurm").textContent!==n) $("tTurm").textContent=n; }
+  B.toggle("ohnestadt",!S.factory&&view==="turm"&&!S.sources.some(q=>q.trucks>0)&&Math.min(S.lager.leder,S.lager.gummi)>3&&(tutOn?tutI<4:!S.tutDone)); }
+// Die Leiste unten: Bild, Wort und höchstens ein Zeichen, dass dort etwas wartet
+const NAVBILD={
+ zimmer:`<path d="M3 11l9-7 9 7v9H3z"/><path d="M9.5 20v-6h5v6"/>`, turm:`<path d="M5 21V6l7-3 7 3v15z"/><path d="M9 9h2M13 9h2M9 13h2M13 13h2M10.5 21v-4h3v4"/>`,
+ stadt:`<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>`, schuhe:`<path d="M3 17c0-5 1-9 4-10l4 3c3 1 5 2 8 4 1.6 1 2 2 2 3z"/><path d="M3 17v2.4h18V17M10.5 10l-1.6 2M13 11.4l-1.5 2"/>`,
+ forschung:`<path d="M9 3h6M10 3v6l-5.4 9.4A1.8 1.8 0 0 0 6.200 21h11.600a1.800 1.800 0 0 0 1.600-2.600L14 9V3"/><path d="M7.500 15h9"/>`, schloss:`<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`,
+ linie:`<path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/>`, rivalen:`<circle cx="8" cy="9" r="3.400"/><circle cx="17" cy="9.500" r="2.800"/><path d="M2 20c0-4 2.500-6 6-6s6 2 6 6M15.500 14.500c3.500-.5 6 1.500 6 5"/>`, blitz:`<path d="M13 2L5 14h6l-1 8 9-13h-7z"/>`};
+function navSetzen(id,bild,wort,zeichen,balken){ setzeWennNeu($(id),`<svg viewBox="0 0 24 24">${NAVBILD[bild]}</svg><span>${wort}</span>${zeichen?`<i>${zeichen}</i>`:""}${balken===undefined?"":`<u><s style="width:${balken}%"></s></u>`}`); }
+function navZeigen(){
+  navSetzen("tTurm",S.factory?"turm":"zimmer",S.factory?TX.x_tab_turm:TX.x_tab_zimmer);
+  navSetzen("tStadt","stadt",TX.city,S.raiders.length||"");
+  navSetzen("tSchuhe","schuhe",TX.x_tab_schuhe,S.factory&&S.haus!=="uhren"&&Object.keys(MODELS).some(k=>!S.open[k]&&S.money>=MODELS[k].unlock)?"!":"");
+  const auf=S.uhr?S.haus==="uhren":S.floors.length>=3, uhren=S.uhr&&S.haus==="uhren", T=uhren?resTech2():resTech();
+  $("tForsch").classList.toggle("zu",!auf);
+  navSetzen("tForsch",auf?"forschung":"schloss",TX.research,auf&&!T&&(uhren||!allResearched())?"!":"",auf&&T?(uhren?resPct2():resPct()):undefined); }
+// Wie viel oben und unten von Leisten verdeckt ist. Danach richten sich Turm und Stadt.
+const obenFrei=()=>$("hud2").offsetTop+$("hud2").offsetHeight+6, untenFrei=()=>$("unten").offsetHeight+($("hand").innerHTML?14:26);
+const WAGENBILD=`<svg viewBox="0 0 34 22" width="34" height="22"><rect x="1" y="3" width="19" height="13" rx="2" fill="#FFFDF8" stroke="#2B2450" stroke-width="1.6"/><path d="M20 7h6l5 5v4H20z" fill="#E4572E" stroke="#2B2450" stroke-width="1.6"/><circle cx="8" cy="17.500" r="3" fill="#2B2450"/><circle cx="25" cy="17.500" r="3" fill="#2B2450"/></svg>`;
 function hud(){
   $("kopf").classList.toggle("lang",zahl(S.money).length+zahl(S.sold).length>11);   // Millionen: kleinere Ziffern, sonst schiebt sich die Kopfzeile aus dem Bild
   if(S.k3) return k3Hud();
   anfangsUI(); zieleZeigen();
-  $("money").innerHTML=zahl(S.money)+`<u>${S.money<0?TX.debt:TX.cash}</u>`; $("money").style.color=S.money<0?"var(--bad)":"";
-  $("pairs").innerHTML=(S.factory?zahl(S.sold):S.sold+`<small>/${FACTORY_AT}</small>`)+TX.sold_2;   // bis zur Werkstatt steht das Ziel dabei
-  $("ammo").innerHTML=S.ammo+`${TX.gear_6}${S.ammoCap}</u>`;
-  const finW=aktivesWerk();
-  const fin=Object.entries(finW.fin).filter(([k,v])=>v>0).map(([k,v])=>v+" "+(k.endsWith("_s")?finW.models[k.slice(0,-2)].n+(finW.name==="uhren"?TX.certified:TX.sealed):finW.models[k].n)).join(", ");
-  const W=aktivesWerk(), roh=Object.keys(W.lager), nam={leder:TX.leather,gummi:TX.rubber,metall:TX.metal,sand:TX.x_sand,band:TX.straps_2};
-  const fx=k=>`<b style="color:${W.lager[k]>=W.lagerCap?"var(--bad)":W.lager[k]===0?"var(--ammo)":"var(--ink)"}">${W.lager[k]}</b>`;
-  const teile=W.teile.filter(k=>W.parts[k]>0).map(k=>W.parts[k]+" "+TX.x_rohstoff[k]).join(", ");
-  setzeWennNeu($("stock"),`${TX.overview_storage}${roh.filter(k=>k!=="metall"||S.factory).map(k=>`<i class="chip"><svg viewBox="-11 -9 22 18" width="17" height="14">${itemSvg(k,0,0)}</svg>${fx(k)}<u> ${nam[k]}</u></i>`).join("")}${teile?TX.parts+teile:""}${fin?TX.finished+fin:""}`);
-  { const st=S.trucks.map(truckState), wait=st.filter(x=>x==="voll").length, park=st.filter(x=>x==="leer").length;
-    const stehen=S.trucks.filter(t=>t.wait).length;
-    setzeWennNeu($("fleet"),`${TX.fleet_2}${fleetUsed()}${TX.of_2}${S.fleet}</b><span>${Math.round((fleetUsed()-stehen*2/3)*truckUpkeep*60)}${TX.per_minute}${wait?` · <span class="warn">${wait}${TX.waiting_bay_full}`:""}${park?` · <span class="warn">${park}${TX.idle_at_an_empty}`:""}${TX.manage}`); }
-  { const uhrenHaus=S.uhr&&aktivesHaus().id==="uhren";
-    const T=uhrenHaus?resTech2():resTech(), pct=uhrenHaus?resPct2():resPct();
-    const fehlt=uhrenHaus?resFehltText(T,S.uhr.resProg,UHREN):resFehltText(T,S.resProg,MODELS);
-    const blk=T&&!uhrenHaus?resBlock():null;
-    if(!T) setzeWennNeu($("resbar"), uhrenHaus ? `${TX.research_nothing_picked_tap}`
-      : (S.floors.length>=3&&S.seen.resDone ? `${TX.research_done_tap_for}` : ""));
-    else setzeWennNeu($("resbar"),`<div class="rb"><b>${T.n}</b><div class="bar"><i style="width:${pct}%"></i></div><span class="eta ${blk?"bad":""}">${blk?TX.stalled_tap:fehlt?TX.still_need+fehlt:TX.almost_done}</span></div>`); }
+  $("money").innerHTML=zahl(S.money); $("money").style.color=S.money<0?"var(--bad)":"";
+  $("ammo").innerHTML=S.ammo+`<small>/${S.ammoCap}</small>`;
+  { const st=S.trucks.map(truckState), steht=st.filter(x=>x==="voll"||x==="leer").length;
+    setzeWennNeu($("fleet"),`${WAGENBILD}<b>${fleetUsed()}/${S.fleet}</b>${steht?`<i>${steht}</i>`:""}`); $("fleet").setAttribute("aria-label",TX.x_fuhrpark); }
   { const hs=haeuser(), el=$("haeuser");
     const html = hs.length<2 ? "" : hs.map(h=>{ const n=hausSorgen(h);
       return `<button data-haus="${h.id}" class="${h.id===aktivesHaus().id?"on":""}">${h.n}${n?`<i>${n}</i>`:""}</button>`; }).join("");
     if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html;
       document.querySelectorAll("#haeuser [data-haus]").forEach(b=>b.onclick=()=>{ S.haus=b.dataset.haus; reopen=null; $("sheet").innerHTML=""; hud(); }); } }
   alarmCheck(); regionCard();
-  const lockSvg=`<svg width="11" height="13" viewBox="0 0 11 13" style="vertical-align:-1px;margin-right:4px"><rect x="1" y="6" width="9" height="7" rx="1.5" fill="currentColor"/><path d="M3 6V4a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>`;
-  $("tForsch").style.opacity=(S.uhr?S.haus==="uhren":S.floors.length>=3)?"":".5";
-  if(S.floors.length<3){ $("tForsch").innerHTML=lockSvg+TX.research; } else
-  $("tForsch").innerHTML=S.curRes?`${TX.research_2}${resPct()}%</span>`:TX.research;
-  $("tStadt").innerHTML=TX.city+(S.raiders.length?`<i>${S.raiders.length}</i>`:"");
-  const home=S.districts[0];
+  navZeigen();
   if(aktivesWerk().name==="uhren"){ const U=S.uhr, B=U.boutique;
     setzeWennNeu($("market"),Object.entries(UHREN).map(([k,M])=>{
       if(!U.open[k]) return `<div class="m" data-uk="${k}"><b>${M.n}</b><div class="p">${M.p0}${TX.not_designed_yet_button}${S.money>=M.unlock?"":"disabled"} data-uh="${k}${TX.design}${M.unlock}</button></div>`;
@@ -136,10 +132,9 @@ function hud(){
       return `<div class="m" data-uk="${k}"><b>${M.n}</b><div class="p">${uhrPreis(k)}</div><div class="h">${Math.round(uhrPreis(k)/M.p0*100)}${TX.in_the_boutique}${perMin("uhr_"+k)}${TX.per_minute}${lager?", "+lager+TX.in_storage:""}</div></div>`; }).join(""));
     document.querySelectorAll("[data-uh]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.uh; if(S.money<UHREN[k].unlock) return; S.money-=UHREN[k].unlock; U.open[k]=true; uhrSheet(k); });
     document.querySelectorAll("#market [data-uk]").forEach(el=>el.onclick=()=>uhrSheet(el.dataset.uk));
-    { const mU=stockung(), tU = mU ? tipKurz(mU.t,true) : tipKurz(`${TX.someone_buys_in_the}`);
-      if($("tip").dataset.h!==tU){ $("tip").dataset.h=tU; $("tip").innerHTML=tU; $("tip").classList.remove("auf");
-        const gb=$("tipGo"); if(gb&&mU) gb.onclick=e=>{ e.stopPropagation(); mU.go(); }; } }
-    alarmCheck(); regionCard(); return; }
+    const mU=stockung(), tU=mU?tipKurz(mU.t,!!mU.go):"";
+    if($("tip").dataset.h!==tU){ $("tip").dataset.h=tU; $("tip").innerHTML=tU; const gb=$("tipGo"); if(gb&&mU) gb.onclick=e=>{ e.stopPropagation(); $("tip").classList.remove("auf"); mU.go(); }; }
+    melderKnopf(!!mU,tU); alarmCheck(); regionCard(); return; }
   setzeWennNeu($("market"),Object.entries(MODELS).map(([k,M])=>{
     if(!S.open[k]) return `<div class="m" data-mk="${k}"><b>${shoeIcon(k)}${M.n}</b><div class="p">${M.p0}${TX.fresh_market_button}${S.factory&&S.money>=M.unlock?"":"disabled"} data-un="${k}${TX.design}${M.unlock}</button></div>`;
     const shops=S.districts.filter(d=>d.shop), avg=Math.round(shops.reduce((a,d)=>a+priceIn(d,k),0)/shops.length);
@@ -148,28 +143,25 @@ function hud(){
   document.querySelectorAll("[data-un]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.un; if(S.money<MODELS[k].unlock) return;
     S.money-=MODELS[k].unlock; S.open[k]=true; modellSheet(k); });
   document.querySelectorAll("#market [data-mk]").forEach(el=>el.onclick=()=>modellSheet(el.dataset.mk));
-  const noEquip=!S.floors.some(F=>F.slots.some(m=>m&&m.t==="equip"));
   const melder=stockung();
-  const tipHtml = melder ? melder.t+` <button id="tipGo">${TX.x_zeig_wo}</button>` :
-    moving ? `${TX.where_to_tap_another}`
-    : !S.factory && S.sold<3 ? `${TX.you_start_in_your}`
-    : !S.factory && !S.floors[0].slots.some(Boolean) ? `${TX.sewing_takes_time_tap}`
-    : lagerSum()===0 ? `${TX.no_material_in_the}`
-    : S.raiders.length && noEquip ? `${TX.gangs_are_on_the}`
-    : S.posts.some(p=>p.dry)&&S.ammo<=0 ? `${TX.your_guards_are_out}`
-    : S.floors.some(F=>F.slots.some(m=>m&&m.t==="seal"&&S.t-(m.last||m.born||0)>15)) && S.floors.some(F2=>F2.slots.some(a=>a&&a.t==="asm"&&S.t-(a.last||-99)<10)) ? `${TX.a_sealing_machine_gets}`
-    : ["leder","gummi","metall"].some(k=>fachVoll(k)&&S.trucks.some(t=>t.wait&&S.sources[t.src].k===k)) ? `${TX.one_storage_bay_is}`
-    : S.factory && !S.floors.some(F=>F.slots.some(m=>m&&m.t==="asm")) ? `${TX.workshop_open_an_assembly}`
-    : `${TX.cleared_hideouts_free_up}`;
+  // Allgemeine Ratschläge standen hier früher dauernd. Jetzt meldet sich die Zeile nur, wenn etwas klemmt oder man gerade umstellt.
+  const tipHtml = melder ? melder.t+` <button id="tipGo">${TX.x_zeig_wo}</button>` : moving ? `${TX.where_to_tap_another}`
+    : S.raiders.length && !S.floors.some(F=>F.slots.some(m=>m&&m.t==="equip")) ? `${TX.gangs_are_on_the}` : S.posts.some(p=>p.dry)&&S.ammo<=0 ? `${TX.your_guards_are_out}` : "";
   // Nur neu aufbauen, wenn sich der Text ändert, sonst verschluckt die Zeile Tipps auf den Knopf
   melderZiel = melder && melder.zeig ? melder.zeig : null;
   $("fleet").classList.toggle("zeig", !!(melderZiel&&melderZiel.art==="fuhrpark"));
   document.querySelectorAll("#haeuser [data-haus]").forEach(b=>b.classList.toggle("zeig", !!(melderZiel&&melderZiel.art==="haus"&&melderZiel.id===b.dataset.haus)));
-  const tipKurzHtml=tipKurz(tipHtml.replace(/ <button id="tipGo">[^<]*<\/button>/,""), !!melder);
-  if($("tip").dataset.h!==tipKurzHtml){ $("tip").dataset.h=tipKurzHtml; $("tip").innerHTML=tipKurzHtml; $("tip").classList.remove("auf");
+  const tipKurzHtml=tipHtml&&tipKurz(tipHtml.replace(/ <button id="tipGo">[^<]*<\/button>/,""), !!melder);
+  if($("tip").dataset.h!==tipKurzHtml){ $("tip").dataset.h=tipKurzHtml; $("tip").innerHTML=tipKurzHtml;
     $("tip").classList.toggle("knopf", !!melder);
-    const g=$("tipGo"); if(g&&melder) g.onclick=e=>{ e.stopPropagation(); melder.go(); }; }
+    const g=$("tipGo"); if(g&&melder) g.onclick=e=>{ e.stopPropagation(); $("tip").classList.remove("auf"); melder.go(); }; }
+  melderKnopf(!!tipHtml&&!moving,tipKurzHtml); $("tip").classList.toggle("fest",!!moving);
 }
+// Klemmt etwas, erscheint oben ein rotes Ausrufezeichen. Der Text dazu klappt erst auf, wenn man ihn will.
+function melderKnopf(an,text){ const b=$("melder"); b.classList.toggle("an",an); const art=text.replace(/\d+/g,""); if(an&&b.dataset.t!==art){ b.dataset.t=art; b.classList.remove("neu"); void b.offsetWidth; b.classList.add("neu"); } if(!an){ b.dataset.t=""; $("tip").classList.remove("auf"); } }
+/* ================= Schuhe ================= */
+// Preise, neue Modelle und Ruf haben ein eigenes Fenster. Vorher lagen sie immer unter dem Turm.
+function schuheSheet(){ reopen=null; openSheet(`<h3>${aktivesWerk().name==="uhren"?TX.x_tab_uhren:TX.x_tab_schuhe}</h3><p>${TX.x_schuhe_s}</p><div class="mk" id="market"></div>${aufOffen()&&aktivesWerk().name!=="uhren"?rufZeile():""}`,hud); }
 // Der Melder zeigt nur den ersten Satz. Wer mehr wissen will, tippt darauf.
 // Katyas Test: Lange Meldungen werden überlesen, kurze nicht.
 function tipKurz(html,mitKnopf){
@@ -317,7 +309,8 @@ function guideCity(ziel,text){ $("sheet").innerHTML=""; if(!tutOn) tutI=TUT.leng
 function guideEl(el,text){ $("sheet").innerHTML=""; if(!tutOn) tutI=TUT.length; tutOn=true;
   tutQ.push({id:"s"+Math.round(S.t*10), view:"stadt", el, info:true, t:text}); }
 function switchView(v){ view=v; if(v==="stadt"&&S&&S.alarmPause){ S.alarmPause=false; paused=false; setPauseUI(); } $("tTurm").classList.toggle("on",v==="turm"); $("tStadt").classList.toggle("on",v==="stadt");
-  $("turmView").style.display=v==="turm"?"":"none"; $("stadtView").style.display=v==="stadt"?"":"none"; if(v==="stadt") size(); }
+  $("turmView").style.display=v==="turm"?"":"none"; $("stadtView").style.display=v==="stadt"?"":"none"; document.body.classList.toggle("instadt",v==="stadt"); $("tip").classList.remove("auf");
+  if(v==="stadt"){ hud(); size(); window.scrollTo(0,1e6); } else window.scrollTo(0,0); }   // die eigene Ecke der Stadt liegt unten
 // Zeichen statt Wort: So passt der Tonknopf auch auf schmale Handys
 function setPauseUI(){ $("pause").innerHTML=paused?`<svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1l12 7-12 7z" fill="currentColor"/></svg>`:`<svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1h4v14H1zM9 1h4v14H9z" fill="currentColor"/></svg>`;
   $("pause").setAttribute("aria-label",paused?TX.continue_2:"Pause"); $("pause").classList.toggle("on",paused); document.body.classList.toggle("paused",paused); if(!paused) pausenLeiste(false); }

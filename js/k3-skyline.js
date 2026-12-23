@@ -1,11 +1,11 @@
 // Kapitel 3: die Skyline von Nova Harbor. Seitenansicht wie der Turm, nur breit und zum Wischen.
 /* ================= Kapitel 3: Skyline zeichnen ================= */
 const k3cv=$("k3c"), k3ctx=k3cv&&k3cv.getContext?k3cv.getContext("2d"):null;
-let K3S=0.5, K3DPR=1, k3V=0, k3Fahrt=null, k3Zug=false, k3ZugEnde=0;
+let K3S=0.5, K3TY=0, K3DPR=1, k3V=0, k3Fahrt=null, k3Zug=false, k3ZugEnde=0;
 let k3Bilder={}, k3BildKey="";
 
-function k3Groesse(){ if(!k3cv) return; const w=k3cv.clientWidth||360, h=Math.round(Math.min(Math.max(innerHeight*0.56,340),540));
-  K3DPR=Math.min(2,window.devicePixelRatio||1); K3S=h/K3_HH;
+function k3Groesse(){ if(!k3cv) return; const w=k3cv.clientWidth||360, h=innerHeight;   // das ganze Bild, darüber Himmel
+  K3DPR=Math.min(2,window.devicePixelRatio||1); K3S=Math.min(Math.max(h*0.66,360),620)/K3_HH; K3TY=(h-untenFrei())/K3S-K3_GY-60;
   if(k3cv.width!==Math.round(w*K3DPR)||k3cv.height!==Math.round(h*K3DPR)){ k3cv.style.height=h+"px"; k3cv.width=Math.round(w*K3DPR); k3cv.height=Math.round(h*K3DPR); } }
 const k3Sicht=()=>(k3cv&&k3cv.clientWidth||360)/K3S;
 function k3Kamera(x){ if(S&&S.k3) S.k3.cam=Math.max(0,Math.min(K3_WW-k3Sicht(),x)); }
@@ -187,9 +187,9 @@ function drawK3(dt){ if(!k3ctx||!S||!S.k3) return; k3Groesse();
   else if(!k3Zug) k3Kamera(S.k3.cam);
   const cam=S.k3.cam;
   // Himmel
-  const [h0,h1]=k3Himmel(); c.setTransform(f,0,0,f,0,0);
-  const g=c.createLinearGradient(0,0,0,K3_GY); g.addColorStop(0,h0); g.addColorStop(1,h1); c.fillStyle=g; c.fillRect(0,0,sw,K3_HH);
-  if(licht>0){ c.fillStyle=`rgba(255,255,255,${0.8*licht})`; for(let i=0;i<70;i++){ const x=(hsh(i,1,77)*K3_WW*0.12-cam*0.05+K3_WW)%(sw+40); c.fillRect(x,hsh(i,2,77)*520,1.6,1.6); } }
+  const [h0,h1]=k3Himmel(); c.setTransform(f,0,0,f,0,K3TY*f);
+  const g=c.createLinearGradient(0,-K3TY,0,K3_GY); g.addColorStop(0,h0); g.addColorStop(1,h1); c.fillStyle=g; c.fillRect(0,-K3TY,sw,innerHeight/K3S);
+  if(licht>0){ c.fillStyle=`rgba(255,255,255,${0.8*licht})`; for(let i=0;i<70;i++){ const x=(hsh(i,1,77)*K3_WW*0.12-cam*0.05+K3_WW)%(sw+40); c.fillRect(x,hsh(i,2,77)*(520+K3TY)-K3TY,1.6,1.6); } }
   { const ph=k3Phase(), sonne=ph<0.3||ph>0.75, a=sonne?((ph+0.25)%1)/0.55:(ph-0.3)/0.45, x=sw*(0.1+a*0.8), y=380-Math.sin(Math.min(1,Math.max(0,a))*Math.PI)*300;
     c.fillStyle=sonne?"rgba(255,226,150,.9)":"rgba(240,236,220,.9)"; c.beginPath(); c.arc(x,y,sonne?34:22,0,7); c.fill(); }
   for(const w of K3_WOLKEN){ const x=((w.x+t*6-cam*0.12)%(K3_WW*0.5+400)+K3_WW*0.5+400)%(K3_WW*0.5+400)-200;
@@ -201,7 +201,7 @@ function drawK3(dt){ if(!k3ctx||!S||!S.k3) return; k3Groesse();
       if(s.spitze){ c.beginPath(); c.moveTo(x+s.w*0.4,K3_GY-s.h); c.lineTo(x+s.w/2,K3_GY-s.h-60); c.lineTo(x+s.w*0.6,K3_GY-s.h); c.fill(); }
       if(licht>0){ c.fillStyle=`rgba(255,215,140,${0.55*licht})`; for(let k=0;k<6;k++) if(hsh(Math.round(s.x),k,i)>0.5) c.fillRect(x+4+hsh(Math.round(s.x),k,i+3)*(s.w-8),K3_GY-s.h+10+hsh(Math.round(s.x),k,i+5)*(s.h-20),3,3); c.fillStyle=col; } } });
   // Ab hier Weltkoordinaten mit der Kamera
-  c.setTransform(f,0,0,f,-cam*f,0);
+  c.setTransform(f,0,0,f,-cam*f,K3TY*f);
   k3FFeuerwerk(c,t,cam,sw);
   // Fluss und Brücke zur Insel
   const wasser=k3Mix("#5D8BA3","#16233A",dunkel);
@@ -250,7 +250,7 @@ function drawK3(dt){ if(!k3ctx||!S||!S.k3) return; k3Groesse();
   k3AWagen(c,t);
   // Viertelnamen im Vordergrund
   c.font="800 22px Archivo, sans-serif"; c.textAlign="center"; c.fillStyle="rgba(255,255,255,.7)";
-  for(const v of K3_VIERTEL){ const x=(v.x0+v.x1)/2; if(x<cam-200||x>cam+sw+200) continue; c.fillText(v.n.toUpperCase(),x,K3_HH-36); }
+  for(const v of K3_VIERTEL){ const x=(v.x0+v.x1)/2; if(x<cam-200||x>cam+sw+200) continue; c.fillText(v.n.toUpperCase(),x,K3_GY+72); }
   k3KarteZeichnen();
 }
 

@@ -13,19 +13,23 @@ function k3Migrieren(){ const K=S.k3; if((K.mig||0)>=1) return; K.mig=1;
 // Kapitel 3 an oder aus: alte Ansichten weg, Skyline her
 function k3Modus(an){ document.body.classList.toggle("k3",!!an); $("k3View").style.display=an?"":"none";
   if(an){ k3Migrieren(); tutOn=false; tutQ=[]; $("tutRing").style.display="none"; $("tutBox").style.display="none";
-    $("k3tSky").textContent=TX.k3_tab_skyline; k3Ansicht(S.k3.ansicht||"sky"); k3Kamera(S.k3.cam); } }
+    k3Ansicht(S.k3.ansicht||"sky"); k3Kamera(S.k3.cam); } }
 
 function k3Hud(){ releaseDeferred();
-  setzeWennNeu($("money"),k3Fmt(S.money)+`<u>${TX.k3_kapital}</u>`); $("money").style.color=S.money<0?"var(--bad)":"";
+  setzeWennNeu($("money"),k3Fmt(S.money)); $("money").style.color=S.money<0?"var(--bad)":"";
   setzeWennNeu($("pairs"),k3Prozent("du")+`%<u>${TX.k3_skyline}</u>`);
-  setzeWennNeu($("ammo"),k3Meine().length+`<u>${TX.k3_gebaeude}</u>`);
   k3Tipp(); k3Status(); k3EtZeigen(); k3ABalken(); k3Aktionen(); k3Karten();
   // Am Tab: Feuer, wenn die Blase gleich platzt, sonst die klingelnden Telefone
-  const n=k3PKlingelt(), A=k3P().akt; setzeWennNeu($("k3tPar"),TX.k3_tab_parkett+(S.k3.ansicht!=="par"&&A?`<i>${k3PWarnung(A)?"🔥":"☎ "+n}</i>`:""));
-  k3PumpPanel();
+  const n=k3PKlingelt(), A=k3P().akt; navSetzen("k3tPar","linie",TX.k3_tab_parkett,S.k3.ansicht!=="par"&&A?(k3PWarnung(A)?"!":n||""):""); navSetzen("k3tSky","turm",TX.k3_tab_skyline); navSetzen("k3tRiv","rivalen",TX.x_tab_rivalen);
+  k3PumpPanel(); k3RivalenListe();
   // Wer schon spielt, bekommt das Parkett einmal gezeigt
   if(S.k3.seen.tut&&!S.k3.seen.parHinweis&&!$("overlay").innerHTML&&!tutQ.length){ S.k3.seen.parHinweis=true; tutOn=true; tutI=TUT.length;
     tutQ.push({id:"k3e2", el:()=>$("k3tPar"), t:TX.k3_tut_5_neu, done:()=>S.k3.ansicht==="par"}); }
+}
+// Rivalen und Aktionen haben eigene Fenster. Die Skyline gehört dem Bild.
+function k3RivalenSheet(){ reopen=null; openSheet(`<h3>${TX.x_tab_rivalen}</h3><p>${TX.x_rivalen_s}</p><div id="k3rivalen"></div>`,k3RivalenListe); }
+function k3AktionenSheet(){ reopen=null; openSheet(`<h3>${TX.x_tab_aktionen}</h3><div id="k3aktionen"></div>`,()=>{ $("k3aktionen").onclick=e=>{ if(e.target.closest('[data-ak="kamp"]')){ $("sheet").innerHTML=""; hud(); } }; k3Aktionen(); }); }
+function k3RivalenListe(){ if(!$("k3rivalen")) return;
   setzeWennNeu($("k3rivalen"),Object.keys(K3_RIVALEN).map(k=>{ const R=K3_RIVALEN[k];
     return `<button data-rv="${k}" class="${k3IstRaus(k)?"raus":""}">${k3LogoSvg(k,26)}<b>${R.n.split(" ").slice(-1)[0]}</b><span>${k3IstRaus(k)?TX.k3_raus_kurz:k3Prozent(k)+"%"}</span></button>`; }).join(""));
   document.querySelectorAll("#k3rivalen [data-rv]").forEach(b=>b.onclick=()=>k3RivalSheet(b.dataset.rv));
@@ -39,9 +43,10 @@ function k3Tipp(){ const ziel=k3TippZiel(), finale=!!ziel&&ziel.typ==="turm";
     : finale ? TX.k3_tipp_finale(k3FProzent())
     : ziel ? TX.k3_tipp_ziel(ziel.n)
     : TX.k3_tipp_sparen;
+  melderKnopf(true,h); $("melder").classList.toggle("ruhig",k3A().v<75); $("melder").textContent=k3A().v<75?"?":"!";
   const html=tipKurz(h,false)+(ziel&&k3Meine().length?`<div class="knopfzeile"><button id="k3zeig">${TX.k3_zeig}</button></div>`:"");
   if($("tip").dataset.h!==html){ $("tip").dataset.h=html; $("tip").innerHTML=html;
-    const z=$("k3zeig"); if(z) z.onclick=e=>{ e.stopPropagation(); if(k3A().v>=75){ k3ASheet(); return; } const b=k3TippZiel(); if(!b) return;
+    const z=$("k3zeig"); if(z) z.onclick=e=>{ e.stopPropagation(); $("tip").classList.remove("auf"); if(k3A().v>=75){ k3ASheet(); return; } const b=k3TippZiel(); if(!b) return;
       if(S.k3.ansicht==="par") k3Ansicht("sky");
       k3Fahre(b.x+b.w/2-k3Sicht()/2,0.8); setTimeout(()=>k3GebSheet(b.id),850); }; } }
 // Hype und Einnahmen über der Skyline. Einmal gebaut, danach ändern sich nur Breite und Zahlen.
@@ -59,6 +64,7 @@ function k3Aktionen(){ const el=$("k3aktionen"), a=[];
   if(nz){ const cd=k3Cooldown(S.k3.zeitungT,K3_SCHLAGZEILE_CD,nz); a.push({k:"zeitung", n:TX.k3_akt_schlagzeile, s:cd?TX.k3_noch_s(cd):TX.k3_akt_schlagzeile_s, ok:!cd}); }
   if(k3Anz("bank")) a.push({k:"kredit", n:TX.k3_akt_kredit, s:TX.k3_frei_betrag(k3Fmt(k3KreditFrei())), ok:true});
   if(k3Anz("kanzlei")) a.push({k:"anwalt", n:TX.k3_akt_anwaelte, s:"×"+k3Dez(k3Aufschlag(),2), ok:true});
+  navSetzen("k3tAkt","blitz",TX.x_tab_aktionen,a.filter(x=>x.ok&&(x.k==="kamp"||x.k==="zeitung")).length||""); if(!el) return;
   const key=a.map(x=>x.k+(x.ok?1:0)).join("|")||"leer";
   if(el.dataset.k!==key){ el.dataset.k=key;
     el.innerHTML=a.length?a.map(x=>`<button data-ak="${x.k}" class="${x.ok?"bereit":""}"><b>${x.n}</b><span></span></button>`).join(""):`<p>${TX.k3_akt_leer}</p>`;
@@ -87,7 +93,7 @@ function k3Eingaben(){ if(!k3cv) return;
   const ende=e=>{ if(!d||e.pointerId!==d.id) return; if(k3Zug){ k3ZugEnde=performance.now(); if(performance.now()-d.lt>80) k3V=0; } k3Zug=false; d=null; };
   k3cv.addEventListener("pointerup",ende); k3cv.addEventListener("pointercancel",ende);
   tippe(k3cv,(cx,cy)=>{ if(!S||!S.k3||performance.now()-k3ZugEnde<250) return;
-    const r=k3cv.getBoundingClientRect(), b=k3Treffer(S.k3.cam+(cx-r.left)/K3S,(cy-r.top)/K3S); if(b) k3GebSheet(b.id); });
+    const r=k3cv.getBoundingClientRect(), b=k3Treffer(S.k3.cam+(cx-r.left)/K3S,(cy-r.top)/K3S-K3TY); if(b) k3GebSheet(b.id); });
   // Auf der Übersicht tippen oder ziehen springt dorthin
   let kz=false; const spring=e=>{ const r=k3kv.getBoundingClientRect(); k3Fahrt=null; k3V=0; k3Kamera((e.clientX-r.left)/r.width*K3_WW-k3Sicht()/2); };
   k3kv.addEventListener("pointerdown",e=>{ if(!S||!S.k3) return; kz=true; try{ k3kv.setPointerCapture(e.pointerId); }catch(_){} spring(e); });
