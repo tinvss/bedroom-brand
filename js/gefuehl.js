@@ -16,6 +16,8 @@ const KLANG={
   paar:()=>klang([[660,0,0.09],[880,0.07,0.16]],"triangle",0.07),
   kasse:()=>klang([[988,0,0.06],[1319,0.05,0.16]],"sine",0.035),
   gebaut:()=>klang([[196,0,0.09],[294,0.06,0.14]],"triangle",0.09),
+  anruf:()=>klang([[520+Math.min(1,k3P().akt?k3P().akt.hitze:0)*500,0,0.07]],"triangle",0.05),   // je heißer die Aktie, desto höher
+  knall:()=>klang([[180,0,0.25],[90,0.05,0.4]],"sawtooth",0.05),
   alarm:()=>klang([[440,0,0.14],[330,0.16,0.2]],"square",0.025),
   feier:()=>klang([[523,0,0.14],[659,0.12,0.14],[784,0.24,0.14],[1047,0.36,0.4]],"triangle",0.08)};
 // Vibration kennt nur Android. Sie gehört zum Ton: Wer Ruhe will, will beides nicht.
@@ -33,10 +35,19 @@ function gefuehlStart(){ tonKnopf(); $("ton").onclick=tonUm;
   $("sheet").addEventListener("click",()=>{ vorher=S.money; },true);
   $("sheet").addEventListener("click",()=>{ if(S.money<vorher-0.5){ KLANG.gebaut(); brumm(15); } }); }
 function nachStich(){ if(S.hand===0){ KLANG.paar(); brumm(25); } else { KLANG.stich(); brumm(8); } }
+// Kapitel 3 hat eigene Anlässe: Angriff, gewonnenes Haus, Anruf, Verkauf, geplatzte Blase, ein Rivale weniger
+const k3Hoer=()=>{ const P=S.k3.p||{}; return {ang:S.k3.angriff?S.k3.angriff.ende:0, ere:S.k3.ereignis?S.k3.ereignis.ende:0, h:k3Meine().length, an:P.an||0, gew:P.gew||0, platz:P.platz||0, raus:Object.keys(k3Raus()).length}; };
+function k3Klang(v,n){ if(n.raus>v.raus){ KLANG.feier(); brumm([30,60,30]); }
+  else if(n.ang&&n.ang!==v.ang){ KLANG.alarm(); brumm([40,60,40]); }
+  else if(n.platz>v.platz){ KLANG.knall(); brumm(120); }
+  else if(n.gew>v.gew){ KLANG.kasse(); brumm(25); }
+  else if(n.h>v.h){ KLANG.gebaut(); brumm(25); }
+  else if(n.ere&&n.ere!==v.ere) KLANG.paar();
+  else if(n.an>v.an){ KLANG.anruf(); brumm(8); } }
 // Läuft in der Spielschleife: vergleicht mit dem letzten Bild und meldet, was neu ist
 function gefuehl(dt){ if(!S) return; geT+=dt;
-  const jetzt={S, earned:S.earned||0, factory:!!S.factory, etagen:S.floors.length, alarm:S.alarmT||0};
-  const v=geVer; geVer=jetzt; if(!v||v.S!==S||S.k3){ gePlus=0; return; }   // neues Spiel, geladener Stand, Kapitel 3
+  const jetzt={S, earned:S.earned||0, factory:!!S.factory, etagen:S.floors.length, alarm:S.alarmT||0, k3:S.k3?k3Hoer():null};
+  const v=geVer; geVer=jetzt; if(!v||v.S!==S||S.k3){ gePlus=0; if(v&&v.S===S&&v.k3&&jetzt.k3) k3Klang(v.k3,jetzt.k3); return; }   // neues Spiel, geladener Stand, Kapitel 3
   gePlus+=Math.max(0,jetzt.earned-v.earned);
   // Verkäufe sammeln: Später verkauft jede Sekunde jemand, dann soll es nicht dauernd flackern und klingeln
   if(gePlus>=1&&geT>1.1){ const st=$("plus"); st.textContent="+"+zahl(gePlus); gePlus=0; geT=0;
