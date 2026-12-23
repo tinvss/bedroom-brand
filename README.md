@@ -16,6 +16,8 @@ Hier liegt der fertige Stand zum Testen. Kein Build-Schritt, die Seiten laufen d
 Nach einer Änderung an `js/`, `text/` oder `css/` die Zahl hinter `?v=` in beiden HTML-Dateien hochzählen,
 sonst zeigen Handys eine Weile noch die alte Fassung.
 
+Die anonyme Statistik steckt in `js/zaehlen.js`. Sie ist aus, solange dort kein Kürzel von goatcounter.com in `ZAEHL_KONTO` steht.
+
 Zum Testen: `?test` in der Adresse zeigt Testknöpfe, `?test=k3` springt direkt zum Angebot für Kapitel 3,
 `?test=finale` kurz vor das Finale.
 Testspiele werden getrennt gespeichert und überschreiben den echten Spielstand nicht.
