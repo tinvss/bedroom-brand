@@ -15,7 +15,7 @@ html,body{margin:0; background:var(--bg); color:var(--ink); font-family:"Archivo
 .kn{display:flex; gap:6px} .kn .pz{width:44px; padding:0; display:flex; align-items:center; justify-content:center}
 #ton{background:var(--card); color:var(--ink); border:1px solid var(--line)} #ton.aus{color:var(--dim)}
 @media (max-width:400px){ .n{font-size:19px} .top{gap:4px} .lang .n{font-size:14px} .lang .n u{letter-spacing:.02em} }
-@media (max-width:350px){ .kn{gap:4px} .kn .pz{width:40px} .n u{font-size:8px; letter-spacing:0; white-space:nowrap} }
+@media (max-width:350px){ .top{gap:2px} .kn{gap:4px} .kn .pz{width:40px} .n u{font-size:8px; letter-spacing:0; white-space:nowrap} }
 .n small{font-size:14px; color:var(--dim)}
 /* Rückmeldung: Knöpfe geben unter dem Finger nach, Verkäufe hüpfen am Geld */
 .pz:active, .tab:active, .opt:not(.off):active, .m button:active, .box button:active, .close:active, .hand button:active{transform:scale(.96)}
