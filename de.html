@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/spiel.css?v=14">
+<link rel="stylesheet" href="css/spiel.css?v=15">
 <div id="app">
   <div class="top" id="kopf">
     <div class="n m" id="money">0<u>GELD</u></div>
@@ -19,6 +19,7 @@
     <div class="kn"><button class="pz" id="ton"></button><button class="pz" id="pause"></button></div><span id="plus"></span>
   </div>
   <div class="tabs"><button class="tab on" id="tTurm">Turm</button><button class="tab" id="tStadt">Stadt</button><button class="tab" id="tForsch">Forschung</button></div>
+  <div id="ziel"></div>
   <div class="tip" id="tip"></div>
   <div id="resbar"></div>
   <div class="stock" id="stock" style="cursor:pointer"></div>
@@ -36,38 +37,39 @@
 <div id="k3karten"></div>
 <div id="pausenleiste"></div><div id="trophae"></div>
 <div id="tutRing"></div><div id="tutBox"></div>
-<script src="text/de.js?v=14"></script>
-<script src="js/daten.js?v=14"></script>
-<script src="js/zustand.js?v=14"></script>
-<script src="js/helfer.js?v=14"></script>
-<script src="js/turm.js?v=14"></script>
-<script src="js/stadt.js?v=14"></script>
-<script src="js/schritt.js?v=14"></script>
-<script src="js/kapitel2.js?v=14"></script>
-<script src="js/kapitel2-forschung.js?v=14"></script>
-<script src="js/meisterstueck.js?v=14"></script>
-<script src="js/forschung.js?v=14"></script>
-<script src="js/exit.js?v=14"></script>
-<script src="js/tutorial.js?v=14"></script>
-<script src="js/eingaben-turm.js?v=14"></script>
-<script src="js/eingaben-stadt.js?v=14"></script>
-<script src="js/forschung-fenster.js?v=14"></script>
-<script src="js/zeichnen-turm.js?v=14"></script>
-<script src="js/zeichnen-stadt.js?v=14"></script>
-<script src="js/anzeige.js?v=14"></script>
-<script src="js/gefuehl.js?v=14"></script>
-<script src="js/k3-daten.js?v=14"></script>
-<script src="js/k3-skyline.js?v=14"></script>
-<script src="js/k3-anzeige.js?v=14"></script>
-<script src="js/k3-wirtschaft.js?v=14"></script>
-<script src="js/k3-rivalen.js?v=14"></script>
-<script src="js/k3-parkett.js?v=14"></script>
-<script src="js/k3-aufsicht.js?v=14"></script>
-<script src="js/k3-finale.js?v=14"></script>
-<script src="js/k3-stadt.js?v=14"></script>
-<script src="js/k3-uebergang.js?v=14"></script>
-<script src="js/trophaeen.js?v=14"></script>
-<script src="js/auftrag.js?v=14"></script>
-<script src="js/app.js?v=14"></script>
-<script src="js/speichern.js?v=14"></script>
-<script src="js/start.js?v=14"></script>
+<script src="text/de.js?v=15"></script>
+<script src="js/daten.js?v=15"></script>
+<script src="js/zustand.js?v=15"></script>
+<script src="js/helfer.js?v=15"></script>
+<script src="js/turm.js?v=15"></script>
+<script src="js/stadt.js?v=15"></script>
+<script src="js/schritt.js?v=15"></script>
+<script src="js/kapitel2.js?v=15"></script>
+<script src="js/kapitel2-forschung.js?v=15"></script>
+<script src="js/meisterstueck.js?v=15"></script>
+<script src="js/forschung.js?v=15"></script>
+<script src="js/exit.js?v=15"></script>
+<script src="js/tutorial.js?v=15"></script>
+<script src="js/eingaben-turm.js?v=15"></script>
+<script src="js/eingaben-stadt.js?v=15"></script>
+<script src="js/forschung-fenster.js?v=15"></script>
+<script src="js/zeichnen-turm.js?v=15"></script>
+<script src="js/zeichnen-stadt.js?v=15"></script>
+<script src="js/anzeige.js?v=15"></script>
+<script src="js/gefuehl.js?v=15"></script>
+<script src="js/k3-daten.js?v=15"></script>
+<script src="js/k3-skyline.js?v=15"></script>
+<script src="js/k3-anzeige.js?v=15"></script>
+<script src="js/k3-wirtschaft.js?v=15"></script>
+<script src="js/k3-rivalen.js?v=15"></script>
+<script src="js/k3-parkett.js?v=15"></script>
+<script src="js/k3-aufsicht.js?v=15"></script>
+<script src="js/k3-finale.js?v=15"></script>
+<script src="js/k3-stadt.js?v=15"></script>
+<script src="js/k3-uebergang.js?v=15"></script>
+<script src="js/trophaeen.js?v=15"></script>
+<script src="js/auftrag.js?v=15"></script>
+<script src="js/ziele.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
+<script src="js/speichern.js?v=15"></script>
+<script src="js/start.js?v=15"></script>

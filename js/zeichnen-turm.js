@@ -7,6 +7,8 @@ function itemSvg(k,x,y){
   if(k==="leder") return `<rect x="${x-8}" y="${y-5}" width="16" height="10" rx="2" fill="var(--leder)"/>`;
   if(k==="gummi") return `<ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="var(--gummi)"/>`;
   if(k==="metall") return `<rect x="${x-7}" y="${y-4}" width="14" height="8" fill="var(--metall)"/>`;
+  if(k==="sand") return `<path d="M${x-8} ${y+4}l8-9 8 9z" fill="#D8C08A"/>`;
+  if(k==="band") return `<rect x="${x-9}" y="${y-3}" width="18" height="6" rx="2" fill="#8A5A35"/><path d="M${x} ${y-3}v6" stroke="#5E3C20" stroke-width="2"/>`;
   if(k==="schaft") return `<path d="M${x-8} ${y+4}c0-4 2-8 5-9l4 3c3 1 5 2 7 3v3z" fill="var(--schaft)"/>`;
   if(k==="sohle") return `<rect x="${x-10}" y="${y-2}" width="20" height="5" rx="2" fill="var(--sohle)" stroke="#1B1A17" stroke-width=".6"/>`;
   if(k.endsWith("_s")) return shoe(x,y,MODELS[k.slice(0,-2)].col,0.8,k==="hightop_s")+`<circle cx="${x+8}" cy="${y-8}" r="4.2" fill="#E8B429" stroke="#1B1A17" stroke-width=".7"/>`;
@@ -45,10 +47,10 @@ function melderRing(c,r){ if(!r) return; const p=1+Math.sin(animT*4)*0.06, w=r.w
   c.beginPath(); c.roundRect(x-4,y-4,w+8,h+8,10); c.stroke();
   c.setLineDash([]); c.strokeStyle="rgba(214,69,46,.25)"; c.lineWidth=9; c.stroke(); c.restore(); }
 /* ---------- Turm auf Leinwand ---------- */
-const tcv=$("tc"), tctx=tcv&&tcv.getContext?tcv.getContext("2d"):null; let TS=1, TDPR=1, hits=[], lastDraw=0;
+const tcv=$("tc"), tctx=tcv&&tcv.getContext?tcv.getContext("2d"):null; let TS=1, TVX=0, TVW=null, TDPR=1, hits=[], lastDraw=0;
 const FH=132, SLW=60, X0=40, VW=500, ROOF=70, BAND_Y=94, DURCH_Y=BAND_Y+20;   // Höhe der Etage, Arbeitsband und Durchgangsband ab Oberkante
 function towerH(){ const W=aktivesWerk(), n=W.floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0; return ROOF+nextH+n*FH+16; }
-function sizeTower(){ const w=tcv.clientWidth||360; TDPR=Math.min(2,window.devicePixelRatio||1); TS=w/VW; const h=towerH()*TS;
+function sizeTower(){ const w=tcv.clientWidth||360; TDPR=Math.min(2,window.devicePixelRatio||1); TS=w/TVW; const h=towerH()*TS;
   if(Math.abs(tcv.height-h*TDPR)>2||tcv.width!==Math.round(w*TDPR)){ tcv.style.height=h+"px"; tcv.width=Math.round(w*TDPR); tcv.height=Math.round(h*TDPR); } }
 const SHOE_LOW=new (typeof Path2D!=="undefined"?Path2D:Object)("M-12 3c0-4 2-9 6-10l5 3c3 1 7 2 10 4 2 1 3 2 3 3v1h-24z");
 const SHOE_HIGH=new (typeof Path2D!=="undefined"?Path2D:Object)("M-12 3c0-6 1-14 4-16h6l1 7c3 1 7 2 10 4 2 1 3 2 3 3v2h-24z");
@@ -131,13 +133,47 @@ function drawWorker(c,x,y,busy){
   c.fillStyle="#3A2A1E"; c.beginPath(); c.arc(x,y-11,5,Math.PI,0); c.fill();
   c.strokeStyle="#2E6FE4"; c.lineWidth=3; c.lineCap="round"; c.beginPath(); c.moveTo(x+5,y); c.lineTo(x+12,y+4+arm); c.stroke();
 }
+// Solange es nur das Kinderzimmer gibt, füllt es das Bild: fünf der sieben Plätze, dafür größer.
+// Mit der Werkstatt fährt die Kamera zurück und man sieht, dass das Haus Platz zum Wachsen hat.
+function zimmerZoom(dt){ const W=aktivesWerk(), sl=W.floors[0].slots, nah=!S.factory&&W.floors.length===1&&!sl[0]&&!sl[6], ziel=nah?300:VW;
+  if(TVW===null) TVW=ziel; else if(!$("overlay").innerHTML){ const v=VW-300; TVW=ziel>TVW?Math.min(ziel,TVW+dt*v/1.1):ziel; }
+  TVX=(VW-TVW)/2; }
+function himmel(c,H2){ const g=c.createLinearGradient(0,0,0,Math.min(H2,420)); g.addColorStop(0,"#8FC1DE"); g.addColorStop(1,"#F7E3C4"); c.fillStyle=g; c.fillRect(0,0,VW,H2);
+  c.fillStyle="#FFE9A8"; c.beginPath(); c.arc(438,28,13,0,7); c.fill();
+  c.fillStyle="rgba(255,255,255,.75)"; for(const [x0,y,s,v] of [[60,24,1,5],[330,16,.7,3],[210,34,.6,4]]){ const x=(x0+animT*v)%(VW+120)-60; for(const [dx,dy,r] of [[-13,2,9],[0,-3,12],[14,2,8]]){ c.beginPath(); c.ellipse(x+dx*s,y+dy*s,r*1.25*s,r*.72*s,0,0,7); c.fill(); } } }
+// Einrichtung des Kinderzimmers. Alles hinter und unter dem Nähtisch, damit die Plätze frei bleiben.
+function drawZimmer(c,Y){
+  // Fenster mit Himmel und Vorhang
+  c.fillStyle="#A9D3EA"; c.fillRect(110,Y+24,42,38); c.fillStyle="#fff"; c.beginPath(); c.ellipse(110+((animT*3)%60),Y+36,8,4,0,0,7); c.save(); c.rect(110,Y+24,42,38); c.restore(); c.fill();
+  c.fillStyle="#EBDCC6"; c.fillRect(152,Y+24,14,38); c.fillStyle="#9BBF7A"; c.fillRect(110,Y+54,42,8);
+  c.strokeStyle="#FBF8F2"; c.lineWidth=3; c.strokeRect(110,Y+24,42,38); c.beginPath(); c.moveTo(131,Y+24); c.lineTo(131,Y+62); c.stroke();
+  c.fillStyle="#2E6FE4"; c.beginPath(); c.moveTo(104,Y+20); c.lineTo(116,Y+20); c.quadraticCurveTo(114,Y+44,105,Y+66); c.closePath(); c.fill(); c.beginPath(); c.moveTo(158,Y+20); c.lineTo(146,Y+20); c.quadraticCurveTo(148,Y+44,157,Y+66); c.closePath(); c.fill();
+  c.strokeStyle="#8A5A35"; c.lineWidth=2.5; c.beginPath(); c.moveTo(102,Y+20); c.lineTo(160,Y+20); c.stroke();
+  // Poster und Regal
+  c.save(); c.translate(196,Y+42); c.rotate(-.05); c.fillStyle="#E4572E"; c.fillRect(-14,-18,28,36); c.fillStyle="#F2B441"; c.beginPath(); c.arc(0,-4,9,0,7); c.fill(); cShoe(c,0,-2,"#FBF8F2",.72,true); c.fillStyle="#FBF8F2"; c.fillRect(-9,10,18,3); c.restore();
+  c.fillStyle="#8A5A35"; c.fillRect(342,Y+50,54,4); [["#2E6FE4",15],["#F2B441",20],["#1F9E6E",17],["#E46FA0",13]].forEach(([f,h],i)=>{ c.fillStyle=f; c.fillRect(346+i*6,Y+50-h,5,h); }); cShoe(c,384,Y+43,"#2E6FE4",.6,false);
+  // Lichterkette
+  c.strokeStyle="rgba(60,45,30,.45)"; c.lineWidth=1; c.beginPath(); c.moveTo(100,Y+8); for(let k=0;k<5;k++) c.quadraticCurveTo(130+k*60,Y+18,160+k*60,Y+8); c.stroke();
+  for(let k=0;k<15;k++){ const p=(k%3+1)/4, x=100+Math.floor(k/3)*60+p*60, y=Y+8+4*p*(1-p)*5+2; c.fillStyle=["#F2B441","#E4572E","#7CE0A6"][k%3]; c.globalAlpha=.55+.45*Math.sin(animT*2+k*1.7); c.beginPath(); c.arc(x,y,2,0,7); c.fill(); } c.globalAlpha=1;
+  // Boden, Teppich, Kisten und die Katze unter dem Tisch
+  c.fillStyle="#C99A68"; c.fillRect(24,Y+114,452,12); c.fillStyle="rgba(0,0,0,.08)"; for(let x=60;x<470;x+=34) c.fillRect(x,Y+114,1.5,12);
+  c.fillStyle="#E46FA0"; c.beginPath(); c.ellipse(250,Y+120,64,5,0,0,7); c.fill(); c.fillStyle="rgba(255,255,255,.35)"; c.beginPath(); c.ellipse(250,Y+120,46,3,0,0,7); c.fill();
+  for(const [x,f] of [[344,"#2E6FE4"],[368,"#1F9E6E"]]){ c.fillStyle=f; c.fillRect(x,Y+106,21,14); c.fillStyle="rgba(255,255,255,.45)"; c.fillRect(x,Y+106,21,4); }
+  { const a=1+Math.sin(animT*1.6)*.05; c.fillStyle="#3A3833"; c.beginPath(); c.ellipse(156,Y+116,13,6*a,0,0,7); c.fill(); c.beginPath(); c.arc(167,Y+113,5,0,7); c.fill(); c.beginPath(); c.moveTo(163,Y+110); c.lineTo(164,Y+105); c.lineTo(167,Y+109); c.lineTo(170,Y+105); c.lineTo(171,Y+110); c.fill();
+    c.strokeStyle="#3A3833"; c.lineWidth=3; c.lineCap="round"; c.beginPath(); c.moveTo(144,Y+118); c.quadraticCurveTo(136,Y+118,139,Y+111+Math.sin(animT*1.3)*2); c.stroke(); } }
+// Du selbst am Nähtisch. Jeder Stich bewegt den Arm.
+let stichT=-9;
+function drawDu(c,x,y){ const d=Math.max(0,1-(animT-stichT)*6), arm=d*7;
+  c.fillStyle="#E4572E"; c.beginPath(); c.roundRect(x-8,y-6,16,22,6); c.fill(); c.fillStyle="#E8C4A0"; c.beginPath(); c.arc(x,y-13+d,7,0,7); c.fill();
+  c.fillStyle="#3A2A1E"; c.beginPath(); c.arc(x,y-15+d,7.2,Math.PI,0); c.fill(); c.fillRect(x-7.2,y-16+d,3,5);
+  c.strokeStyle="#E4572E"; c.lineWidth=4.5; c.lineCap="round"; c.beginPath(); c.moveTo(x+5,y); c.lineTo(x+16,y+8-arm); c.stroke(); c.strokeStyle="#6C7A89"; c.lineWidth=1.4; c.beginPath(); c.moveTo(x+17,y+4-arm); c.lineTo(x+17,y+13-arm); c.stroke(); }
 function drawTower(dt){
-  if(!tctx) return; const W=aktivesWerk(); sizeTower();
+  if(!tctx) return; const W=aktivesWerk(); zimmerZoom(dt); sizeTower();
   const c=tctx, n=W.floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0, H2=towerH();
-  c.setTransform(TDPR*TS,0,0,TDPR*TS,0,0); hits=[];
+  c.setTransform(TDPR*TS,0,0,TDPR*TS,-TVX*TDPR*TS,0); hits=[];
   const floorTop=f=>ROOF+nextH+(n-1-f)*FH;
   // Himmel und Straße
-  const sky=c.createLinearGradient(0,0,0,H2); sky.addColorStop(0,"#E9E3D6"); sky.addColorStop(1,"#DCD3C3"); c.fillStyle=sky; c.fillRect(0,0,VW,H2);
+  himmel(c,H2);
   c.fillStyle="#8E877A"; c.fillRect(0,H2-14,VW,14);
   // Dach
   c.fillStyle="rgba(0,0,0,.15)"; c.beginPath(); c.moveTo(26,ROOF+6); c.lineTo(256,16); c.lineTo(486,ROOF+6); c.fill();
@@ -157,22 +193,26 @@ function drawTower(dt){
     // Raum
     const wall=c.createLinearGradient(0,Y,0,Y+FH); wall.addColorStop(0,kid?"#EBDCC6":"#EDE4D3"); wall.addColorStop(1,kid?"#E2CFB4":"#E1D6C2");
     c.fillStyle=wall; c.fillRect(24,Y+6,452,FH-12);
-    if(kid){ c.fillStyle="rgba(228,87,46,.035)"; for(let k=0;k<12;k++) c.fillRect(24+k*38,Y+6,19,FH-12); }
+    if(kid){ c.fillStyle="rgba(228,87,46,.05)"; for(let k=0;k<12;k++) c.fillRect(24+k*38,Y+6,19,FH-12); drawZimmer(c,Y); }
     // Lampe mit Lichtkegel
-    for(const lx of [140,360]){ const g=c.createRadialGradient(lx,Y+10,4,lx,Y+40,90); g.addColorStop(0,"rgba(255,226,160,.45)"); g.addColorStop(1,"rgba(255,226,160,0)");
+    if(!kid) for(const lx of [140,360]){ const g=c.createRadialGradient(lx,Y+10,4,lx,Y+40,90); g.addColorStop(0,"rgba(255,226,160,.45)"); g.addColorStop(1,"rgba(255,226,160,0)");
       c.fillStyle=g; c.fillRect(lx-100,Y+6,200,FH-12); c.fillStyle="#1B1A17"; c.fillRect(lx-1,Y+6,2,8); c.fillStyle="#F2D38A"; c.beginPath(); c.arc(lx,Y+16,5,0,7); c.fill(); }
     // Fenster in der Außenwand
     c.fillStyle="#9DB7C4"; c.fillRect(16,Y+28,8,34); c.fillRect(476,Y+28,8,34);
-    if(kid){ c.fillStyle="rgba(46,111,228,.35)"; c.fillRect(430,Y+12,22,16); c.fillStyle="rgba(242,180,65,.4)"; c.fillRect(404,Y+14,18,12); }
     c.fillStyle="#8E877A"; c.font="800 10px Archivo, system-ui, sans-serif"; c.textAlign="left";
-    c.fillText(kid?TX.bedroom_2:f===0?(W.name==="uhren"?TX.manufactory_2:TX.workshop):`${TX.floor_2}${f+1}${TX.etage}`,32,Y+20);
+    if(!kid) c.fillText(f===0?(W.name==="uhren"?TX.manufactory_2:TX.workshop):`${TX.floor_2}${f+1}${TX.etage}`,32,Y+20);
     // Förderband mit laufenden Rollen
+    const off=((animT*24*d)%12+12)%12;
+    if(kid){ c.fillStyle="#7A4E2C"; for(const bx of [112,250,388]) c.fillRect(bx-3,laneY+4,6,24); c.fillStyle="#A8713F"; c.beginPath(); c.roundRect(X0-2,laneY-5,SLW*L+4,13,4); c.fill(); c.fillStyle="#C48A54"; c.fillRect(X0,laneY-5,SLW*L,5); }
+    else {
     c.fillStyle="#2B2A26"; c.beginPath(); c.roundRect(X0-2,laneY-7,SLW*L+4,16,5); c.fill();
     c.fillStyle="#3E3C36"; c.fillRect(X0,laneY-4,SLW*L,10);
-    const off=((animT*24*d)%12+12)%12; c.fillStyle="#57544C"; for(let k=-1;k<SLW*L/12+1;k++){ const xx=X0+k*12+off; if(xx>X0&&xx<X0+SLW*L-3) c.fillRect(xx,laneY-4,3,10); }
+    c.fillStyle="#57544C"; for(let k=-1;k<SLW*L/12+1;k++){ const xx=X0+k*12+off; if(xx>X0&&xx<X0+SLW*L-3) c.fillRect(xx,laneY-4,3,10); } }
     // Maschinenplätze
     for(let i=0;i<L;i++){ const x=X0+i*SLW, m=F.slots[i];
-      if(!m){ c.setLineDash([4,4]); c.strokeStyle="rgba(122,115,102,.55)"; c.lineWidth=1.4; c.beginPath(); c.roundRect(x+7,laneY-70,SLW-14,54,7); c.stroke(); c.setLineDash([]);
+      if(!m&&kid){ if(i===2){ drawDu(c,x+22,laneY-22); }
+        else { c.fillStyle="rgba(255,255,255,.72)"; c.beginPath(); c.arc(x+SLW/2,laneY-20,11,0,7); c.fill(); c.strokeStyle="#8A5A35"; c.lineWidth=2.4; c.lineCap="round"; c.beginPath(); c.moveTo(x+SLW/2,laneY-25); c.lineTo(x+SLW/2,laneY-15); c.moveTo(x+SLW/2-5,laneY-20); c.lineTo(x+SLW/2+5,laneY-20); c.stroke(); } }
+      else if(!m){ c.setLineDash([4,4]); c.strokeStyle="rgba(122,115,102,.55)"; c.lineWidth=1.4; c.beginPath(); c.roundRect(x+7,laneY-70,SLW-14,54,7); c.stroke(); c.setLineDash([]);
         c.strokeStyle="rgba(122,115,102,.7)"; c.lineWidth=1.8; c.beginPath(); c.moveTo(x+SLW/2,laneY-49); c.lineTo(x+SLW/2,laneY-37); c.moveTo(x+SLW/2-6,laneY-43); c.lineTo(x+SLW/2+6,laneY-43); c.stroke(); }
       else { const col=(m.t==="asm"||m.t==="endm")?(W.models[m.model]||{}).c2||"#1B1A17":m.t==="equip"?"#C98A1B":(m.t==="seal"||m.t==="zert")?"#B8860B":m.t==="lab"?"#7B5BC0":m.t==="ofen"?"#C9824A":(m.t==="fein"||m.t==="werk")?"#6C7A89":"#1B1A17";
         const T0=speedOf(W,m);
@@ -255,9 +295,17 @@ function drawTower(dt){
     if(melderZiel.art==="aufzug") melderRing(c,liftRect(melderZiel.f));
     else if(melderZiel.art==="annahme") melderRing(c,doorRect(melderZiel.f)); }
 }
+let paarT=-9;
 function renderHand(){
   const canSew=S.lager.leder>0&&S.lager.gummi>0;
-  $("hand").innerHTML = S.factory ? "" : `<div class="hand"><button id="sew" ${canSew?"":"disabled style='opacity:.4'"}${TX.sew_i_style_width}${S.hand/6*100}%"></i></div><span>${canSew?TX.six_stitches_one_pair:TX.out_of_material_build}</span></div></div>`;
-  if($("sew")) $("sew").onclick=()=>{ sew(); nachStich(); renderHand(); hud(); $("sew").classList.add("stich"); };
+  if(S.factory){ $("hand").innerHTML=""; return; }
+  // Der Schuh füllt sich mit jedem Stich, so sieht man ohne Text, was der Knopf tut
+  const n=S.hand, neu=animT-paarT<0.7, d="M-12 3c0-4 2-9 6-10l5 3c3 1 7 2 10 4 2 1 3 2 3 3v1h-24z";
+  $("hand").innerHTML=`<div class="hand naeh"><div class="oben"><svg viewBox="-15 -11 30 21" class="${neu?"hopp":""}"><clipPath id="hc"><rect x="-13" y="-12" width="${neu?26:n/6*26}" height="24"/></clipPath>
+      <path d="${d}" fill="#E9DFCC" stroke="#B9AD97" stroke-width=".8" stroke-dasharray="2 1.6"/><rect x="-12" y="4" width="24" height="3" rx="1" fill="#E9DFCC"/>
+      <g clip-path="url(#hc)"><path d="${d}" fill="#E4572E"/><rect x="-12" y="4" width="24" height="3" rx="1" fill="#fff" stroke="#1B1A17" stroke-width=".5"/><path d="M-9 1.6h19" stroke="#FFD9A0" stroke-width=".9" stroke-dasharray="1.6 1.4"/></g></svg>
+    <div><div class="stiche">${[0,1,2,3,4,5].map(k=>`<i class="${neu||k<n?"an":""}"></i>`).join("")}</div><span>${canSew||n?TX.x_naeh_text:TX.out_of_material_build}</span></div></div>
+    <button id="sew" ${canSew?"":"disabled style='opacity:.4'"}>${TX.x_naehen}</button></div>`;
+  if($("sew")) $("sew").onclick=()=>{ const vor=S.hand; sew(); stichT=animT; if(vor===5&&S.hand===0) paarT=animT; nachStich(); renderHand(); hud(); $("sew").classList.add("stich"); };
 }
 function renderTower(){ renderHand(); }

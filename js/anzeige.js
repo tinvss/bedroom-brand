@@ -89,9 +89,15 @@ function overview(){
 // Eine Zeile nur dann neu bauen, wenn sich ihr Inhalt geändert hat. Wer den Inhalt
 // zehnmal pro Sekunde ersetzt, reißt dem Finger das Ziel unter der Kuppe weg.
 function setzeWennNeu(el,html){ if(!el||el.dataset.h===html) return; el.dataset.h=html; el.innerHTML=html; }
+// Am Anfang zählt nur Nähen, Verkaufen und die erste Werkbank. Was erst später Sinn ergibt, kommt erst dann ins Bild.
+function anfangsUI(){ const B=document.body.classList, da=S.awake||S.posts.length>0||S.ammo>0||S.floors.some(F=>F.slots.some(m=>m&&m.t==="equip"));
+  B.toggle("anfang",!S.factory); B.toggle("ohneausr",!da);
+  B.toggle("ohnestadt",!S.factory&&view==="turm"&&!S.sources.some(q=>q.trucks>0)&&Math.min(S.lager.leder,S.lager.gummi)>3&&(tutOn?tutI<4:!S.tutDone));
+  const n=S.factory?TX.x_tab_turm:TX.x_tab_zimmer; if($("tTurm").textContent!==n) $("tTurm").textContent=n; }
 function hud(){
   $("kopf").classList.toggle("lang",zahl(S.money).length+zahl(S.sold).length>11);   // Millionen: kleinere Ziffern, sonst schiebt sich die Kopfzeile aus dem Bild
   if(S.k3) return k3Hud();
+  anfangsUI(); zieleZeigen();
   $("money").innerHTML=zahl(S.money)+`<u>${S.money<0?TX.debt:TX.cash}</u>`; $("money").style.color=S.money<0?"var(--bad)":"";
   $("pairs").innerHTML=(S.factory?zahl(S.sold):S.sold+`<small>/${FACTORY_AT}</small>`)+TX.sold_2;   // bis zur Werkstatt steht das Ziel dabei
   $("ammo").innerHTML=S.ammo+`${TX.gear_6}${S.ammoCap}</u>`;
@@ -100,7 +106,7 @@ function hud(){
   const W=aktivesWerk(), roh=Object.keys(W.lager), nam={leder:TX.leather,gummi:TX.rubber,metall:TX.metal,sand:TX.x_sand,band:TX.straps_2};
   const fx=k=>`<b style="color:${W.lager[k]>=W.lagerCap?"var(--bad)":W.lager[k]===0?"var(--ammo)":"var(--ink)"}">${W.lager[k]}</b>`;
   const teile=W.teile.filter(k=>W.parts[k]>0).map(k=>W.parts[k]+" "+TX.x_rohstoff[k]).join(", ");
-  setzeWennNeu($("stock"),`${TX.overview_storage}${roh.map(k=>fx(k)+" "+nam[k]).join(" · ")}${TX.up_to}${W.lagerCap}${TX.each}${teile?TX.parts+teile:""}${fin?TX.finished+fin:""}`);
+  setzeWennNeu($("stock"),`${TX.overview_storage}${roh.filter(k=>k!=="metall"||S.factory).map(k=>`<i class="chip"><svg viewBox="-11 -9 22 18" width="17" height="14">${itemSvg(k,0,0)}</svg>${fx(k)}<u> ${nam[k]}</u></i>`).join("")}${teile?TX.parts+teile:""}${fin?TX.finished+fin:""}`);
   { const st=S.trucks.map(truckState), wait=st.filter(x=>x==="voll").length, park=st.filter(x=>x==="leer").length;
     const stehen=S.trucks.filter(t=>t.wait).length;
     setzeWennNeu($("fleet"),`${TX.fleet_2}${fleetUsed()}${TX.of_2}${S.fleet}</b><span>${Math.round((fleetUsed()-stehen*2/3)*truckUpkeep*60)}${TX.per_minute}${wait?` · <span class="warn">${wait}${TX.waiting_bay_full}`:""}${park?` · <span class="warn">${park}${TX.idle_at_an_empty}`:""}${TX.manage}`); }
@@ -319,5 +325,5 @@ function intro(){ paused=true;
   // Wer wiederkommt, spielt weiter. Kein Fenster mit "Neues Spiel" direkt daneben, das kostet sonst eine ganze Partie.
   if(hasSave()&&loadGame()){ $("overlay").innerHTML=""; paused=false; setPauseUI();
     if(S.k3){ k3Modus(true); if(!S.k3.seen.ankunft) k3Ankunft(); } return; }
-  $("overlay").innerHTML=`${TX.sohle_a_bedroom_ten}`;
+  $("overlay").innerHTML=titelHtml();
   $("go").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); tutOn=true; tutI=0; }; }

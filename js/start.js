@@ -20,7 +20,7 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
   $("pause").onclick=()=>{ paused=!paused; setPauseUI(); pausenLeiste(paused); };
   $("tip").onclick=()=>$("tip").classList.toggle("auf");   // Tipp auf den Melder zeigt den Rest
   $("fleet").onclick=fleetSheet; $("resbar").onclick=()=>$("tForsch").onclick(); $("stock").onclick=overview;
-  tippe(tcv,(cx,cy)=>{ const r=tcv.getBoundingClientRect(), x=(cx-r.left)/TS, y=(cy-r.top)/TS;
+  tippe(tcv,(cx,cy)=>{ const r=tcv.getBoundingClientRect(), x=(cx-r.left)/TS+TVX, y=(cy-r.top)/TS;
     for(let k=hits.length-1;k>=0;k--){ const h=hits[k]; if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){ h.act(); return; } } });
   tippe(cv,(cx,cy)=>{ const r=cv.getBoundingClientRect(), y=(cy-r.top)/T-TOPR();
     if(y<0&&zoneState()!=="open"){ zoneTap(); return; }

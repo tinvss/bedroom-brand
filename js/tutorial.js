@@ -18,23 +18,27 @@ const TUT=[
  {t:TX.tap_an_empty_spot, optT:TX.take_the_workbench_with, view:"turm", tower:()=>emptySlot(3), opt:'[data-b="bench"]', preis:()=>MACH.bench.cost, ziel:TX.x_ziel_bench, done:()=>hasM("bench")},
  {t:TX.he_is_still_slow, optT:TX.train_him_he_sews, view:"turm",
    tower:()=>findM(m=>m.t==="bench"), opt:"[data-tr]", done:()=>{ const b=findM(m=>m.t==="bench"); return !b||(S.floors[b[0]].slots[b[1]].lvl||0)>=1; }, preis:()=>MACH.bench.up[1], ziel:TX.x_ziel_lernen},
- {t:TX.tap_the_tannery_that, optT:TX.build_a_route_a, view:"stadt", city:()=>S.sources[0], opt:"[data-go]", preis:()=>routeCost(S.sources[0]), ziel:TX.x_ziel_leder, done:()=>S.sources[0].trucks>0},
- {t:TX.now_the_rubber_plant, optT:TX.build_a_route_here, view:"stadt", city:()=>S.sources[1], opt:"[data-go]", preis:()=>routeCost(S.sources[1]), ziel:TX.x_ziel_gummi, done:()=>S.sources[1].trucks>0},
+ {t:TX.tap_the_tannery_that, optT:TX.build_a_route_a, view:"stadt", city:()=>S.sources[0], opt:'[data-go="weg"]', preis:()=>routeCost(S.sources[0]), ziel:TX.x_ziel_leder, done:()=>S.sources[0].trucks>0},
+ {t:TX.now_the_rubber_plant, optT:TX.build_a_route_here, view:"stadt", city:()=>S.sources[1], opt:'[data-go="weg"]', preis:()=>routeCost(S.sources[1]), ziel:TX.x_ziel_gummi, done:()=>S.sources[1].trucks>0},
  {t:TX.up_there_is_your, view:"stadt", el:()=>$("fleet"), info:true},
  {t:TX.at_15_pairs_sold, view:"turm", el:()=>$("pairs"), frei:true, done:()=>S.factory, prog:()=>S.sold+TX.of_15},
  {t:TX.the_workshop_is_open, optT:TX.take_a_cutter_it, view:"turm", tower:()=>emptySlot(0), opt:'[data-b="cut"]', preis:()=>MACH.cut.cost, ziel:MACH.cut.n, done:()=>hasM("cut")},
  {t:TX.a_press_next_to, optT:TX.the_press_turns_rubber, view:"turm", tower:()=>emptySlot(1), opt:'[data-b="press"]', preis:()=>MACH.press.cost, ziel:MACH.press.n, done:()=>hasM("press")},
  {t:TX.goods_travel_to_the, optT:TX.take_assembly_it_builds, view:"turm", tower:()=>emptySlot(2), opt:'[data-b="asm"]', preis:()=>MACH.asm.cost, ziel:MACH.asm.n, done:()=>hasM("asm")},
  {t:TX.gangs_are_coming_soon, optT:TX.the_gear_shop_turns, view:"turm", tower:()=>emptySlot(6), opt:'[data-b="equip"]', preis:()=>MACH.equip.cost, ziel:MACH.equip.n, done:()=>hasM("equip")},
- {t:TX.the_gear_shop_needs, optT:TX.build_route, view:"stadt", city:()=>S.sources[4], opt:"[data-go]", preis:()=>routeCost(S.sources[4]), ziel:TX.x_ziel_metall, done:()=>S.sources[4].trucks>0},
- {t:TX.the_green_circle_is, optT:TX.build_a_guard_post, view:"stadt", city:()=>({x:5.5,y:10.5}), opt:"[data-go]", preis:postCost, ziel:TX.x_ziel_posten, done:()=>S.posts.length>0},
- {t:TX.from_here_it_s, info:true, last:true}
+ {t:TX.the_gear_shop_needs, optT:TX.build_route, view:"stadt", city:()=>S.sources[4], opt:'[data-go="weg"]', preis:()=>routeCost(S.sources[4]), ziel:TX.x_ziel_metall, done:()=>S.sources[4].trucks>0},
+ {t:TX.the_green_circle_is, optT:TX.build_a_guard_post, view:"stadt", city:()=>({x:5.5,y:10.5}), opt:'[data-go="posten"]', preis:postCost, ziel:TX.x_ziel_posten, done:()=>S.posts.length>0},
+ {t:TX.from_here_it_s, el:()=>$("ziel"), info:true, last:true}
 ];
+// Fünfzehn Schritte am Stück schrecken ab. Vier kurze Abschnitte mit Punkten zeigen, dass es gleich weitergeht.
+const TUT_TEILE=[4,4,3,4];
+function tutKopf(){ let i=tutI, k=0; while(k<TUT_TEILE.length-1&&i>=TUT_TEILE[k]) i-=TUT_TEILE[k++];
+  return `${TX.x_tut_teile[k]} <span class="pkt">${Array.from({length:TUT_TEILE[k]},(_,q)=>`<i class="${q<i?"an":q===i?"dran":""}"></i>`).join("")}</span>`; }
 function rectOf(st){
   if(st.el){ const e=st.el(); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height}; }
   if(st.tower){ const t=st.tower(); if(!t) return null; const r=tcv.getBoundingClientRect(), n=aktivesWerk().floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0;
-    const Y=ROOF+nextH+(n-1-t[0])*FH, laneY=Y+BAND_Y; return {x:r.left+(X0+t[1]*SLW)*TS, y:r.top+(laneY-76)*TS, w:SLW*TS, h:84*TS}; }
-  if(st.tw){ const q=st.tw(); if(!q) return null; const r=tcv.getBoundingClientRect(); return {x:r.left+q.x*TS, y:r.top+q.y*TS, w:q.w*TS, h:q.h*TS}; }
+    const Y=ROOF+nextH+(n-1-t[0])*FH, laneY=Y+BAND_Y; return {x:r.left+(X0+t[1]*SLW-TVX)*TS, y:r.top+(laneY-76)*TS, w:SLW*TS, h:84*TS}; }
+  if(st.tw){ const q=st.tw(); if(!q) return null; const r=tcv.getBoundingClientRect(); return {x:r.left+(q.x-TVX)*TS, y:r.top+q.y*TS, w:q.w*TS, h:q.h*TS}; }
   if(st.k3){ const b=k3Geb(st.k3()); if(!b||!S.k3) return null; const r=k3cv.getBoundingClientRect(), sw=k3Sicht();
     // Zu Beginn des Schritts fährt die Kamera hin, falls nötig. Danach darf man frei wischen.
     if(!st.gefahren&&!k3Fahrt&&!k3Zug){ st.gefahren=true; if(b.x<S.k3.cam||b.x+b.w>S.k3.cam+sw) k3Fahre(b.x+b.w/2-sw/2,0.8); }
@@ -83,9 +87,10 @@ function tutUpdate(){
   else ring.style.display="none";
   const key=stepKey+"|"+text+"|"+prog;
   if(box.dataset.key!==key){ box.dataset.key=key;
-    box.innerHTML=`<div class="st">${fromQ?(S.k3?"NOVA HARBOR":TX.what_just_happened):TX.step+(tutI+1)+TX.of_4+TUT.length}</div>${text}${prog?`<div style="color:#F2B441;font-weight:800;margin-top:4px">${prog}</div>`:""}${TX.end_tutorial}${st.info?`<button id="tutNext">${st.last?TX.x_los:TX.continue_2}</button>`:""}</div>`;
+    box.innerHTML=`<div class="st">${fromQ?(S.k3?"NOVA HARBOR":String(st.id)[0]==="z"?TX.x_z_titel.toUpperCase():TX.what_just_happened):tutKopf()}</div>${text}${prog?`<div style="color:#F2B441;font-weight:800;margin-top:4px">${prog}</div>`:""}${TX.end_tutorial}${st.info?`<button id="tutNext">${st.last?TX.x_los:TX.continue_2}</button>`:""}</div>`;
     $("tutEnd").onclick=()=>{ tutOn=false; tutQ=[]; S.tutDone=true; if(S.tapPause||S.alarmPause){ S.tapPause=false; S.alarmPause=false; paused=false; setPauseUI(); } tutUpdate(); };
     if($("tutNext")) $("tutNext").onclick=()=>{ if(fromQ){ const q=tutQ.shift(); if(q&&q.onNext) q.onNext(); } else tutI++; box.dataset.key=""; tutUpdate(); }; }
+  box.classList.toggle("ohneende",fromQ&&String(st.id)[0]==="z");   // ein Hinweis zum Ziel ist kein Tutorial, das man beenden müsste
   box.style.display="block";
   // Unter die Kopfzeile, damit das Geld sichtbar bleibt. Das Fenster macht darunter Platz, sonst verdeckt der Hinweis die Überschrift.
   document.documentElement.style.setProperty("--fensterhoch", sheetOpen ? (innerHeight-$("kopf").offsetHeight-box.offsetHeight-14)+"px" : "85vh");
@@ -109,7 +114,7 @@ function robGuide(p,src){
   spot=spot||{x:HQ.x+1,y:HQ.y-1.5};
   paused=true; setPauseUI(); if(!tutOn) tutI=TUT.length; tutOn=true; switchView("stadt");
   tutQ.push({id:1, view:"stadt", city:()=>p, info:true, t:`${TX.raid_your}${name}${TX.truck_was_robbed_the}${name}${TX.will_run_short_in}${name}${TX.will_stand_still}`, onNext:()=>{ paused=false; setPauseUI(); }},
-    {id:2, view:"stadt", city:()=>spot, opt:"[data-go]", t:TX.this_is_how_you, optT:TX.build_a_guard_post_2, preis:postCost, ziel:TX.x_ziel_posten, done:()=>S.posts.length>nPosts},
+    {id:2, view:"stadt", city:()=>spot, opt:'[data-go="posten"]', t:TX.this_is_how_you, optT:TX.build_a_guard_post_2, preis:postCost, ziel:TX.x_ziel_posten, done:()=>S.posts.length>nPosts},
     {id:3, view:"stadt", city:()=>S.posts[S.posts.length-1]||spot, info:true, t:TX.the_yellow_bar_on});
 }
 
