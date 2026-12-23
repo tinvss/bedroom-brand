@@ -17,7 +17,7 @@ function stat(k,n){ if(!S) return; S.stats=S.stats||{}; (S.stats[k]=S.stats[k]||
 function perMin(k){ const a=(S.stats||{})[k]; if(!a) return 0; const now=S.t; while(a.length&&now-a[0][0]>60) a.shift(); const span=Math.min(60,Math.max(15,now-(S.statStart||0))); return Math.round(a.reduce((x,y)=>x+y[1],0)*60/span); }
 const lagerSum=()=>S.lager.leder+S.lager.gummi+S.lager.metall;
 const fachVoll=k=>S.lager[k]>=S.lagerCap;
-const basePrice=(d,m)=>MODELS[m].p0/(1+d.s[m]/10);
+const basePrice=(d,m)=>MODELS[m].p0*hart("preis")/(1+d.s[m]/10);
 const fakeLoad=(d,m)=>S.fakes.filter(f=>f.d===d&&f.m===m).reduce((a,f)=>a+f.str,0);
 // Buden drücken den Preis, aber nie unter vierzig Prozent. Vorher fiel ein Paar bis auf 8, davon lief
 // nicht einmal der Fuhrpark, und das rettende Siegel war nicht mehr zu bezahlen.

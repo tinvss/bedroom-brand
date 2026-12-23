@@ -10,9 +10,9 @@ const k3FReste=()=>K3_GEB.filter(b=>b.typ!=="turm"&&S.k3.g[b.id].o==="goldhorn")
 const k3FProzent=()=>K3F_PAKETE.slice(0,k3F().n).reduce((a,x)=>a+x.p,0);
 const k3FLetztes=()=>k3F().n===K3F_PAKETE.length-1;
 const k3FWartet=()=>Math.max(0,Math.ceil((k3F().pauseT||0)-S.t));
-const k3FPreis=()=>Math.round(S.k3.budget*K3F_PAKETE[k3F().n].f*(k3Skandal("goldhorn")?0.75:1)/1000)*1000;
+const k3FPreis=()=>Math.round(S.k3.budget*K3F_PAKETE[k3F().n].f*hart("paket")*(k3Skandal("goldhorn")?0.75:1)/1000)*1000;
 // Wie weit er beim letzten Paket mitgeht. Ein Skandal nimmt ihm auch hier die Luft.
-const k3FMax=()=>Math.round(S.k3.budget*K3F_PAKETE[K3F_PAKETE.length-1].f*(k3Skandal("goldhorn")?1:1.45));
+const k3FMax=()=>Math.round(S.k3.budget*K3F_PAKETE[K3F_PAKETE.length-1].f*hart("paket")*(k3Skandal("goldhorn")?1:1.45));
 
 function k3FStep(){ const F=k3F();
   if(F.fertig){ if(!F.schluss&&S.t-F.siegT>=K3F_SCHLUSS&&!$("overlay").innerHTML){ F.schluss=true; k3FSchluss(); }
@@ -61,7 +61,9 @@ function k3FBilanz(neu){ const B=k3F().bilanz||{}; paused=true; setPauseUI();
   $("overlay").innerHTML=`<div class="over"><div class="box win">${conf}<h2>${TX.k3_f_bilanz_titel}</h2><p>${TX.k3_f_bilanz_text}</p>
     ${z(TX.k3_b_zeit,TX.k3_b_min(B.min))}${z(TX.k3_b_hafen,TX.k3_b_min(B.hafen))}${z(TX.k3_b_paare,k3Fmt(B.paare||0))}${z(TX.k3_b_haeuser,B.haeuser+" / "+K3_GEB.length)}
     ${z(TX.k3_b_rekord,k3Fmt(B.rekord||0))}${z(TX.k3_b_platz,B.platz)}${z(TX.k3_b_razzien,B.razzien)}${z(TX.k3_b_strafen,k3Fmt(B.strafen||0))}
-    <p style="font-size:13px;margin-top:12px">${TX.k3_f_weiter_text}</p><button id="k3fok">${TX.k3_f_weiter}</button></div></div>`;
+    <p style="font-size:13px;margin-top:12px">${TX.k3_f_weiter_text}</p><button id="k3fok">${TX.k3_f_weiter}</button>
+    <button id="k3fneu" style="background:none;color:var(--soft);border:1px solid var(--line);margin-top:8px">${TX.x_neu_titel}</button></div></div>`;
+  $("k3fneu").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); trPruefe(); neuSheet(); };
   $("k3fok").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); }; }
 
 // Was im Fenster des Turms steht, solange er noch nicht dir gehört

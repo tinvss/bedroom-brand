@@ -1,0 +1,68 @@
+// Trophäen, Pausenleiste und die neue Runde
+/* ================= Trophäen ================= */
+// Trophäen liegen neben dem Spielstand und überleben ein neues Spiel. Sie lesen nur, was ohnehin im Stand steht,
+// deshalb bekommt auch ein alter Spielstand nachträglich, was er schon geschafft hat.
+const TR_KEY="bb.trophaeen"+(testModus()?".test":"");
+let trHat={}; try{ trHat=JSON.parse(localStorage.getItem(TR_KEY))||{}; }catch(e){}
+const trFinale=()=>!!S.k3&&k3FFertig();
+const TROPHAEEN=[
+ {id:"paar",      kap:1, ok:()=>S.sold>=1},
+ {id:"werkstatt", kap:1, ok:()=>S.factory},
+ {id:"hundert",   kap:1, ok:()=>S.sold>=100, st:()=>[S.sold,100]},
+ {id:"tausend",   kap:1, ok:()=>S.sold>=1000, st:()=>[S.sold,1000]},
+ {id:"versteck",  kap:1, ok:()=>S.cleared>=1},
+ {id:"turm",      kap:1, ok:()=>S.floors.length>=FLOOR_COST.length, st:()=>[S.floors.length,FLOOR_COST.length]},
+ {id:"stadt",     kap:1, ok:()=>S.districts.every(d=>d.shop), st:()=>[S.districts.filter(d=>d.shop).length,S.districts.length]},
+ {id:"anwalt",    kap:1, ok:()=>S.sues>=3, st:()=>[S.sues,3]},
+ {id:"forschung", kap:1, ok:()=>allResearched(), st:()=>[resFertig(),TECH.length]},
+ {id:"modewoche", kap:1, ok:()=>S.exited||!!(S.fw&&S.fw.state==="won")},
+ {id:"uhr",       kap:2, ok:()=>!!S.uhr&&boutiquen().some(b=>b.verkauft>=1)},
+ {id:"meister",   kap:2, ok:()=>S.meisterFertig},
+ {id:"kratzer",   kap:2, ok:()=>S.meisterFertig&&!!S.mw&&!S.mw.expWeg},
+ {id:"tempo",     kap:2, ok:()=>S.meisterFertig&&(S.k3?S.k3alt?S.k3alt.t:S.k3.t0:S.t)<=3600},
+ {id:"haus",      kap:3, ok:()=>!!S.k3&&k3Meine().length>=1},
+ {id:"viertel",   kap:3, ok:()=>!!S.k3&&K3_VIERTEL.some(v=>k3ViertelKomplett(v.id))},
+ {id:"blase",     kap:3, ok:()=>!!S.k3&&!!S.k3.p&&(S.k3.p.platz||0)>=1},
+ {id:"rekord",    kap:3, ok:()=>!!S.k3&&!!S.k3.p&&(S.k3.p.rekord||0)>=S.k3.budget},
+ {id:"finale",    kap:3, ok:trFinale},
+ {id:"sauber",    kap:3, ok:()=>trFinale()&&!!S.k3.fin.bilanz&&!S.k3.fin.bilanz.razzien},
+ {id:"alles",     kap:3, ok:()=>trFinale()&&k3Meine().length===K3_GEB.length},
+ {id:"hart",      kap:3, ok:()=>trFinale()&&!!S.hart}];
+const trZahl=()=>TROPHAEEN.filter(t=>trHat[t.id]).length;
+const TR_POKAL=an=>`<svg width="26" height="26" viewBox="0 0 26 26" style="flex:none"><path d="M7 3h12v7a6 6 0 0 1-12 0z" fill="${an?"#F2B441":"#D5CCBC"}"/><path d="M7 5H3v2a4 4 0 0 0 4 4M19 5h4v2a4 4 0 0 1-4 4" fill="none" stroke="${an?"#F2B441":"#D5CCBC"}" stroke-width="2"/><path d="M12 15h2v4h-2zM8 20h10v3H8z" fill="${an?"#8A5A35":"#ABA394"}"/></svg>`;
+let trT=0, trWarten=[], trZeigtBis=0;
+function trPruefe(){ if(!S) return; const neu=TROPHAEEN.filter(t=>!trHat[t.id]&&t.ok()); if(!neu.length) return;
+  neu.forEach(t=>trHat[t.id]=Date.now()); try{ localStorage.setItem(TR_KEY,JSON.stringify(trHat)); }catch(e){}
+  // Lädt jemand einen alten Stand, kommen viele auf einmal: dann eine Meldung statt zehn hintereinander
+  if(neu.length>2) trWarten.push({t:TX.x_tr_mehrere(neu.length), s:TX.x_tr_mehrere_s}); else neu.forEach(t=>trWarten.push({t:TX.x_tr[t.id][0], s:TX.x_tr_neu})); }
+// Läuft in der Spielschleife, prüft einmal pro Sekunde
+function trStep(dt){ trT+=dt; if(trT<1) return; trT=0; trPruefe(); const el=$("trophae"), jetzt=performance.now();
+  if(jetzt<trZeigtBis) return; el.classList.remove("an");
+  if(!trWarten.length||$("overlay").innerHTML||$("sheet").innerHTML||$("k3intro")) return;
+  const m=trWarten.shift(); el.innerHTML=TR_POKAL(true)+`<div><span>${m.s}</span><b>${m.t}</b></div>`; el.classList.add("an"); trZeigtBis=jetzt+3600; KLANG.feier(); brumm([20,40,20]); }
+function trSheet(){ reopen=null; let h=`<h3 data-still="1">${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</h3><p>${TX.x_tr_text}</p>`, kap=0;
+  for(const t of TROPHAEEN){ const an=!!trHat[t.id], [n,d]=TX.x_tr[t.id];
+    if(t.kap!==kap){ kap=t.kap; h+=`<p class="trkap">${TX.x_tr_kapitel(kap)}</p>`; }
+    const st=!an&&t.st?t.st():null;
+    h+=`<div class="trz ${an?"an":""}">${TR_POKAL(an)}<div><b>${n}</b><span>${d}</span></div>${st?`<em>${zahl(Math.min(st[0],st[1]))}/${zahl(st[1])}</em>`:""}</div>`; }
+  openSheet(h); }
+
+/* ================= Neue Runde ================= */
+// In der harten Stadt sind Banden zäher und schneller, Schuhe billiger, die Rivalen in Nova Harbor flinker.
+const HART={dieb:1.5, takt:0.78, preis:0.85, rivale:0.75, paket:1.25};
+const hart=k=>S&&S.hart?HART[k]:1;
+// Neu laden statt aufräumen: So bleibt nichts aus Kapitel 3 stehen, keine Kamera, keine Karte, keine laufende Fahrt
+function neuesSpiel(schwer){ loescheStand(); newGame(); if(schwer) S.hart=true;
+  if(trHat.finale){ S.tutDone=true; tutOn=false; tutI=TUT.length; } else { tutOn=true; tutI=0; }   // wer schon durch war, braucht das Tutorial nicht
+  tutQ=[]; saveGame(); location.reload(); }
+function neuSheet(){ reopen=null; const frei=!!trHat.finale;
+  openSheet(`<h3 data-still="1">${TX.x_neu_titel}</h3><p>${TX.x_neu_text}</p>
+    <div class="opt" data-rn="0"><div><b>${TX.x_neu_normal}</b><span>${TX.x_neu_normal_s}</span></div></div>
+    <div class="opt ${frei?"":"off"}" ${frei?'data-rn="1"':""}><div><b>${TX.x_neu_hart}</b><span>${frei?TX.x_neu_hart_s:TX.x_neu_hart_zu}</span></div></div>`,
+    ()=>document.querySelectorAll("[data-rn]").forEach(b=>b.onclick=()=>{
+      if(b.dataset.sicher){ neuesSpiel(b.dataset.rn==="1"); return; }
+      b.dataset.sicher="1"; b.style.borderColor="var(--bad)"; b.querySelector("b").textContent=TX.x_neu_sicher; b.querySelector("span").textContent=TX.x_neu_sicher_s; })); }
+// Leiste, solange man selbst pausiert hat. In Kapitel 3 der einzige Weg zu Trophäen und neuem Spiel.
+function pausenLeiste(an){ const el=$("pausenleiste"); el.classList.toggle("an",an); if(!an) return;
+  el.innerHTML=`${S.hart?`<div><i>${TX.x_neu_hart}</i></div>`:""}<button data-pl="t">${TR_POKAL(true)}<span>${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</span></button><button data-pl="n"><span>${TX.x_neu_titel}</span></button>`;
+  el.querySelector('[data-pl="t"]').onclick=trSheet; el.querySelector('[data-pl="n"]').onclick=neuSheet; }

@@ -92,7 +92,7 @@ function k3RivalenStep(){ const K=S.k3; if(!K.seen.ankunft) return;
     else if(R.rache&&K.angriff){ R.nextT=S.t+5; continue; }   // die Rache wartet, bis der laufende Angriff vorbei ist   // nach einem Angriff kurz Ruhe
     if(!getan&&frei.length&&!K.auktion){ const b=frei.sort((a,c)=>C.mag(c)-C.mag(a)||K.g[a.id].wert-K.g[c.id].wert)[0];
       getan=k3AuktionStart(b.id,k,"frei",K.g[b.id].wert,k); }
-    R.nextT=S.t+(getan?C.takt*(0.8+Math.random()*0.4)/(0.8+anteil*1.5):6); } }
+    R.nextT=S.t+(getan?C.takt*hart("rivale")*(0.8+Math.random()*0.4)/(0.8+anteil*1.5):6); } }
 
 // Erklärung beim ersten Mal, auch wenn kurz vorher schon eine kam
 function k3Erklaer(key,titel,html){ if(S.seen[key]) return; S.lastExplain=-99; once(key,titel,html); }

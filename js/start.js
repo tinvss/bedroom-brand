@@ -17,7 +17,7 @@ function tippe(el,fn){ let d=null, erledigt=0, verworfen=0;
 if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
   $("tTurm").onclick=()=>switchView("turm"); $("tStadt").onclick=()=>switchView("stadt");
   $("tForsch").onclick=()=>{ if(S.uhr&&S.haus==="uhren") forschungSheet2(); else if(S.uhr) openSheet(`${TX.research_complete_sohle_has}`); else if(S.floors.length>=3) researchSheet(); else openSheet(`${TX.research_research_opens_once}`); };
-  $("pause").onclick=()=>{ paused=!paused; setPauseUI(); };
+  $("pause").onclick=()=>{ paused=!paused; setPauseUI(); pausenLeiste(paused); };
   $("tip").onclick=()=>$("tip").classList.toggle("auf");   // Tipp auf den Melder zeigt den Rest
   $("fleet").onclick=fleetSheet; $("resbar").onclick=()=>$("tForsch").onclick(); $("stock").onclick=overview;
   tippe(tcv,(cx,cy)=>{ const r=tcv.getBoundingClientRect(), x=(cx-r.left)/TS, y=(cy-r.top)/TS;
@@ -38,7 +38,7 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
     // und Vergleiche mit S.t (Treffer, Blitze) stimmen weiter.
     animT=S.t+(paused?0:acc);
     if(S.k3){ if(S.k3.ansicht==="par") drawParkett(dt); else drawK3(dt); } else if(view==="stadt") drawCity(); else drawTower(dt); if(!pressing){ tutUpdate(); sheetAuffrischen(dt); } ui+=dt; if(ui>0.2&&!pressing){ ui=0; if(view==="turm"&&!S.k3) renderHand(); hud(); }
-    gefuehl(dt); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); }
+    gefuehl(dt); trStep(dt); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); }
     requestAnimationFrame(loop); })(last);
   addEventListener("pagehide",saveGame); document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveGame(); });
   renderTower(); hud(); intro();

@@ -69,11 +69,11 @@ function cityStep(){
       // Die erste Welle wartet, bis gerade keine andere Erklärung läuft. Sonst kommen zwei Fenster hintereinander.
       if(n.cd<=0 && !S.seen.raid && S.t-(S.lastExplain??-99)<20){ n.cd=5; continue; }
       if(n.cd<=0){ const e=evo(), count=1+Math.floor((e-1)*1.1);
-        let leben=3*Math.sqrt(e), anzahl=count;   // Wellen werden größer, jeder Dieb wird nur langsam zäher
+        let leben=3*Math.sqrt(e)*hart("dieb"), anzahl=count;   // Wellen werden größer, jeder Dieb wird nur langsam zäher
         // Mit der Manufaktur kommen Crews statt Kleindiebe: halb so viele, dreimal so zäh
         const crew=!!S.uhr; if(crew){ anzahl=Math.max(1,Math.round(count/2)); leben*=3; }
         for(let q=0;q<anzahl;q++) S.raiders.push({x:n.x+(Math.random()-.5)*.6,y:n.y+(Math.random()-.5)*.6,hp:leben,max:leben,cd:0,crew});
-        n.cd=(Math.max(11,38-(S.t-S.wakeT)/40)+Math.random()*4)*(S.fw&&S.fw.state==="live"?0.75:1);   // Fashion Week: ein Drittel mehr Angriffe
+        n.cd=(Math.max(11,38-(S.t-S.wakeT)/40)+Math.random()*4)*hart("takt")*(S.fw&&S.fw.state==="live"?0.75:1);   // Fashion Week: ein Drittel mehr Angriffe
         if(!S.seen.raid) switchView("stadt");
         once("raid",TX.raids,`${TX.the_first_ones_are}`); }
       n.max=Math.max(n.max,Math.round(40*evo())); n.hp=Math.min(n.max,n.hp+0.8*DT);
