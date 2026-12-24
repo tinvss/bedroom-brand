@@ -27,7 +27,7 @@ function step(){
   fwStep(); auftragStep(); dropStep(); cityStep(); lieferStep();   // die Modewoche zuerst: sonst schnappten die Läden ihr die Hightops weg
   boutiqueStep(); meisterStep();
   // Meilensteine
-  if(!S.factory && S.sold>=FACTORY_AT){ S.factory=true;
+  if(!S.factory && S.sold>=FACTORY_AT){ S.factory=true; $("sheet").innerHTML=""; reopen=null;   // danach geht es im Turm weiter, nicht im offenen Fenster
     once("fac",TX.your_first_workshop,`<p style="font-size:15px;color:var(--ink)"><b>${FACTORY_AT}${TX.pairs_sold_your_bedroom}`); }
   if(S.factory && S.floors.length>=3 && !$("overlay").innerHTML) hint("resHint",[{id:21, el:()=>$("tForsch"), info:true, t:TX.three_floors_research_is}]);
   notHilfe();

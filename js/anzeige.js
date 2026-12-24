@@ -144,7 +144,7 @@ function hud(){
   document.querySelectorAll("[data-un]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.un; if(S.money<MODELS[k].unlock) return;
     S.money-=MODELS[k].unlock; S.open[k]=true; modellSheet(k); });
   document.querySelectorAll("#market [data-mk]").forEach(el=>el.onclick=()=>modellSheet(el.dataset.mk));
-  const melder=stockung();
+  const melder=tutOn&&tutI<TUT.length?null:stockung();   // im Tutorial zeigt schon der Ring, was fehlt. Zwei rote Rufe zugleich verwirren
   // Allgemeine Ratschläge standen hier früher dauernd. Jetzt meldet sich die Zeile nur, wenn etwas klemmt oder man gerade umstellt.
   const tipHtml = melder ? melder.t+` <button id="tipGo">${TX.x_zeig_wo}</button>` : moving ? `${TX.where_to_tap_another}`
     : S.raiders.length && !S.floors.some(F=>F.slots.some(m=>m&&m.t==="equip")) ? `${TX.gangs_are_on_the}` : S.posts.some(p=>p.dry)&&S.ammo<=0 ? `${TX.your_guards_are_out}` : "";

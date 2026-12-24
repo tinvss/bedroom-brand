@@ -33,7 +33,8 @@ function zieleZeigen(){ zPruefe(); const el=$("ziel"), z=zDran(); let h="";
   if(el.dataset.h===h) return; el.dataset.h=h; el.innerHTML=h;
   const b=el.querySelector("button"); if(b) b.onclick=()=>{ if(b.dataset.tag) heuteSheet(); else if(b.classList.contains("da")){ if(zHolen()){ KLANG.feier(); brumm([20,40,20]); hud(); } } else zielSheet(); }; }
 // Ein Ziel: was, warum, und ein Knopf, der hinführt
-function zielSheet(){ const z=zDran(); if(!z) return; reopen=null; const n=ZIELE.indexOf(z), tut=tutOn&&tutI<TUT.length;
+function zielSheet(){ const z=zDran(); if(!z) return; reopen=null; if(tutOn&&!tutQ.length&&TUT[tutI]&&TUT[tutI].last) tutI=TUT.length;   // der letzte Schritt sagt: tipp hier drauf
+  const n=ZIELE.indexOf(z), tut=tutOn&&tutI<TUT.length;
   openSheet(`<h3 data-still="1">${TX.x_z[z.id][0]}</h3><p>${TX.x_z[z.id][1]}</p>${z.lohn?`<p><b>${TX.x_z_lohn} +${zahl(z.lohn)}</b></p>`:""}
     ${tut?`<p>${TX.x_z_tut}</p>`:`<div class="opt haupt" data-zeig="1"><div><b>${TX.k3_zeig}</b></div><em>›</em></div>`}
     <div class="zweg">${ZIELE.map((x,i)=>`<i class="${i<n||zStand().da[x.id]?"an":i===n?"dran":""}"></i>`).join("")}</div><p class="zzahl">${TX.x_z_von(n+1,ZIELE.length)}</p>

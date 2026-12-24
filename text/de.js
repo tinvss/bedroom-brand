@@ -1383,4 +1383,5 @@ const TX={
  x_te_alt: n=>`${n}: dein Sneaker und dein Turm`,
  x_te_text: n=>`Das ist ${n}, meine eigene Sneaker-Marke. Baust du eine bessere?`,
  x_te_adresse: "https://tinvss.github.io/bedroom-brand/de.html",
+ x_tut_sicher: "Ohne Hilfe weiterspielen? Nochmal tippen",
 };
