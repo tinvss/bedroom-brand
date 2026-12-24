@@ -20,6 +20,8 @@ sonst zeigen Handys eine Weile noch die alte Fassung.
 
 `js/freischalten.js` legt fest, wann ein neuer Spieler welches Extra zum ersten Mal sieht: einzeln und mit zwei Minuten Abstand.
 
+`js/entwurf.js` färbt Court und Hightop im Studio, freigeschaltet durch den zweiten und vierten eigenen Drop.
+
 `js/sammlung.js` ist die Sammlung: 24 Paare in vier Serien aus Überraschungskartons. Sie liegt neben dem Spielstand und bleibt in einem neuen Spiel.
 
 `js/teilen.js` malt das Bild zum Verschicken mit Schuh, Turm und Markenname. Es entsteht auf dem Gerät, hochgeladen wird nichts.

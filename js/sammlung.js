@@ -19,10 +19,10 @@ const samDa=p=>!!samHat[p[0]], samZahl=()=>SAM_ALLE.filter(x=>samDa(x.p)).length
 const samIn=s=>s.paare.filter(samDa).length, samVoll=s=>samIn(s)===s.paare.length;
 // Jede volle Serie bringt für immer etwas mehr, bei Schuhen, Uhren und Mieten
 const samFaktor=()=>1+SAM_PLUS*SERIEN.filter(samVoll).length;
-SCHUHE.werksschuh=RUNNER_ROH;   // der Runner, wie er aus der Werkstatt kommt, auch wenn der Spieler seinen eigenen entworfen hat
+Object.assign(SCHUHE,{werk_runner:RUNNER_ROH, werk_court:ENTWURF_ROH.court, werk_hightop:ENTWURF_ROH.hightop});   // wie sie aus der Werkstatt kommen, auch wenn der Spieler eigene entworfen hat
 function samSvg(p,w,da){ const k=p[1], T=da?{f:p[2],d:mischSchwarz(p[2],.76),h:p[3],w:p[4],s:schattiert(p[4],.84),k:"#23211E",l:p[5]}:{f:"#DDD3C1",d:"#D3C8B4",h:"#E4DBCB",w:"#D3C8B4",s:"#CABFAA",k:"#C2B69F",l:"#D3C8B4"};
   // Auch farbiges Leder braucht seine Schnürsenkel, die der Court sonst in der Hauptfarbe trägt
-  return `<svg width="${w}" height="${Math.round(w*.655)}" viewBox="8 1 232 152" style="flex:none">${schuhG(k==="runner"?"werksschuh":k,null,da&&w>=60,T)}</svg>`; }
+  return `<svg width="${w}" height="${Math.round(w*.655)}" viewBox="8 1 232 152" style="flex:none">${schuhG("werk_"+k,null,da&&w>=60,T)}</svg>`; }
 
 // Meist etwas aus der Serie, die am weitesten ist: Fast volle Serien sollen voll werden, nicht ewig einen Platz frei haben
 function samZiehen(){ const frei=SAM_ALLE.filter(x=>!samDa(x.p)&&(!x.s.kap3||S.k3)); if(!frei.length) return null;

@@ -58,15 +58,15 @@ function gehtsSheet(){ reopen=null; openSheet(`<h3 data-still="1">${TX.x_geht_ti
 
 /* ================= Titelbild ================= */
 // Der erste Eindruck ist das Produkt selbst: ein Runner auf seinem Karton, mit Etikett wie im Laden.
-function titelBild(M){ const strich=[3,1,2,1,1,3,1,2,2,1,3,1,1,2,1,3,2,1]; let x=0, code=""; strich.forEach((b,i)=>{ if(i%2===0) code+=`<rect x="${x}" width="${b}" height="20"/>`; x+=b+.6; });
+function titelBild(M,m){ m=m||"runner"; const B=m==="runner"?M:schuhToene[m]||{}; const strich=[3,1,2,1,1,3,1,2,2,1,3,1,1,2,1,3,2,1]; let x=0, code=""; strich.forEach((b,i)=>{ if(i%2===0) code+=`<rect x="${x}" width="${b}" height="20"/>`; x+=b+.6; });
   // Im Studio steht der eigene Name auf dem Karton. Ist der Schuh blau oder grün, wird der Karton rot.
-  const K=M&&["#2A55B5","#1F6B4F","#58B8AE"].includes(M.f)?["#D9482F","#A93419","#E5593F","#BF3D22"]:["#2A55B5","#1D3D86","#2F5EC6","#2449A0"], name=M?(M.name.trim()||"Sohle").toUpperCase():"";
+  const K=M&&["#2A55B5","#1F6B4F","#58B8AE"].includes(B.f)?["#D9482F","#A93419","#E5593F","#BF3D22"]:["#2A55B5","#1D3D86","#2F5EC6","#2449A0"], name=M?(M.name.trim()||"Sohle").toUpperCase():"";
   const vorn=M?`<text y="16" font-size="${Math.min(24,128/(name.length*.86)).toFixed(1)}">${name}</text>`:`<text>BEDROOM</text><text y="19">BRAND</text>`;
   return `<svg viewBox="0 -18 400 318" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <path d="M52 172H348V300H52z" fill="${K[0]}"/><path d="M52 172H348V186H52z" fill="${K[1]}"/><path d="M42 142H358V174H42z" fill="${K[2]}"/><path d="M42 168H358V174H42z" fill="${K[3]}"/>
-  <g transform="translate(212 204)"><rect width="118" height="74" fill="#FBF8F1"/><text x="9" y="19" font-size="13" font-weight="800" style="font-stretch:118%" fill="#1E1D1B">RUNNER</text><text x="9" y="32" font-size="8.500" font-weight="600" fill="#655F54">No. 001</text><g transform="translate(9 45)" fill="#1E1D1B">${code}</g><rect x="84" y="9" width="25" height="25" fill="#E0472B"/><text x="96.500" y="26.500" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">42</text>${M?`<g transform="translate(96.500 53)">${logoG(11,"#1E1D1B")}</g>`:`<g transform="translate(72 40) scale(.17)" color="#1E1D1B"><path fill="currentColor" d="${SCHUH_UMRISS}"/></g>`}</g>
+  <g transform="translate(212 204)"><rect width="118" height="74" fill="#FBF8F1"/><text x="9" y="19" font-size="${m==="hightop"?11.4:13}" font-weight="800" style="font-stretch:118%" fill="#1E1D1B">${MODELS[m].n.toUpperCase()}</text><text x="9" y="32" font-size="8.500" font-weight="600" fill="#655F54">No. 00${1+Object.keys(MODELS).indexOf(m)}</text><g transform="translate(9 45)" fill="#1E1D1B">${code}</g><rect x="84" y="9" width="25" height="25" fill="#E0472B"/><text x="96.500" y="26.500" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">42</text>${M?`<g transform="translate(96.500 53)">${logoG(11,"#1E1D1B")}</g>`:`<g transform="translate(72 40) scale(.17)" color="#1E1D1B"><path fill="currentColor" d="${SCHUH_UMRISS}"/></g>`}</g>
   <g transform="translate(72 236)" fill="#F4EDE0" font-weight="800" style="font-stretch:125%" font-size="18" letter-spacing="-.7">${vorn}</g>
-  <g transform="translate(20 -57) scale(1.36)"><path d="M30 148H224L214 151H40z" fill="${K[1]}"/>${schuhG("runner",0,true)}</g></svg>`; }
+  <g transform="${m==="hightop"?"translate(51 -25) scale(1.15)":"translate(20 -57) scale(1.36)"}"><path d="M30 148H224L214 151H40z" fill="${K[1]}"/>${schuhG(m,0,true)}</g></svg>`; }
 function titelHtml(){ return `<div class="titel"><h1>Bedroom<br>Brand</h1>${titelBild()}<div class="tt"><div class="ti"><p>${TX.x_t_satz}</p>
   <ol>${TX.x_t_schritt.map(s=>`<li>${s}</li>`).join("")}</ol>
   <button id="go">${TX.x_t_los}</button><a href="${TX.x_t_sprache[1]}">${TX.x_t_sprache[0]}</a></div></div></div>`; }

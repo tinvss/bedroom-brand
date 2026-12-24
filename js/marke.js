@@ -28,13 +28,15 @@ function markeGueltig(M){ const G={...MARKE_START,...(M||{})}; for(const k of ["
   if(!Object.hasOwn(MARKE_SOHLEN,G.sohle)) G.sohle="lauf"; if(!Object.hasOwn(LOGOS,G.logo)) G.logo="streifen"; G.name=nameSauber(G.name).trim(); return G; }
 
 // Was gerade gezeichnet wird: der Entwurf im Studio oder die Marke im Spielstand
-let markeBild=null, markeTon=null;
-function zeigeMarke(M){ markeBild=M?markeGueltig(M):null; const B=markeBild;
-  if(!B){ SCHUHE.runner=RUNNER_ROH; markeTon=null; }
+let markeBild=null;
+const markenTon=B=>({f:B.f, d:schattiert(B.f,.76), h:B.a, w:B.w, s:schattiert(B.w,.86), k:B.w==="#2B2926"?"#5A554C":"#23211E", l:B.w!==B.f?B.w:B.a});
+function zeigeMarke(M,E){ markeBild=M?markeGueltig(M):null; const B=markeBild;
+  if(!B){ SCHUHE.runner=RUNNER_ROH; delete schuhToene.runner; }
   else { const logo=B.logo==="streifen"?RUNNER_STREIFEN:B.logo==="abc"?[[markeBuchstabe(),"T",[1,109,B.sohle==="plateau"?105:111]]]:[[LOGOS[B.logo],"h",[1,109,B.sohle==="plateau"?90:95]]];
     SCHUHE.runner=[...RUNNER_ROH.slice(0,4),...RUNNER_ROH.slice(6,9),RUNNER_ROH[12],...logo,...MARKE_SOHLEN[B.sohle]];
-    markeTon={f:B.f, d:schattiert(B.f,.76), h:B.a, w:B.w, s:schattiert(B.w,.86), k:B.w==="#2B2926"?"#5A554C":"#23211E", l:B.w!==B.f?B.w:B.a}; }
+    schuhToene.runner=markenTon(B); }
   if(typeof Path2D!=="undefined") SCHUH_WEG.runner=schuhWege(SCHUHE.runner);
+  zeigeEntwuerfe(E);
   for(const k in bildVorrat) delete bildVorrat[k]; }   // Bilder in den Fenstern zeigen den Schuh auch
 const markeBuchstabe=()=>((markeBild&&markeBild.name)||"Sohle").trim()[0].toUpperCase();
 const eigeneMarke=()=>!!(S&&S.marke);
@@ -55,33 +57,39 @@ function logoG(r,f,L){ L=L||(markeBild||MARKE_START).logo; return L==="abc"?`<te
 // Oben der Schuh auf seinem Karton, unten immer nur eine Frage. Beim ersten Mal führt der Knopf durch alle vier.
 const STUDIO=["farbe","sohle","logo","name"];
 let studio=null;
-function studioAuf(){ if(studio||teilen) return; $("sheet").innerHTML=""; reopen=null; const erst=!S.marke;
-  studio={M:markeGueltig(S.marke), i:0, erst, pause:paused}; S.seen.marke=true; paused=true; setPauseUI(); $("pausenleiste").classList.remove("an");
-  $("overlay").innerHTML=`<div class="titel studio"><div class="kopfz"><h2>${TX.x_ma_titel}</h2><button id="stZu">${erst?TX.x_ma_spaeter:TX.x_ma_zurueck}</button></div><div id="stBild"></div>
+// Ein zweites und drittes Modell kommt erst mit eigenen Drops dazu (js/entwurf.js). Die haben nur Farben, also zwei Fragen.
+function studioAuf(m){ if(studio||teilen) return; $("sheet").innerHTML=""; reopen=null; const erst=!S.marke; m=!erst&&entwurfModelle().includes(m)?m:"runner";
+  studio={E:{...(S.entwurf||{}),runner:markeGueltig(S.marke)}, m, i:0, erst, pause:paused, neu:{}}; S.seen.marke=true; paused=true; setPauseUI(); $("pausenleiste").classList.remove("an");
+  $("overlay").innerHTML=`<div class="titel studio"><div class="kopfz"><h2>${TX.x_ma_titel}</h2><button id="stZu">${erst?TX.x_ma_spaeter:TX.x_ma_zurueck}</button></div><div id="stModell"></div><div id="stBild"></div>
     <div class="tt"><div class="ti"><nav id="stTabs"></nav><div id="stFeld"></div><button id="stOk"></button></div></div></div>`;
   $("stZu").onclick=()=>studioZu(false);
   $("stOk").onclick=()=>{ if(studio.erst&&studio.i<STUDIO.length-1){ studio.i++; studioZeigen(); } else studioZu(true); };
-  studioZeigen(); }
-function studioZu(nehmen){ const erst=studio.erst, war=studio.pause; if(nehmen){ S.marke=markeGueltig(studio.M); }
+  studioModell(m); }
+function studioModell(m){ studio.m=m; studio.i=0; if(m!=="runner"&&!studio.E[m]){ studio.E[m]=entwurfGueltig(m); studio.neu[m]=true; } studioZeigen(); }
+function studioZu(nehmen){ const {erst,pause:war,E,neu,m}=studio;
+  if(nehmen){ S.marke=markeGueltig(E.runner); const mehr=entwurfModelle().filter(k=>E[k]&&(!neu[k]||k===m||neu[k]==="bunt")); if(mehr.length){ S.entwurf=S.entwurf||{}; for(const k of mehr) S.entwurf[k]=entwurfGueltig(k,E[k]); }
+    const frisch=mehr.filter(k=>neu[k]); if(frisch.length&&!S.k3) S.premiere=frisch.includes(m)?m:frisch[0]; }
   studio=null; zeigeMarke(S.marke); $("overlay").innerHTML=""; paused=war; setPauseUI(); if(war) pausenLeiste(true);
-  if(nehmen){ saveGame(); KLANG.feier(); brumm([20,40,20]); if(erst) meldung(TX.x_ma_da(markeName()),TX.x_ma_da_s,true,teilenAuf); }
+  if(nehmen){ saveGame(); KLANG.feier(); brumm([20,40,20]); if(erst) meldung(TX.x_ma_da(markeName()),TX.x_ma_da_s,true,teilenAuf); else if(neu[m]&&!S.k3) meldung(TX.x_en_da(entwurfName(m)),TX.x_en_da_s,true,null,schuhSvg(m,34)); }
   if(!S.k3) renderHand(); hud(); }
-function studioBild(){ zeigeMarke(studio.M); $("stBild").innerHTML=titelBild(studio.M); }
-function studioZeigen(){ const {M,i,erst}=studio, t=STUDIO[i]; studioBild();
-  $("stTabs").innerHTML=STUDIO.map((k,q)=>`<button data-st="${q}" class="${q===i?"an":""}">${TX.x_ma_tab[k]}</button>`).join("");
+function studioBild(){ const {E,m}=studio; zeigeMarke(E.runner,E); $("stBild").innerHTML=titelBild(E.runner,m); }
+function studioZeigen(){ const {E,m,i,erst}=studio, M=E[m], fragen=m==="runner"?STUDIO:STUDIO.slice(0,2), t=fragen[i], mehr=erst?[]:entwurfModelle(); studioBild();
+  $("stModell").innerHTML=mehr.length?["runner",...mehr].map(k=>`<button data-mo="${k}" class="${k===m?"an":""}">${MODELS[k].n}</button>`).join(""):"";
+  document.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>studioModell(b.dataset.mo));
+  $("stTabs").innerHTML=fragen.map((k,q)=>`<button data-st="${q}" class="${q===i?"an":""}">${TX.x_ma_tab[k]}</button>`).join("");
   document.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{ studio.i=+b.dataset.st; studioZeigen(); });
   $("stOk").textContent=erst&&i<STUDIO.length-1?TX.continue_2:TX.x_ma_fertig;
   const farben=(k,n)=>`<p>${n}</p><div class="farben">${MARKE_FARBEN.map((f,q)=>`<button data-f="${k}" data-w="${f}" class="${M[k]===f?"an":""}" style="background:${f};color:${hell(f)>.6?"#1E1D1B":"#fff"}" aria-label="${n}: ${TX.x_ma_farbe[q]}">${M[k]===f?ZEICHEN.haken:""}</button>`).join("")}</div>`;
   const wahl=(k,L,bild)=>`<div class="wahl">${L.map(w=>`<button data-f="${k}" data-w="${w}" class="${M[k]===w?"an":""}" aria-label="${TX.x_ma_wahl[w]}">${bild(w)}</button>`).join("")}</div>`;
   const teil=(T,vb)=>`<svg viewBox="${vb}">${T.map(([d,a])=>a==="N"?"":`<path d="${d}" fill="${a==="w"?"#F4EDE0":a==="s"?"#C9BFAD":"#8C8475"}"/>`).join("")}</svg>`;
   $("stFeld").innerHTML=t==="farbe"?farben("f",TX.x_ma_schuh)+farben("a",TX.x_ma_akzent)
-    :t==="sohle"?wahl("sohle",Object.keys(MARKE_SOHLEN),w=>teil(MARKE_SOHLEN[w],"10 97 104 56"))+farben("w",TX.x_ma_sohle)
+    :t==="sohle"&&m!=="runner"?farben("w",TX.x_ma_sohle):t==="sohle"?wahl("sohle",Object.keys(MARKE_SOHLEN),w=>teil(MARKE_SOHLEN[w],"10 97 104 56"))+farben("w",TX.x_ma_sohle)
     :t==="logo"?wahl("logo",Object.keys(LOGOS),w=>`<svg viewBox="-24 -24 48 48">${logoG(18,"#F4EDE0",w)}</svg>`)
     :`<p>${TX.x_ma_frage}</p><input id="stName" maxlength="${MARKE_LANG}" value="${M.name}" placeholder="Sohle" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${TX.x_ma_frage}"><p class="klein">${TX.x_ma_klein}</p>`;
   document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ const k=b.dataset.f, w=b.dataset.w;
     // Schuh und Akzent in einer Farbe: dann wäre das Logo weg. Also tauschen die beiden.
     if(k==="f"&&w===M.a) M.a=M.f; else if(k==="a"&&w===M.f) M.f=M.a;
-    M[k]=w; studioZeigen(); });
+    M[k]=w; if(studio.neu[m]) studio.neu[m]="bunt"; studioZeigen(); });
   const n=$("stName"); if(n){ n.oninput=()=>{ const s=nameSauber(n.value); if(s!==n.value) n.value=s; M.name=s; studioBild(); }; n.onkeydown=e=>{ if(e.key==="Enter") n.blur(); }; } }
 
 // Sobald die Werkstatt läuft, geht das Studio einmal von selbst auf, nicht mitten in der Einführung der Maschinen. Wer schon länger spielt, bekommt nur eine Meldung.
