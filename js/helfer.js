@@ -14,6 +14,9 @@ const pathLen=p=>{ let l=0; for(let i=1;i<p.length;i++) l+=dist(p[i-1],p[i]); re
 function pointAt(p,d){ for(let i=1;i<p.length;i++){ const s=dist(p[i-1],p[i]); if(s<=0) continue;   // zwei gleiche Punkte im Weg
     if(d<=s){ const f=d/s; return {x:p[i-1].x+(p[i].x-p[i-1].x)*f, y:p[i-1].y+(p[i].y-p[i-1].y)*f}; } d-=s; } return {...p[p.length-1]}; }
 function stat(k,n){ if(!S) return; S.stats=S.stats||{}; (S.stats[k]=S.stats[k]||[]).push([S.t,n||1]); }
+// Älter als eine Minute braucht niemand. perMin räumt nur auf, was gerade ein Fenster abfragt, der Rest wuchs
+// mit jedem Verkauf: nach einer Stunde 1,5 MB Spielstand, 34 ms je Speichern, und Safari sperrt bei rund 5 MB.
+function statsPutzen(){ const st=S&&S.stats; if(!st) return; for(const k in st){ const i=st[k].findIndex(x=>S.t-x[0]<=60); if(i<0) delete st[k]; else if(i) st[k].splice(0,i); } }
 function perMin(k){ const a=(S.stats||{})[k]; if(!a) return 0; const now=S.t; while(a.length&&now-a[0][0]>60) a.shift(); const span=Math.min(60,Math.max(15,now-(S.statStart||0))); return Math.round(a.reduce((x,y)=>x+y[1],0)*60/span); }
 const lagerSum=()=>S.lager.leder+S.lager.gummi+S.lager.metall;
 const fachVoll=k=>S.lager[k]>=S.lagerCap;

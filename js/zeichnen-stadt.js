@@ -4,7 +4,7 @@ const W=9, H=14;
 // Oben drei Reihen als Schaufenster, nach dem Exit vier Reihen Spielfläche.
 // Vier statt sechs, damit die Stadt auf dem Handy fast ganz auf einen Blick passt.
 const TOPR=()=>S&&S.exited?4:3; const cv=$("c"), ctx=cv&&cv.getContext?cv.getContext("2d"):null; let T=40, DPR=1;
-function size(){ const w=cv.clientWidth||360; DPR=Math.min(2,window.devicePixelRatio||1); T=w/W; cv.style.height=(T*(H+TOPR()))+"px"; cv.width=w*DPR; cv.height=T*(H+TOPR())*DPR; }
+function size(){ const w=cv.clientWidth||360; DPR=bildDichte(); T=w/W; cv.style.height=(T*(H+TOPR()))+"px"; cv.width=w*DPR; cv.height=T*(H+TOPR())*DPR; }
 
 /* Feste Zufallszahl pro Feld, damit die Stadt nicht flackert */
 const hsh=(x,y,k)=>{ let h=(x*374761393+y*668265263+(k||0)*2246822519)|0; h=(h^(h>>>13))*1274126177; return ((h^(h>>>16))>>>0)/4294967296; };

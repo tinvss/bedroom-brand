@@ -28,7 +28,7 @@ function lieseStand(){
   try{ const t=sessionStorage.getItem(SAVE_KEY); if(t) return t; }catch(e){}
   try{ if(window.name&&window.name.startsWith(NAME_KOPF)) return window.name.slice(NAME_KOPF.length); }catch(e){}
   return null; }
-function saveGame(){ try{ if(!S) return;
+function saveGame(){ try{ if(!S) return; statsPutzen();
   const data=Object.assign({},S,{
     fakes:S.fakes.map(f=>Object.assign({},f,{d:S.districts.indexOf(f.d)})),
     vans:S.vans.map(v=>({state:"home",cargo:v.cargo||0,pos:{x:HQ.x,y:HQ.y},d:0,stops:[]})),
