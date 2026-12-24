@@ -242,6 +242,6 @@ function renderHand(){
       ${schuhG("runner",0,true,leer)}<g clip-path="url(#hc)">${schuhG("runner",0,true)}</g></svg>
     <div><div class="vorrat">${["leder","gummi"].map(k=>`<i class="${S.lager[k]?"":"leer"}"><svg viewBox="-11 -9 22 18">${itemSvg(k,0,0)}</svg>${S.lager[k]}</i>`).join("")}</div><div class="stiche">${[0,1,2,3,4,5].map(k=>`<i class="${neu||k<n?"an":""}"></i>`).join("")}</div><span>${canSew||n?TX.x_naeh_text:TX.out_of_material_build}</span></div></div>
     <button id="sew" ${canSew?"":"disabled style='opacity:.4'"}>${TX.x_naehen}</button></div>`;
-  if($("sew")) $("sew").onclick=()=>{ const vor=S.hand; sew(); stichT=animT; if(vor===5&&S.hand===0) paarT=animT; nachStich(); renderHand(); hud(); $("sew").classList.add("stich"); };
+  if($("sew")) $("sew").onclick=()=>{ const vor=S.hand; sew(); stichT=animT; if(vor===5&&S.hand===0) paarT=animT; nachStich(); renderHand(); hud(); if($("sew")) $("sew").classList.add("stich"); };
 }
 function renderTower(){ renderHand(); }

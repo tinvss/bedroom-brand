@@ -24,7 +24,7 @@ function step(){
   // Umsatz pro Minute, langsam nachgezogen. Daran hängt, wie stark die Banden werden.
   // Ein einzelner guter Verkauf soll die Stadt nicht sofort aufschrecken, ein gutes Werk schon.
   S.uSchnitt=(S.uSchnitt||0)+(perMin('umsatz')-(S.uSchnitt||0))*DT/60;
-  fwStep(); auftragStep(); cityStep(); lieferStep();   // die Modewoche zuerst: sonst schnappten die Läden ihr die Hightops weg
+  fwStep(); auftragStep(); dropStep(); cityStep(); lieferStep();   // die Modewoche zuerst: sonst schnappten die Läden ihr die Hightops weg
   boutiqueStep(); meisterStep();
   // Meilensteine
   if(!S.factory && S.sold>=FACTORY_AT){ S.factory=true;

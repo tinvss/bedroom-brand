@@ -19,6 +19,9 @@ const teilVoll=(W,k)=>W.teile.includes(k)&&(W.parts[k]||0)>=W.lagerCap;
 // legte sonst das ganze Band mit Sohlen voll, und kein Schaft kam mehr durch.
 const BAND_SATT=3;
 const bandSatt=(W,F,k)=>W.teile.includes(k)&&F.lane.reduce((n,x)=>n+(x&&x.k===k?1:0),0)>=BAND_SATT;
+// Fashion Week: Ist ein Modell komplett, machen seine Montagen Pause, solange ein anderes noch fehlt. Sonst schnappten vorne die
+// Runner alle Schäfte weg: gemessen stand die Bestellung fünf Minuten lang bei 30, 20 und 0 Hightops, achtmal hintereinander.
+const modeFertig=(W,m)=>{ const G=m.t==="asm"&&W.name==="sohle"&&S.fw&&S.fw.state==="live"&&S.fw.got; return !!G&&G[m.model]>=FW_NEED[m.model]&&W.floors.some(F=>F.slots.some(s=>s&&s.t==="asm"&&G[s.model]<FW_NEED[s.model])); };
 // Was eine Maschine gerade braucht. "modell" heißt: steht beim gewählten Modell.
 const bedarfVon=(W,m)=>{ const M=W.mach[m.t]; if(!M) return {};   // Maschine gehört nicht in dieses Haus
   if(sattVonForschung(m)) return {};                              // nimmt nichts mehr, auch nicht vom Band
@@ -67,7 +70,7 @@ function werkStep(W){
       if(m.out){ const x=F.lane[i]; if(!x){ F.lane[i]=m.out; m.out=null; } else if(takes(x)&&!gibtAb(W,F,f,i,m,x)){ put(x); F.lane[i]=m.out; m.out=null; } }
       m.blockT = m.out ? (m.blockT||0)+1 : 0;
       if(!m.out&&!(m.cool>0)){ const x=F.lane[i]; if(x&&takes(x)&&!gibtAb(W,F,f,i,m,x)){ put(x); F.lane[i]=null; } }
-      m.full = (m.t==="equip" && S.ammo>=S.ammoCap-10) || sattVonForschung(m) || teilVoll(W,M.out);
+      m.full = (m.t==="equip" && S.ammo>=S.ammoCap-10) || sattVonForschung(m) || teilVoll(W,M.out) || modeFertig(W,m);
       if(!m.busy&&!m.out&&!m.full&&!bandSatt(W,F,M.out)&&Object.keys(need).every(k=>(m.buf[k]||0)>=need[k])){ m.busy=true; m.p=0; m.cur=m.sm; for(const k in need) m.buf[k]-=need[k]; if((W.mach[m.t]||{}).kosten) S.money-=W.mach[m.t].kosten; }
       if(m.busy){ m.p++; m.last=S.t; const T=speedOf(W,m);
         if(m.t==="lab"&&m.p>=T){ addSample(m.cur); m.busy=false; m.p=0; m.made=(m.made||0)+1; continue; }
