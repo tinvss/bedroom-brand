@@ -10,16 +10,23 @@ const linie=(c,f,w,...p)=>{ c.strokeStyle=f; c.lineWidth=w; c.lineCap="round"; c
 /* ---------- Draußen ---------- */
 const FERNE=(()=>{ let r=11; const z=()=>(r=(r*16807)%2147483647)/2147483647, a=[]; for(const [n,h0,h1] of [[17,60,190],[14,40,110]]){ const R=[]; let x=-20; for(let i=0;i<n;i++){ const w=26+z()*22; R.push([x,w,h0+z()*(h1-h0),z()]); x+=w+z()*8; } a.push(R); } return a; })();
 function draussen(c,ob,unt,boden,haus){
-  const g=c.createLinearGradient(0,ob,0,boden); g.addColorStop(0,"#6FB6E3"); g.addColorStop(.55,"#BFE0EE"); g.addColorStop(1,"#FCE9CB"); c.fillStyle=g; c.fillRect(0,ob,VW,unt-ob);
+  const g=c.createLinearGradient(0,ob,0,boden); g.addColorStop(0,"#4FA8E8"); g.addColorStop(.5,"#A9DBF5"); g.addColorStop(1,"#FFEBC9"); c.fillStyle=g; c.fillRect(0,ob,VW,unt-ob);
   const sy=ob+Math.min(190,(boden-ob)*.32); c.globalAlpha=.25; kreis(c,432,sy,34,"#FFF3C4"); c.globalAlpha=1; kreis(c,432,sy,20,"#FFE79A");
   c.fillStyle="rgba(255,255,255,.85)"; for(const [x0,dy,s,v] of [[60,-46,1.2,5],[330,-14,.8,3],[210,38,.9,4]]){ const x=(x0+animT*v)%(VW+140)-70; for(const [dx,y,r] of [[-15,3,10],[0,-3,14],[16,3,9]]){ c.beginPath(); c.ellipse(x+dx*s,sy+dy+y*s,r*1.3*s,r*.75*s,0,0,7); c.fill(); } }
+  if(boden-haus-ob>230) luftschiff(c,ob,boden-haus);
   // Zwei Reihen Häuser in der Ferne. Dorthin will man.
-  FERNE.forEach((R,q)=>{ for(const [x,w,h1,z] of R){ const h=Math.min(boden-ob-150,h1*(q?1:1.5)+Math.max(0,haus-(q?50:40))); c.fillStyle=q?"#8FB4CE":"#A9CBDF"; c.fillRect(x,boden-h,w,h); if(z>.6) c.fillRect(x+w*.35,boden-h-9,w*.3,9); if(q){ c.fillStyle="rgba(255,255,255,.28)"; for(let yy=boden-h+8;yy<boden-10;yy+=13) for(let xx=x+5;xx<x+w-5;xx+=9) c.fillRect(xx,yy,4,6); } } });
+  FERNE.forEach((R,q)=>{ for(const [x,w,h1,z] of R){ const h=Math.min(boden-ob-150,h1*(q?1:1.5)+Math.max(0,haus-(q?50:40))); c.fillStyle=q?"#86A9DC":"#A9C6EC"; c.fillRect(x,boden-h,w,h); if(z>.6) c.fillRect(x+w*.35,boden-h-9,w*.3,9); if(q){ c.fillStyle="rgba(255,255,255,.28)"; for(let yy=boden-h+8;yy<boden-10;yy+=13) for(let xx=x+5;xx<x+w-5;xx+=9) c.fillRect(xx,yy,4,6); } } });
   for(const [x,s] of [[-2,1.1],[499,1.25]]){ c.fillStyle="#7A5230"; c.fillRect(x-2,boden-30*s,4,30*s); kreis(c,x,boden-42*s,17*s,"#5E9A4C"); kreis(c,x-5*s,boden-48*s,10*s,"#7DB765"); }
   // Gehweg und Straße, ab und zu fährt der eigene Wagen vorbei
   c.fillStyle="#E9DFCB"; c.fillRect(0,boden,VW,13); c.fillStyle="#CFC3AB"; c.fillRect(0,boden+13,VW,4); c.fillStyle="#6B6F7B"; c.fillRect(0,boden+17,VW,Math.max(0,unt-boden-17));
   c.fillStyle="rgba(255,255,255,.55)"; for(let x=-10;x<VW;x+=46) c.fillRect(x,boden+42,24,3);
   if(S.factory){ const x=(animT*38)%1100-60; if(x<VW+60) wagen(c,x,boden+34); } }
+// Ist über dem Dach viel Himmel, zieht dort ein Luftschiff mit deinem Schuh vorbei, darunter ein Heißluftballon
+function luftschiff(c,ob,dach){ const x=((animT*9)%(VW+300))-150, y=ob+Math.min(215,(dach-ob)*.5)+Math.sin(animT*.7)*4;
+  c.fillStyle="#D9482F"; c.beginPath(); c.moveTo(x-44,y-4); c.lineTo(x-74,y-22); c.lineTo(x-66,y); c.lineTo(x-74,y+22); c.closePath(); c.fill(); rund(c,x-16,y+22,34,13,[2,2,7,7],"#2B2450"); for(let k=0;k<3;k++) kreis(c,x-7+k*9,y+28,2.4,"#FFE3A0");
+  c.save(); c.beginPath(); c.ellipse(x,y,62,26,0,0,7); c.fillStyle="#FFFDF8"; c.fill(); c.clip(); c.fillStyle="#E4572E"; c.fillRect(x-70,y+13,140,14); c.fillStyle="rgba(43,36,80,.08)"; c.fillRect(x-70,y+6,140,24); c.restore(); cShoe(c,x+2,y-1,"#E4572E",1.7,false);
+  const bx=404+Math.sin(animT*.12)*26, by=dach-74+Math.sin(animT*.5)*6; if(by-y<70) return; c.strokeStyle="#7A5230"; c.lineWidth=1.2; c.beginPath(); c.moveTo(bx-9,by+15); c.lineTo(bx-5,by+30); c.moveTo(bx+9,by+15); c.lineTo(bx+5,by+30); c.stroke(); rund(c,bx-6,by+29,12,9,2,"#A9794C");
+  c.save(); c.beginPath(); c.arc(bx,by,21,Math.PI*.82,Math.PI*2.18); c.lineTo(bx+8,by+22); c.lineTo(bx-8,by+22); c.closePath(); c.clip(); for(let k=0;k<6;k++){ c.fillStyle=k%2?"#FFF3DC":"#F2B441"; c.fillRect(bx-21+k*7,by-24,7,50); } c.restore(); }
 function wagen(c,x,y){ c.fillStyle="rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(x,y+2,31,4,0,0,7); c.fill(); rund(c,x-30,y-27,40,26,4,"#FFFDF8"); rund(c,x+8,y-20,21,19,[4,8,4,3],"#E4572E"); rund(c,x+14,y-17,11,8,2,"#BFE0EE");
   cShoe(c,x-10,y-14,"#E4572E",.7,false); for(const q of [-18,17]){ kreis(c,x+q,y-1,5.5,"#2B2622"); kreis(c,x+q,y-1,2.2,"#CFC3AB"); } }
 

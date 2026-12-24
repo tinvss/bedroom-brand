@@ -1053,8 +1053,6 @@ const TX={
  x_festgenommen: "FESTGENOMMEN",
  x_lockvogel: "Lockvogel zerlegt",
  x_geschlossen: "GESCHLOSSEN",
- x_laden: "LADEN",
- x_uhren: "UHREN",
  x_kopie: "KOPIE",
  x_quellen: {"leder": "LEDER", "gummi": "GUMMI", "metall": "METALL", "sand": "SAND"},
  x_leer: "LEER",
@@ -1296,5 +1294,8 @@ const TX={
  x_zl_aus: "Gar nichts zählen",
  x_zl_aus_s: "Es wird nichts mehr gesendet.",
  x_zl_klein: "Wir senden keinen Namen und keine Kennung und setzen keine Cookies. Gezählt wird mit GoatCounter. Ändern kannst du das jederzeit unter Pause.",
+ x_sz_verkauft: "VERKAUFT",
+ x_kap2_kap: "KAPITEL 2",
+ x_kap2_titel: "Die Manufaktur",
  x_viertel: {},
 };

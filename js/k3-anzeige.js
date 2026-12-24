@@ -77,10 +77,10 @@ const k3kv=$("k3karte"), k3kctx=k3kv&&k3kv.getContext?k3kv.getContext("2d"):null
 function k3KarteZeichnen(){ if(!k3kctx) return; const w=k3kv.clientWidth||360, h=k3kv.clientHeight||44, d=K3DPR;
   if(k3kv.width!==Math.round(w*d)||k3kv.height!==Math.round(h*d)){ k3kv.width=Math.round(w*d); k3kv.height=Math.round(h*d); }
   const c=k3kctx, sx=w/K3_WW; c.setTransform(d,0,0,d,0,0);
-  c.fillStyle="#2B2925"; c.fillRect(0,0,w,h); c.fillStyle="#3E6A86"; c.fillRect(K3_FLUSS.x0*sx,h-8,(K3_FLUSS.x1-K3_FLUSS.x0)*sx,8); c.fillRect(0,h-4,610*sx,4);
+  c.fillStyle="#2B2450"; c.fillRect(0,0,w,h); c.fillStyle="#3F9BD0"; c.fillRect(K3_FLUSS.x0*sx,h-8,(K3_FLUSS.x1-K3_FLUSS.x0)*sx,8); c.fillRect(0,h-4,610*sx,4);
   for(const b of K3_GEB){ const o=S.k3.g[b.id].o, bh=Math.max(5,b.h/800*(h-12));
     c.fillStyle=k3Farbe(o); c.fillRect(b.x*sx,h-6-bh,Math.max(2,b.w*sx-1),bh);
-    if(!o){ c.fillStyle="#2B2925"; c.fillRect(b.x*sx+1.5,h-6-bh+1.5,Math.max(0,b.w*sx-4),bh-3); } }
+    if(!o){ c.fillStyle="#2B2450"; c.fillRect(b.x*sx+1.5,h-6-bh+1.5,Math.max(0,b.w*sx-4),bh-3); } }
   const cam=S.k3.cam; c.strokeStyle="#FBF8F2"; c.lineWidth=1.5; c.strokeRect(cam*sx+0.75,1,k3Sicht()*sx-1.5,h-2); }
 
 function k3Eingaben(){ if(!k3cv) return;

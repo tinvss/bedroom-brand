@@ -13,7 +13,7 @@ function k3Zaehle(el,bis,ms){ if(!el) return; const t0=performance.now();
 
 function k3Angebot(){ if(!k3AngebotOffen()) return; paused=true; setPauseUI(); $("sheet").innerHTML=""; reopen=null;
   const v=k3Verkauf(), kasse=Math.max(0,Math.round(S.money)), z=v+kasse;
-  $("overlay").innerHTML=`<div class="over"><div class="box"><h2>${TX.k3_angebot_titel}</h2><p>${TX.k3_angebot_text}</p>
+  $("overlay").innerHTML=`<div class="over"><div class="box">${momentBild("hafen")}<h2>${TX.k3_angebot_titel}</h2><p>${TX.k3_angebot_text}</p>
     <div class="k3zeile"><span>${TX.k3_verkaufspreis}</span><b>${k3Fmt(v)}</b></div><div class="k3zeile"><span>${TX.k3_deine_kasse}</span><b>${k3Fmt(kasse)}</b></div>
     <p class="k3gross" id="k3az">0</p><p style="font-size:13px">${TX.k3_angebot_klein}</p>
     <button id="k3ja">${TX.k3_verkaufen}</button><button id="k3nein" style="background:none;color:var(--soft);border:1px solid var(--line);margin-top:8px">${TX.k3_noch_nicht}</button></div></div>`;
@@ -26,12 +26,12 @@ function k3Uebergang(z){ $("overlay").innerHTML=""; paused=true; setPauseUI();
   const el=document.createElement("div"); el.id="k3intro"; document.body.appendChild(el);
   el.innerHTML=`<div class="z">${TX.k3_ue_sohle}</div><div class="z">${TX.k3_ue_manufaktur}</div><div class="z">${TX.k3_ue_boutiquen}</div>
     <div class="z zahl" id="k3iz">0</div><div class="z klein">${TX.k3_ue_budget}</div><div class="weiter">${TX.k3_ue_tippen}</div>`;
-  const zz=[...el.querySelectorAll(".z")]; let fertig=false; const uhren=[];
+  const zz=[...el.querySelectorAll(".z")], seit=[]; let fertig=false; const uhren=[]; szene(el,szVerkauf(seit)); const stempel=i=>{ zz[i].classList.add("an"); seit[i]=performance.now()/1000+.25; };
   const ende=()=>{ if(fertig) return; fertig=true; uhren.forEach(clearTimeout); k3Start(z); el.classList.remove("an"); setTimeout(()=>el.remove(),900); k3Ankunft(); };
-  const plan=[[60,()=>el.classList.add("an")],[900,()=>zz[0].classList.add("an")],[2000,()=>zz[1].classList.add("an")],[3100,()=>zz[2].classList.add("an")],
+  const plan=[[60,()=>el.classList.add("an")],[900,()=>stempel(0)],[2000,()=>stempel(1)],[3100,()=>stempel(2)],
     [4300,()=>{ zz[3].classList.add("an"); k3Zaehle($("k3iz"),z,1800); }],[6300,()=>zz[4].classList.add("an")],
     [8200,()=>{ zz.forEach(x=>x.classList.remove("an")); }],
-    [9000,()=>{ el.innerHTML=`<div class="z kap an">${TX.k3_kapitel}</div><div class="z titel an">${TX.k3_titel}</div><div class="weiter">${TX.k3_ue_tippen}</div>`; }],
+    [9000,()=>{ el.innerHTML=`<div class="z kap an">${TX.k3_kapitel}</div><div class="z ktitel an">${TX.k3_titel}</div><div class="weiter">${TX.k3_ue_tippen}</div>`; szene(el,szKapitel3); }],
     [11600,ende]];
   plan.forEach(([ms,fn])=>uhren.push(setTimeout(()=>{ if(!fertig) fn(); },ms)));
   el.onclick=ende; }
