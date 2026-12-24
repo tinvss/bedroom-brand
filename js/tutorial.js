@@ -49,6 +49,15 @@ function rectOf(st){
   if(st.city){ const p=st.city(), r=cv.getBoundingClientRect(), rad=0.62; return {x:r.left+(p.x-rad)*T, y:r.top+(p.y+TOPR()-rad)*T, w:2*rad*T, h:2*rad*T}; }
   return null;
 }
+// Der Hinweis springt beim nächsten Schritt oft genau unter den Finger. Wer die Werkbank doppelt antippte, traf mit
+// dem zweiten Tipp "Tutorial beenden" und stand ohne Einführung da. Deshalb zählen Tipps auf einen frischen Hinweis
+// nicht, und das Ende braucht einen zweiten, späteren Tipp.
+let tutNeu=0, tutEndeAb=0; const TUT_RUHE=600, TUT_FRAGE=5000;
+const tutZuFrueh=()=>performance.now()-tutNeu<TUT_RUHE, tutFragt=()=>tutEndeAb>0&&performance.now()-tutEndeAb<TUT_FRAGE;
+const tutObenAn=()=>$("tutBox").classList.contains("oben")&&$("tutBox").style.display==="block";   // dann ist der Platz für Meldungen belegt
+function tutBeenden(){ if(tutZuFrueh()) return;
+  if(!tutFragt()){ tutEndeAb=performance.now(); tutUpdate(); return; }
+  tutEndeAb=0; tutOn=false; tutQ=[]; S.tutDone=true; if(S.tapPause||S.alarmPause){ S.tapPause=false; S.alarmPause=false; paused=false; setPauseUI(); } tutUpdate(); }
 function tutUpdate(){
   const ring=$("tutRing"), box=$("tutBox");
   if(!tutOn||$("overlay").innerHTML||$("pausenleiste").classList.contains("an")||document.querySelector("#sheet [data-still]")){   // Trophäen und neues Spiel: da redet das Tutorial nicht hinein
@@ -85,22 +94,25 @@ function tutUpdate(){
   ring.classList.toggle("hell",hell);   // beim Warten nicht abdunkeln, man soll dem Betrieb zusehen können
   if(r){ ring.style.display="block"; ring.style.left=(r.x+window.scrollX-6)+"px"; ring.style.top=(r.y+window.scrollY-6)+"px"; ring.style.width=(r.w+12)+"px"; ring.style.height=(r.h+12)+"px"; }
   else ring.style.display="none";
-  const key=stepKey+"|"+text+"|"+prog;
+  const satz=stepKey+"|"+text, key=satz+"|"+prog+"|"+tutFragt();
+  if(box.dataset.satz!==satz){ box.dataset.satz=satz; tutNeu=performance.now(); tutEndeAb=0; }
   if(box.dataset.key!==key){ box.dataset.key=key;
     box.innerHTML=`<div class="st">${fromQ?(S.k3?"NOVA HARBOR":String(st.id)[0]==="z"?TX.x_z_titel.toUpperCase():TX.what_just_happened):tutKopf()}</div>${text}${prog?`<div style="color:#E9B03A;font-weight:800;margin-top:4px">${prog}</div>`:""}${TX.end_tutorial}${st.info?`<button id="tutNext">${st.last?TX.x_los:TX.continue_2}</button>`:""}</div>`;
-    $("tutEnd").onclick=()=>{ tutOn=false; tutQ=[]; S.tutDone=true; if(S.tapPause||S.alarmPause){ S.tapPause=false; S.alarmPause=false; paused=false; setPauseUI(); } tutUpdate(); };
-    if($("tutNext")) $("tutNext").onclick=()=>{ if(fromQ){ const q=tutQ.shift(); if(q&&q.onNext) q.onNext(); } else tutI++; box.dataset.key=""; tutUpdate(); }; }
+    $("tutEnd").onclick=tutBeenden; if(tutFragt()){ $("tutEnd").textContent=TX.x_tut_sicher; tutNeu=performance.now(); }
+    if($("tutNext")) $("tutNext").onclick=()=>{ if(tutZuFrueh()) return; if(fromQ){ const q=tutQ.shift(); if(q&&q.onNext) q.onNext(); } else tutI++; box.dataset.key=box.dataset.satz=""; tutUpdate(); }; }
   box.classList.toggle("ohneende",fromQ&&String(st.id)[0]==="z");   // ein Hinweis zum Ziel ist kein Tutorial, das man beenden müsste
   box.style.display="block";
   // Unter die Kopfzeile, damit das Geld sichtbar bleibt. Das Fenster macht darunter Platz, sonst verdeckt der Hinweis die Überschrift.
   document.documentElement.style.setProperty("--fensterhoch", sheetOpen ? (innerHeight-$("kopf").offsetHeight-box.offsetHeight-14)+"px" : "85vh");
   if(sheetOpen){ box.style.top=($("kopf").getBoundingClientRect().bottom+4)+"px"; box.style.bottom="auto"; return; }
-  const hoch=box.offsetHeight, below = !r || r.y+r.h+hoch+22 < innerHeight || r.y<hoch+22;
+  // Beim Nähen und beim Warten über die ganze Karte, damit man den Schuh wachsen sieht und liest, was fehlt
+  const h=$("hand").innerHTML&&view==="turm"?$("hand").getBoundingClientRect():null, karte=h&&h.height>0&&(!r||r.y>h.top);
+  const hoch=box.offsetHeight, below = !karte&&(!r || r.y+r.h+hoch+22 < innerHeight || r.y<hoch+22);
+  // Ohne Ring wartet man auf Geld. Unten läge der Hinweis genau über der Werkstatt, der man dabei zusieht.
+  box.classList.toggle("oben",!r&&!karte);
   // Nie über den unteren Rand hinaus, sonst ist auf kleinen Handys der Knopf weg
-  box.style.top = below ? Math.min(r?r.y+r.h+14:innerHeight-190, innerHeight-hoch-8)+"px" : "auto";
-  // Beim Nähen über die ganze Karte, damit man den Schuh wachsen sieht
-  const h=$("hand").innerHTML&&view==="turm"?$("hand").getBoundingClientRect():null, kante=!r?0:h&&r.y>h.top?h.top:r.y;
-  box.style.bottom = below ? "auto" : (innerHeight-kante+14)+"px";
+  box.style.top = below ? Math.min(r?r.y+r.h+14:obenFrei()+8, innerHeight-hoch-8)+"px" : "auto";
+  box.style.bottom = below ? "auto" : (innerHeight-(karte?h.top:r.y)+14)+"px";
 }
 
 const towerTop=f=>{ const n=aktivesWerk().floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0; return ROOF+nextH+(n-1-f)*FH; };
