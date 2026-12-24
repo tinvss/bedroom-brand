@@ -19,7 +19,7 @@ function k3FStep(){ const F=k3F();
     if(!F.alles&&F.schluss&&k3Meine().length===K3_GEB.length){ F.alles=true; k3Erklaer("k3alles",TX.k3_f_alles_titel,TX.k3_f_alles); } return; }
   // Ab einem Fünftel der Skyline einmal sagen, worauf das alles hinausläuft
   // Auch wer nur auf dem Parkett Geld stapelt, soll wissen, wofür: vorher sagte ihm das niemand
-  if((k3Anteil("du")>=0.2||S.money>=S.k3.budget*K3F_REICH)&&!F.offen&&k3FReste().length) k3Erklaer("k3weg",TX.k3_f_weg_titel,TX.k3_f_weg);
+  if((k3Anteil("du")>=0.2||S.money>=S.k3.budget*K3F_REICH)&&!F.offen&&k3FReste().length) once("k3weg",TX.k3_f_weg_titel,TX.k3_f_weg);
   // Einmal offen bleibt offen, auch wenn er sich danach ein Haus zurückholt
   if(!F.offen&&!k3FReste().length){ F.offen=true; k3Erklaer("k3finale",TX.k3_f_offen_titel,TX.k3_f_offen); } }
 
@@ -33,7 +33,7 @@ function k3FKonter(n){ const F=k3F(); F.konter=n;
   if(n===1||n===4){ if(!k3AngriffStart("goldhorn")){ const R=k3Rv("goldhorn"); R.rache=true; R.nextT=Math.min(R.nextT,S.t+5); } }
   if(n===2||n===4) k3AVerdacht(n===2?45:30,true);
   if(n===3) k3Hoch(-35);
-  k3Erklaer("k3konter",TX.k3_f_konter_titel,TX.k3_f_konter); }
+  once("k3konter",TX.k3_f_konter_titel,TX.k3_f_konter); }
 function k3FVerloren(){ const F=k3F(); F.pauseT=S.t+K3F_SPERRE; k3Hoch(-12); k3Pop(k3Geb("goldhorn"),TX.k3_pop_blamiert,"#FF6B5B");
   k3Erklaer("k3fverloren",TX.k3_f_verloren_titel,TX.k3_f_verloren); }
 

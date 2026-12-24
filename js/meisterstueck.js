@@ -41,8 +41,9 @@ function meisterStart(){ if(S.mw||!S.uhr||!RES2().tourbillon) return;
   once("mw",TX.x_auftrag,`${TX.a_big_watch_house}`); }
 function werkstattAusbauen(){ const M=S.mw; if(!M||M.stufe>=3) return; const c=ratePreis(); if(S.money<c) return;
   S.money-=c; M.stufe++; pop(S.uhr.ort,MEISTER_STUFEN[M.stufe-1].n+TX.is_ready,"#1E7F86");
-  if(M.stufe===2) once("mwstufe2",TX.the_van_is_ready,`${TX.the_armoured_van_is}`);
-  if(M.stufe===3) once("mwstufe3",TX.the_bench_is_ready,`${TX.the_workshop_is_finished}`); }
+  // Eine Zeile zum Antippen statt eines Fensters. Zusammen mit Tourbillon, Auftrag und Expedition waren es sonst sechs Fenster in vier Minuten.
+  const st=M.stufe, hin=()=>{ S.haus="uhren"; switchView("turm"); meisterSheet(); };
+  meldung(st===2?TX.the_van_is_ready:TX.the_bench_is_ready,st===2?TX.x_mw_wagen:TX.x_mw_bank,true,hin,uhrSvg("tourbillon",28),()=>!S.k3&&S.mw===M&&M.phase==="sammeln"&&M.stufe===st); }
 
 // Zutaten abgeben. Was aus Teilen entsteht, sammelt die Werkstatt selbst ein, Stück für Stück.
 // Vierzig Scheiben Glas passen in kein Teilelager, deshalb hebt die Werkstatt sie auf, nicht das Lager.

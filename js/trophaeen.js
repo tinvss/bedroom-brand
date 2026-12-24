@@ -47,7 +47,7 @@ function meldung(t,s,still,tap,bild,gilt){ if(trWarten.length<4) trWarten.push({
 // Läuft in der Spielschleife, prüft einmal pro Sekunde
 function trStep(dt){ trT+=dt; if(trT<1) return; trT=0; trPruefe(); const el=$("trophae"), jetzt=performance.now();
   if(jetzt<trZeigtBis) return; el.classList.remove("an"); if(jetzt<trZeigtBis+TR_LUFT&&trZeigtBis) return;
-  if(!trWarten.length||$("overlay").innerHTML||$("sheet").innerHTML||$("k3intro")) return;
+  if(!trWarten.length||$("overlay").innerHTML||$("sheet").innerHTML||$("k3intro")||S.k3&&k3Karte()) return;
   const m=trWarten.shift(); if(m.gilt&&!m.gilt()) return; el.innerHTML=(m.bild||TR_POKAL(true))+`<div><span>${m.s}</span><b>${m.t}</b></div>`; el.classList.add("an"); trZeigtBis=jetzt+3600;
   el.style.pointerEvents=m.tap?"auto":""; el.onclick=m.tap?()=>{ trZeigtBis=0; el.classList.remove("an"); m.tap(); }:null;
   if(m.tap) KLANG.paar(); else if(!m.still){ KLANG.feier(); brumm([20,40,20]); } }

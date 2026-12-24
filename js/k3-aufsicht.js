@@ -16,7 +16,7 @@ const k3AStrafe=()=>Math.min(k3AAnteil(0.2),Math.max(0,Math.floor(S.money/2)));
 function k3AVerdacht(n,direkt){ const A=k3A(), P=S.k3.p; if(A.klopf) return;
   if(!direkt&&n>0){ if(!P||P.gew+P.platz<2) return; n*=1-0.12*Math.min(4,k3Anz("kanzlei")); }
   A.v=Math.max(0,Math.min(100,A.v+n));
-  if(A.v>=30) k3Erklaer("k3aufsicht",TX.k3_a_titel,TX.k3_a_erkl); }
+  if(A.v>=30) once("k3aufsicht",TX.k3_a_titel,TX.k3_a_erkl); }
 function k3AGewinn(A){ if(A.kurs<=1) return;
   k3AVerdacht(Math.min(K3A_QUELLEN.gewinnMax,K3A_QUELLEN.gewinn*(A.kurs-1))*(k3Insider(A.br)?K3A_QUELLEN.insider:1)); }
 

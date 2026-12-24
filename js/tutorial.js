@@ -1,8 +1,9 @@
 // Tutorial, Hinweise zur richtigen Zeit, Erklärfenster
-function once(key,title,html){ if(S.seen[key]) return; if(tutOn&&key==="empty") return;
-  const urgent = key==="fac"||key==="raid"||key==="fwgo"||key==="ch2"||key.startsWith("fwlost");
+function once(key,title,html,sofort){ if(S.seen[key]) return; if(tutOn&&key==="empty") return;
+  // Expedition und Zusammenbau startet man selbst, und beide sind nach wenigen Minuten vorbei: Die Erklärung kommt sofort oder gar nicht
+  const urgent = sofort||key==="exp"||key==="mwbau"||key==="fac"||key==="raid"||key==="fwgo"||key==="ch2"||key.startsWith("fwlost");
   const tooSoon = !urgent && S.t-(S.lastExplain??-99)<45;
-  if(!urgent && ((tutOn&&tutI<TUT.length) || tooSoon)){ S.defer=S.defer||[]; if(!S.defer.some(d=>d.key===key)) S.defer.push({key,title,html}); return; }
+  if(!urgent && ((tutOn&&tutI<TUT.length) || tooSoon || S.k3&&k3Karte())){ S.defer=S.defer||[]; if(!S.defer.some(d=>d.key===key)) S.defer.push({key,title,html}); return; }
   S.lastExplain=S.t;
   if(key==="fac"){ html=`<div class="confetti">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#E0472B","#2A55B5","#1F6B4F","#E9B03A","#1E7F86"][i%5]};animation-delay:${(i%7)*0.12}s;animation-duration:${1.6+(i%5)*0.25}s"></i>`).join("")}</div>`+html; } S.seen[key]=true; paused=true; setPauseUI();
   $("overlay").innerHTML=`<div class="over"><div class="box">${momentBild(key)}<h2>${title}</h2>${html}${TX.continue}`;
@@ -136,5 +137,11 @@ function marketHint(){ if(S.seen.mktHint||!S.factory||!S.tutDone) return; const 
 function guide(target,text){ $("sheet").innerHTML=""; if(!tutOn) tutI=TUT.length; tutOn=true; switchView("turm");
   tutQ.push(Object.assign({id:"g"+Math.round(S.t*10), info:!target.done, t:text, view:"turm"},target)); }
 
-function releaseDeferred(){ if(!S.defer||!S.defer.length||$("overlay").innerHTML||(tutOn&&(tutQ.length||tutI<TUT.length))) return;
+// Eine aufgeschobene Erklärung kann sich erledigt haben, bis sie dran ist. Gemessen kam "Alles da, starte den Zusammenbau",
+// als die Uhr schon in Arbeit war, und "Der Wagen ist weg", als der nächste schon fuhr.
+const UEBERHOLT={mw:()=>mwStufe()>=3, mwbereit:()=>!S.mw||S.mw.phase!=="sammeln"||!alleDa(), expweg:()=>!S.mw||!!S.mw.exp||!!S.mw.teile.stein,
+  k3weg:()=>!!k3F().offen, k3still:()=>k3Meine().length>=4||k3P().gew>0, k3aufsicht:()=>k3A().v<10};
+function releaseDeferred(){ if(S&&S.defer&&S.defer.length) S.defer=S.defer.filter(d=>!(S.k3&&!d.key.startsWith("k3")||UEBERHOLT[d.key]&&UEBERHOLT[d.key]()));
+  if(S&&S.k3&&k3Karte()) return;   // solange unten eine Karte mit Uhr liegt, kein Fenster darüber
+  if(!S||!S.defer||!S.defer.length||$("overlay").innerHTML||(tutOn&&(tutQ.length||tutI<TUT.length))) return;
   if(S.t-(S.lastExplain??-99)<45) return; const d=S.defer.shift(); once(d.key,d.title,d.html); }

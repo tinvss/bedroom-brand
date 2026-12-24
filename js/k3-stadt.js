@@ -93,7 +93,7 @@ function k3EreStep(){ const K=S.k3, E=K.ereignis;
     if(E.art==="not"?o!==E.rival:o!=="du") K.ereignis=null; else if(S.t>=E.ende) k3EreAntwort(false); return; }
   if(K.ereT===undefined) K.ereT=S.t+K3_ERE_TAKT;
   // Nie zusammen mit etwas anderem, das eine Antwort will
-  if(S.t<K.ereT||!k3Meine().length||K.auktion||K.angriff||k3AKlopft()||k3P().akt||k3FFertig()&&!k3F().schluss) return;
+  if(S.t<K.ereT||k3Meine().length<2||!k3Luft()||k3P().akt||k3FFertig()&&!k3F().schluss) return;
   const arten=Object.keys(K3_EREIGNISSE).filter(a=>a!==K.ereArt); let art; 
   while(arten.length){ art=arten.splice(Math.floor(Math.random()*arten.length),1)[0]; if(k3EreStart(art)){ K.ereArt=art; K.ereT=S.t+K3_ERE_ZEIT+K3_ERE_TAKT*(0.7+Math.random()*0.6); return; } }
   K.ereT=S.t+15; }
