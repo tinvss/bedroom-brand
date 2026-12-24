@@ -25,7 +25,7 @@ function auftragNeu(){ const U=aufUhren()&&Math.random()<AUF_UHR_ANTEIL?auftragU
   return {phase:"angebot", m, n, got:0, zeit, ende:S.t+AUF_ANGEBOT, kunde:Math.floor(Math.random()*TX.x_kunden.length), bonus:Math.round(n*MODELS[m].p0*(neu?AUF_BONUS_NEU:AUF_BONUS)/10)*10}; }
 const aufEnde=()=>{ S.auftrag=null; S.aufT=S.t+AUF_PAUSE[0]+Math.random()*AUF_PAUSE[1]; };
 function auftragNehmen(){ const A=S.auftrag; if(!A||A.phase!=="angebot") return; A.phase="laeuft"; A.ende=S.t+A.zeit; }
-function auftragStep(){ if(!aufOffen()) return; const A=S.auftrag;
+function auftragStep(){ if(!aufOffen()||S.drop) return; const A=S.auftrag;
   if(S.fw&&S.fw.state==="live"){ if(A) A.ende+=DT; return; }        // während der Modewoche steht die Uhr, die Schuhe gehen dorthin
   if(!A){ if(S.aufT===undefined) S.aufT=S.t+5; if(S.t>=S.aufT&&!paket) S.auftrag=auftragNeu(); return; }
   if(A.phase==="laeuft"){
@@ -43,7 +43,7 @@ let aufGesehen=null;
 const aufZeit=A=>{ const s=Math.max(0,Math.ceil(A.ende-S.t)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
 const rufSterneHtml=r=>`<span class="stern" aria-label="${TX.x_auf_ruf} ${r}">${[0,1,2,3,4].map(i=>`<i class="${i<r?"an":""}">${ZEICHEN.stern}</i>`).join("")}</span>`;
 function rufZeile(){ const r=rufSterne(), n=(S.ruf||0); return `<div class="ruf"><b>${TX.x_auf_ruf} ${rufSterneHtml(r)}</b><span>${r<5?TX.x_auf_warten(RUF_STUFEN[r]-n):TX.x_auf_voll}</span></div>`; }
-function auftragKarte(){ const el=$("auftrag"), A=aufOffen()?S.auftrag:null, offen=document.querySelector("#sheet [data-auftrag]");
+function auftragKarte(){ if(S.drop&&!S.k3) return dropKarte(); const el=$("auftrag"), A=aufOffen()?S.auftrag:null, offen=document.querySelector("#sheet [data-auftrag]");
   if(!A){ setzeWennNeu(el,""); if(offen){ $("sheet").innerHTML=""; reopen=null; } return; }
   const an=A.phase==="laeuft";
   setzeWennNeu(el,`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#FFFDF8"/><circle class="uhr" cx="32" cy="32" r="28" pathLength="100"/></svg>${aufBild(A,A.uhr?30:34)}<b>${an?A.got+"/"+A.n:A.n}</b>`);

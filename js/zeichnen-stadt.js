@@ -108,7 +108,7 @@ function drawCity(){
     if(tr.cargo) rund(c,-22,-10,26,20,3,(FABRIK[S.sources[tr.src].k]||["#888"])[0]);
     c.restore(); });
   // Dein Haus. Es steht vor den Wagen, sie fahren also hinein.
-  { const x=X(HQ.x)+T*.56, y=X(HQ.y)-T*.34; feld(c,HQ.x,HQ.y,c=>eigenesHaus(c,t));
+  { const x=X(HQ.x)+T*.56, y=X(HQ.y)-T*.34; feld(c,HQ.x,HQ.y,c=>{ eigenesHaus(c,t); dropStadt(c,t); });
     if(S.awake){ const k=Math.min(1,Math.max(0,1-((S.handCd||0)-S.t)/0.6)); kreis(c,x,y,T*.17,"#FFFDF8"); c.strokeStyle=k>=1?"#E9B03A":"rgba(242,180,65,.45)"; c.lineWidth=3;
       c.beginPath(); c.arc(x,y,T*0.13,-Math.PI/2,-Math.PI/2+Math.PI*2*k); c.stroke();
       if(k>=1) kreis(c,x,y,T*.06,"#E9B03A"); } }

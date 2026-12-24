@@ -6,7 +6,8 @@ const EXTRAS=[
  {id:"marke",   ok:()=>S.sold>=60},
  {id:"karton",  ok:()=>S.sold>=100},
  {id:"auftrag", ok:()=>S.sold>=150&&S.floors.length>=2},
- {id:"heute",   ok:()=>S.sold>=250&&S.floors.length>=2}];
+ {id:"heute",   ok:()=>S.sold>=250&&S.floors.length>=2},
+ {id:"drop",    ok:()=>S.sold>=350&&S.floors.length>=3}];
 const EXTRA_ABSTAND=120;   // Sekunden Spielzeit zwischen zwei Neuheiten
 // Wer das Spiel schon kennt oder im zweiten Kapitel ist, bekommt alles sofort
 const extraKenner=()=>S.exited||!!S.uhr||!!S.k3||!!trHat.meister;
@@ -23,4 +24,4 @@ function extraStep(dt){ extraT+=dt; if(extraT<1||!S) return; extraT=0;
   if(!S.factory||!S.tutDone||paused||extraKenner()||$("overlay").innerHTML||$("sheet").innerHTML||alarmAn()||S.t-(S.lastExplain??-99)<45) return;   // nie gleich nach einer Erklärung
   const E=extraStand(), e=EXTRAS.find(e=>E[e.id]===undefined); if(!e||!e.ok()) return;
   if(S.t-Math.max(0,...Object.values(E))<(Object.keys(E).length?EXTRA_ABSTAND:0)) return;
-  E[e.id]=S.t; if(e.id==="karton") paketT=0; if(e.id==="auftrag") S.aufT=S.t+5; }
+  E[e.id]=S.t; if(e.id==="karton") paketT=0; if(e.id==="auftrag") S.aufT=S.t+5; if(e.id==="drop") meldung(TX.x_dr_neu,TX.x_dr_tippen,false,dropSheet,shoeIcon("runner",28),dropGeht); }

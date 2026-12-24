@@ -68,7 +68,7 @@ function openSlot(f,i){ const W=aktivesWerk(); if(!W||!W.floors[f]) return;   //
   const vorrangSatz = fehlt.some(k=>meisterVorrang(W,k)) ? TX.the_order_in_your : "";
   if(m.out) h+=`${TX.stuck_the_finished_part}`;
   else if(sattVonForschung(m)) h+=`${TX.everything_researched}${m.t==="lab"?TX.the_lab_takes_no:TX.the_atelier_takes_no}</p>`;
-  else if(m.full) h+=m.t==="equip"?TX.paused_the_gear_store:TX.x_teil_voll;
+  else if(m.full) h+=m.t==="equip"?TX.paused_the_gear_store:modeFertig(W,m)?TX.x_mode_pause:TX.x_teil_voll;
   else if(fehlt.length&&!m.busy) h+=`${TX.missing}${fehlt.map(k=>(nd[k]>1?nd[k]+" ":"")+teilName(k,nd[k])).join(", ")}${vorrangSatz}</p>`;
   if(M.t&&M.t.length>1){ const nx=(m.lvl||0)+1, c=(M.up||[0,60,300])[nx];
     if(nx<M.t.length){ const ok=S.money>=c; h+=`<div class="opt ${ok?"":"off"}" ${ok?'data-tr="1"':""}><div><b>${m.t==="bench"?TX.train:TX.upgrade}${TX.then_needs}${M.t[nx]}${TX.ticks_per_piece_instead}${M.t[m.lvl||0]}${TX.takte_pro_stck}${c}</em></div>`; }
