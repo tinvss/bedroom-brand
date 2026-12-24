@@ -125,7 +125,7 @@ function k3BrSvg(br,px){ const g={gastro:'<circle cx="0" cy="1" r="6" fill="none
 // ---------- Zeichnen ----------
 const k3pcv=$("k3pc"), k3pctx=k3pcv&&k3pcv.getContext?k3pcv.getContext("2d"):null; let K3PS=1, k3PPops=[];
 function k3PPop(x,y,text,farbe){ k3PPops.push({x,y,text,farbe,t0:animT}); if(k3PPops.length>30) k3PPops.shift(); }
-function k3PGroesse(){ const w=k3pcv.clientWidth||360, d=Math.min(2,window.devicePixelRatio||1); K3PS=w/K3P_VW; const h=K3P_VH*K3PS;
+function k3PGroesse(){ const w=k3pcv.clientWidth||360, d=bildDichte(); K3PS=w/K3P_VW; const h=K3P_VH*K3PS;
   if(k3pcv.width!==Math.round(w*d)||k3pcv.height!==Math.round(h*d)){ k3pcv.style.height=h+"px"; k3pcv.width=Math.round(w*d); k3pcv.height=Math.round(h*d); } return d; }
 function k3PFigur(c,x,y,s,chef,t,telefon,schwitzt,nr){ c.save(); c.translate(x,y); c.scale(s,s);
   const anzug=chef?"#1E1D1B":["#2F8FA8","#1E7F86","#1F6B4F","#D98A2B"][nr%4], haut=["#F0C39A","#C98F63","#E3AE82","#8E5F43"][nr%4], haar=chef?"#4A2E22":["#1E1D1B","#5A3522","#D9A441","#1E2631"][(nr*3+1)%4];

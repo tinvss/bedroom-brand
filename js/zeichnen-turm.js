@@ -53,7 +53,7 @@ const tcv=$("tc"), tctx=tcv&&tcv.getContext?tcv.getContext("2d"):null; let TS=1,
 const FH=132, SLW=60, X0=40, VW=500, VOLL=500, ROOF=70, BAND_Y=94, DURCH_Y=BAND_Y+20;   // Höhe der Etage, Arbeitsband und Durchgangsband ab Oberkante
 function towerH(){ const W=aktivesWerk(), n=W.floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0; return ROOF+nextH+n*FH+kellerH()+6; }
 // Die Leinwand füllt das ganze Bild. Das Haus steht über der unteren Leiste, darüber ist Himmel. Wird es höher als der Platz, scrollt die Seite.
-function sizeTower(){ const w=tcv.clientWidth||360, u=untenFrei(); TDPR=Math.min(2,window.devicePixelRatio||1); TS=w/TVW;
+function sizeTower(){ const w=tcv.clientWidth||360, u=untenFrei(); TDPR=bildDichte(); TS=w/TVW;
   const hoch=towerH()*TS, h=Math.round(Math.max(innerHeight,obenFrei()+hoch+u)); TVH=h/TS; TVY=(h-u-hoch)/TS;
   if(Math.abs(tcv.height-h*TDPR)>2||tcv.width!==Math.round(w*TDPR)){ tcv.style.height=h+"px"; tcv.width=Math.round(w*TDPR); tcv.height=Math.round(h*TDPR); } }
 // col entscheidet auch über das Modell: Court hat seine eigene Farbe, high ist der Hightop

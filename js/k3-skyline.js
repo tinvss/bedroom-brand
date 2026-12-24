@@ -5,7 +5,7 @@ let K3S=0.5, K3TY=0, K3DPR=1, k3V=0, k3Fahrt=null, k3Zug=false, k3ZugEnde=0;
 let k3Bilder={}, k3BildKey="";
 
 function k3Groesse(){ if(!k3cv) return; const w=k3cv.clientWidth||360, h=innerHeight;   // das ganze Bild, darüber Himmel
-  K3DPR=Math.min(2,window.devicePixelRatio||1); K3S=Math.min(Math.max(h*0.78,360),720)/K3_HH; K3TY=(h-untenFrei())/K3S-K3_GY-60;
+  K3DPR=bildDichte(); K3S=Math.min(Math.max(h*0.78,360),720)/K3_HH; K3TY=(h-untenFrei())/K3S-K3_GY-60;
   if(k3cv.width!==Math.round(w*K3DPR)||k3cv.height!==Math.round(h*K3DPR)){ k3cv.style.height=h+"px"; k3cv.width=Math.round(w*K3DPR); k3cv.height=Math.round(h*K3DPR); } }
 const k3Sicht=()=>(k3cv&&k3cv.clientWidth||360)/K3S;
 function k3Kamera(x){ if(S&&S.k3) S.k3.cam=Math.max(0,Math.min(K3_WW-k3Sicht(),x)); }
