@@ -3,13 +3,13 @@
 // Gerechnet wird in Hundertsteln eines Feldes. So bleibt alles gleich, egal wie breit das Handy ist.
 const feld=(c,x,y,zeichne)=>{ c.save(); c.translate(x*T,y*T); c.scale(T/100,T/100); zeichne(c); c.restore(); };
 const schatten=(c,x,y,w,h,r)=>rund(c,x+7,y+9,w,h,r||4,"rgba(30,27,22,.22)");
-const DAECHER_STADT=[["#C2573F","#A34530"],["#B9764A","#9A5E38"],["#6B8296","#546A7D"],["#5E7F72","#4A685D"],["#D0A24E","#B08536"],["#8C8578","#726C60"]];
+const DAECHER_STADT=[["#E0634A","#C24E38"],["#EE9552","#D67B3A"],["#5F93C4","#4A7AA8"],["#58A58C","#458A74"],["#E9B84C","#CF9C33"],["#5BA7AE","#468A91"]];
 const WAENDE_STADT=["#FFF1D8","#FBE3CC","#EAF0F6","#FFF8EA"];
 // Die Oberstadt: gleiche Häuser, feinere Farben
 const DAECHER_FEIN=[["#475F7F","#374C67"],["#5D7595","#4B627F"],["#C9A24A","#AF8937"],["#5E7C96","#4B667E"]];
 
 function baum(c,x,y,r,k){ c.fillStyle="rgba(45,60,60,.2)"; c.beginPath(); c.ellipse(x+5,y+7,r,r*.9,0,0,7); c.fill();
-  const [a,b]=[["#4F8055","#6B9A67"],["#3F7357","#5C8D70"],["#6E8A4C","#7F9E68"]][k%3]; kreis(c,x,y,r,a); kreis(c,x-r*.22,y-r*.26,r*.66,b); kreis(c,x-r*.36,y-r*.42,r*.24,"rgba(255,255,255,.28)"); }
+  const [a,b]=[["#4E9B55","#71BB66"],["#3F8C5C","#5FAE74"],["#7BA946","#9DC75F"]][k%3]; kreis(c,x,y,r,a); kreis(c,x-r*.22,y-r*.26,r*.66,b); kreis(c,x-r*.36,y-r*.42,r*.24,"rgba(255,255,255,.28)"); }
 
 // Ein Haus schräg von oben: Dach mit First, darunter die Vorderseite mit Fenstern
 function stadtHaus(c,x,y,w,d,z,fein){ const [hell,dunkel]=(fein?DAECHER_FEIN:DAECHER_STADT)[Math.floor(z(1)*(fein?4:6))], wand=fein?"#F6EEDF":WAENDE_STADT[Math.floor(z(2)*4)], front=Math.min(d*.46,24+z(3)*14), dach=d-front, flach=z(4)>.66;
@@ -18,7 +18,7 @@ function stadtHaus(c,x,y,w,d,z,fein){ const [hell,dunkel]=(fein?DAECHER_FEIN:DAE
   const n=Math.max(2,Math.round(w/20)), s=w/n, tuer=Math.floor(z(5)*n);
   for(let i=0;i<n;i++){ const fx=x+s*i+s/2; if(i===tuer) rund(c,fx-5,y+d-15,10,15,[3,3,0,0],dunkel); else { rund(c,fx-5,y+dach+9,10,Math.min(12,front-14),2,"#7FA9C9"); c.fillStyle="rgba(255,255,255,.5)"; c.fillRect(fx-5,y+dach+9,4,Math.min(12,front-14)); } }
   if(flach){ rund(c,x-2,y,w+4,dach,4,dunkel); rund(c,x+3,y+4,w-6,dach-9,3,hell);
-    if(z(6)>.5){ rund(c,x+w*.18,y+dach*.24,w*.3,dach*.4,3,"#6F9A6B"); kreis(c,x+w*.26,y+dach*.42,5,"#4B7A56"); kreis(c,x+w*.38,y+dach*.5,4,"#4B7A56"); }
+    if(z(6)>.5){ rund(c,x+w*.18,y+dach*.24,w*.3,dach*.4,3,"#8CC26F"); kreis(c,x+w*.26,y+dach*.42,5,"#5E9A4C"); kreis(c,x+w*.38,y+dach*.5,4,"#5E9A4C"); }
     rund(c,x+w*.62,y+dach*.26,w*.2,dach*.3,2,"#F3F0EA"); c.fillStyle="rgba(50,73,90,.25)"; c.fillRect(x+w*.62,y+dach*.5,w*.2,dach*.1); }
   else { rund(c,x-3,y,w+6,dach*.5,[4,4,0,0],dunkel); rund(c,x-3,y+dach*.45,w+6,dach*.55,[0,0,3,3],hell);
     c.strokeStyle="rgba(30,27,22,.13)"; c.lineWidth=1.5; for(let q=8;q<w;q+=9){ c.beginPath(); c.moveTo(x+q,y+2); c.lineTo(x+q,y+dach-2); c.stroke(); }
@@ -27,7 +27,7 @@ function stadtHaus(c,x,y,w,d,z,fein){ const [hell,dunkel]=(fein?DAECHER_FEIN:DAE
 
 // Häuserblöcke zwischen den Straßen. Wo ein Laden, eine Fabrik oder ein Versteck steht, bleibt Platz, sonst liegt alles übereinander.
 function stadtBlock(c,x0,y0,x1,y1,frei,salz,fein){ const L0=x0*100, R=x1*100, O=y0*100, U=y1*100, h=U-O, Z=(a,b)=>k=>hsh(Math.round(a),Math.round(b)+salz,k);
-  rund(c,L0-6,O-6,R-L0+12,h+12,8,fein?"#EFE6D2":"#E9DFCA"); rund(c,L0+4,O+4,R-L0-8,h-8,4,fein?"#B3BF97":"#A8BC8C");
+  rund(c,L0-6,O-6,R-L0+12,h+12,8,fein?"#EFE6D2":"#F4E9CF"); rund(c,L0+4,O+4,R-L0-8,h-8,4,fein?"#B9CF94":"#B5D585");
   c.fillStyle="rgba(255,255,255,.16)"; for(let k=0;k<Math.round((R-L0)*h/4200);k++) c.fillRect(L0+14+hsh(k,salz,31)*(R-L0-30),O+14+hsh(k,salz,32)*(h-28),7,2.5);
   const belegt=(x,y,w,d)=>frei.some(f=>x<f.x+f.w&&x+w>f.x&&y<f.y+f.h&&y+d>f.y), reihen=Math.max(1,Math.floor((h-10)/92)), rh=(h-20)/reihen;
   for(let r=0;r<reihen;r++){ let x=L0+14; const y=O+12+r*rh; let i=0;
@@ -41,21 +41,21 @@ function stadtBlock(c,x0,y0,x1,y1,frei,salz,fein){ const L0=x0*100, R=x1*100, O=
       x+=w+13; i++; } } }
 
 function zebra(c,x,y,quer){ c.fillStyle="rgba(255,255,255,.72)"; for(let k=-2;k<=2;k++) quer?c.fillRect(x-7,y+k*11-3,14,6):c.fillRect(x+k*12-3,y-7,6,14); }
-function strassen(c,xs,ys,h){ c.fillStyle="#6A6F76"; xs.forEach(r=>c.fillRect(r*100-34,0,68,h)); ys.forEach(r=>c.fillRect(0,r*100-30,W*100,60));
+function strassen(c,xs,ys,h){ c.fillStyle="#737A8C"; xs.forEach(r=>c.fillRect(r*100-34,0,68,h)); ys.forEach(r=>c.fillRect(0,r*100-30,W*100,60));
   c.strokeStyle="rgba(255,255,255,.6)"; c.lineWidth=3; c.setLineDash([16,18]); xs.forEach(r=>{ c.beginPath(); c.moveTo(r*100,0); c.lineTo(r*100,h); c.stroke(); }); ys.forEach(r=>{ c.beginPath(); c.moveTo(0,r*100); c.lineTo(W*100,r*100); c.stroke(); }); c.setLineDash([]);
   // Kreuzungen: Mittelstreifen weg, Zebrastreifen hin
-  xs.forEach(x=>ys.forEach(y=>{ c.fillStyle="#6A6F76"; c.fillRect(x*100-34,y*100-30,68,60); if(x>1&&x<8){ zebra(c,x*100,y*100-41); zebra(c,x*100,y*100+41); zebra(c,x*100-45,y*100,true); zebra(c,x*100+45,y*100,true); } })); }
+  xs.forEach(x=>ys.forEach(y=>{ c.fillStyle="#737A8C"; c.fillRect(x*100-34,y*100-30,68,60); if(x>1&&x<8){ zebra(c,x*100,y*100-41); zebra(c,x*100,y*100+41); zebra(c,x*100-45,y*100,true); zebra(c,x*100+45,y*100,true); } })); }
 
 const HAFEN={x:5.02,y:.06,w:2.96,h:.74};
 // Welche Flecken im Boden frei bleiben: Bauplätze samt Namen, Quellen, Verstecke, der Turm
 function freieFlecken(){ const a=[{x:HAFEN.x*100-20,y:-10,w:HAFEN.w*100+40,h:HAFEN.h*100+24},{x:HQ.x*100-60,y:HQ.y*100-110,w:120,h:170}];
   S.districts.forEach(d=>{ if(d.nest===undefined) for(const o of [ladenOrt(d),boutiqueOrt(d)]) a.push({x:o.x*100-42,y:o.y*100-50,w:84,h:80}); a.push({x:d.x*100-50,y:d.y*100+26,w:100,h:30}); });
   S.sources.forEach(s=>a.push({x:s.x*100-52,y:s.y*100-66,w:104,h:112})); S.nests.forEach(n=>a.push({x:n.x*100-48,y:n.y*100-50,w:96,h:96})); return a; }
-function stadtBoden(c){ c.fillStyle="#9DB282"; c.fillRect(0,0,W*100,H*100); const xs=[-.6,...ROADS_X,W+.6], ys=[-.4,...ROADS_Y,H+.4], frei=freieFlecken();
+function stadtBoden(c){ c.fillStyle="#A9CC7C"; c.fillRect(0,0,W*100,H*100); const xs=[-.6,...ROADS_X,W+.6], ys=[-.4,...ROADS_Y,H+.4], frei=freieFlecken();
   for(let i=0;i<xs.length-1;i++) for(let k=0;k<ys.length-1;k++) stadtBlock(c,xs[i]+.4,ys[k]+.36,xs[i+1]-.4,ys[k+1]-.36,frei,i*7+k*13);
   strassen(c,ROADS_X,ROADS_Y,H*100);
   // Hafenbecken mit Kai
-  const h=HAFEN; rund(c,h.x*100-8,h.y*100-8,h.w*100+16,h.h*100+18,12,"#D9C49A"); rund(c,h.x*100,h.y*100,h.w*100,h.h*100,8,"#5E9DB4"); rund(c,h.x*100,h.y*100,h.w*100,14,[8,8,0,0],"rgba(20,60,110,.22)");
+  const h=HAFEN; rund(c,h.x*100-8,h.y*100-8,h.w*100+16,h.h*100+18,12,"#D9C49A"); rund(c,h.x*100,h.y*100,h.w*100,h.h*100,8,"#4FA6D8"); rund(c,h.x*100,h.y*100,h.w*100,14,[8,8,0,0],"rgba(20,60,110,.22)");
   c.fillStyle="#A9794C"; for(const q of [92,200]){ c.fillRect(h.x*100+q,h.y*100+34,12,46); c.fillStyle="#8C6038"; c.fillRect(h.x*100+q,h.y*100+34,3,46); c.fillStyle="#A9794C"; } }
 // Wellen und Boote bewegen sich, der Rest des Bodens liegt still
 function hafenLeben(c,t){ feld(c,HAFEN.x,HAFEN.y,c=>{ for(let k=0;k<7;k++){ const x=12+k*41+Math.sin(t*.8+k)*5; linie(c,"rgba(255,255,255,.55)",2.5,x,18+(k%3)*20,x+13,18+(k%3)*20); }
@@ -113,7 +113,7 @@ function manufaktur(c,t){ schatten(c,-40,-100,80,100,4); rund(c,-40,-92,80,92,[0
 function gesperrteStadt(c,t,w,h){ const g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,"#29405F"); g.addColorStop(.6,"#4C678A"); g.addColorStop(1,"#C09686"); c.fillStyle=g; c.fillRect(0,0,w,h);
   for(let L=0;L<2;L++) for(let k=0;k<(L?10:13);k++){ const n=L?10:13, bw=w/n, bh=h*((L?.2:.42)+hsh(k,L+3,1)*(L?.34:.36)), x=k*bw; c.fillStyle=L?"#1E1D1B":"#3E597C"; c.fillRect(x+1,h-bh-T*.3,bw-(L?5:1),bh); if(hsh(k,L,8)>.6){ c.beginPath(); c.moveTo(x+bw*.3,h-bh-T*.3); c.lineTo(x+bw*.45,h-bh-T*.6); c.lineTo(x+bw*.6,h-bh-T*.3); c.fill(); }
     if(L) for(let r=0;r<Math.floor(bh/9)-1;r++) for(let q=0;q<3;q++) if(hsh(k,r,q+20)>.5){ c.fillStyle="#FFD56B"; c.globalAlpha=.55+.35*Math.sin(t*.6+k+r*2+q); c.fillRect(x+5+q*bw*.26,h-bh-T*.3+6+r*9,bw*.13,4); c.globalAlpha=1; } }
-  c.fillStyle="#6A6F76"; c.fillRect(0,h-T*.32,w,T*.32); }
+  c.fillStyle="#737A8C"; c.fillRect(0,h-T*.32,w,T*.32); }
 
 // Der Boden wird einmal gemalt und dann nur noch hingelegt
 const bodenVorrat={};

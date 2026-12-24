@@ -1,5 +1,5 @@
 /* Die Schrift liegt beim Spiel (Lizenz in schrift/OFL.txt): kein Aufruf bei Google, und sie ist auch ohne Netz da */
-@font-face{font-family:"Archivo"; src:url("../schrift/archivo.woff2?v=21") format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap}
+@font-face{font-family:"Archivo"; src:url("../schrift/archivo.woff2?v=22") format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap}
 :root{ --bg:#EFE9DE; --wall:#E4DCCD; --ink:#1E1D1B; --soft:#7A7366; --dim:#ABA394; --card:#FBF8F2; --line:#D5CCBC;
   --money:#1F7A55; --bad:#B8432F; --ammo:#C98A1B; --leder:#8A5A35; --gummi:#3A3A3A; --metall:#6C7A89;
   --schaft:#C9824A; --sohle:#EDEDED; --runner:#E0472B; --court:#2A55B5; --hightop:#1F6B4F; --ausr:#C98A1B;

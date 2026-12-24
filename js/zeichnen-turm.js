@@ -50,7 +50,7 @@ function melderRing(c,r){ if(!r) return; const p=1+Math.sin(animT*4)*0.06, w=r.w
   c.setLineDash([]); c.strokeStyle="rgba(214,69,46,.25)"; c.lineWidth=9; c.stroke(); c.restore(); }
 /* ---------- Turm auf Leinwand ---------- */
 const tcv=$("tc"), tctx=tcv&&tcv.getContext?tcv.getContext("2d"):null; let TS=1, TVX=0, TVY=0, TVH=800, TVW=null, TDPR=1, hits=[], lastDraw=0;
-const FH=132, SLW=60, X0=40, VW=500, VOLL=540, ROOF=70, BAND_Y=94, DURCH_Y=BAND_Y+20;   // Höhe der Etage, Arbeitsband und Durchgangsband ab Oberkante
+const FH=132, SLW=60, X0=40, VW=500, VOLL=500, ROOF=70, BAND_Y=94, DURCH_Y=BAND_Y+20;   // Höhe der Etage, Arbeitsband und Durchgangsband ab Oberkante
 function towerH(){ const W=aktivesWerk(), n=W.floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0; return ROOF+nextH+n*FH+kellerH()+6; }
 // Die Leinwand füllt das ganze Bild. Das Haus steht über der unteren Leiste, darüber ist Himmel. Wird es höher als der Platz, scrollt die Seite.
 function sizeTower(){ const w=tcv.clientWidth||360, u=untenFrei(); TDPR=Math.min(2,window.devicePixelRatio||1); TS=w/TVW;
