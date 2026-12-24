@@ -34,17 +34,18 @@ let paket=null, paketT=PAKET_ERST, paketWeg=0, fundBis=0;
 const KARTON=(auf)=>`<path d="M22 66h52v30H22z" fill="#C99A62"/><path d="M60 66h14v30H60z" fill="#A97B48"/><path d="M34 76h16v9H34z" fill="#FBF8F1"/>${auf?"":'<path d="M18 57h60v11H18z" fill="#E0472B"/><path d="M61 57h17v11H61z" fill="#B63520"/>'}`;
 const PAKET_BILD=`<svg viewBox="0 0 96 100" width="86" height="90"><path d="M8 33L24 60M88 33L72 60M34 35L38 58M62 35L58 58" stroke="#1E1D1B" stroke-width="1.500" fill="none"/>
   <path d="M6 34C6 14 25 3 48 3S90 14 90 34C84 29 74 29 69 34C64 29 54 28 48 34C42 28 32 29 27 34C22 29 12 29 6 34Z" fill="#FBF8F1"/><path d="M27 34C27 18 36 5 48 3C25 3 6 14 6 34C12 29 22 29 27 34ZM69 34C69 18 60 5 48 3C36 5 41 20 48 34C54 28 64 29 69 34Z" fill="#E0472B"/>${KARTON()}</svg>`;
-const paketFrei=()=>S&&S.factory&&S.tutDone&&!paused&&!$("overlay").innerHTML&&!$("sheet").innerHTML&&!$("k3intro")&&!(tutOn&&(tutQ.length||tutI<TUT.length))&&!(S.k3&&(S.k3.auktion||S.k3.angriff||S.k3.ansicht==="par"));
+// Eins nach dem anderen: kein Karton bei Alarm oder während ein Kunde auf Antwort wartet
+const paketFrei=()=>S&&S.factory&&S.tutDone&&extraDa("karton")&&!paused&&!alarmAn()&&!$("overlay").innerHTML&&!$("sheet").innerHTML&&!$("k3intro")&&!(tutOn&&(tutQ.length||tutI<TUT.length))&&!(S.k3&&(S.k3.auktion||S.k3.angriff||S.k3.ansicht==="par"));
 function sammlungStep(dt){ const el=$("paket"), ok=paketFrei(), jetzt=performance.now();
   if(fundBis&&(jetzt>fundBis||$("overlay").innerHTML||$("sheet").innerHTML)){ fundBis=0; $("fund").classList.remove("an"); }
   el.classList.toggle("an",!!paket&&ok); if(!ok) return;
-  if(!paket){ paketT-=dt; if(paketT>0||fundBis||trZeigtBis>jetzt) return;
+  if(!paket){ paketT-=dt; if(paketT>0||fundBis||trZeigtBis>jetzt||S.auftrag&&S.auftrag.phase==="angebot") return;
     paket={t:0,x:.12+Math.random()*.5}; el.innerHTML=PAKET_BILD; el.setAttribute("aria-label",TX.x_sa_karton); el.classList.add("an"); KLANG.paar(); }
   paket.t+=dt; if(paket.t>=PAKET_FLUG){ paket=null; paketT=PAKET_NACH*Math.pow(2,Math.min(2,paketWeg++)); el.classList.remove("an"); return; }
   const oben=obenFrei()+4, unten=innerHeight-$("unten").offsetHeight-170, w=Math.min(innerWidth,520), q=paket.t/PAKET_FLUG;
   el.style.transform=`translate(${Math.round((innerWidth-w)/2+paket.x*w+Math.sin(paket.t*1.1)*18)}px,${Math.round(oben+(unten-oben)*q)}px) rotate(${(Math.cos(paket.t*1.1)*5).toFixed(1)}deg)`;
   el.style.opacity=Math.min(1,paket.t*3,(PAKET_FLUG-paket.t)); }
-function paketAuf(){ if(!paket) return; paket=null; paketWeg=0; paketT=100+Math.random()*70; $("paket").classList.remove("an");
+function paketAuf(){ if(!paket) return; paket=null; paketWeg=0; paketT=120+Math.random()*60; $("paket").classList.remove("an");
   const x=samZiehen(), geld=paketGeld(!x); S.money+=geld; let bild, kopf, name, text, reihe="";
   if(x){ samHat[x.p[0]]=Date.now(); try{ localStorage.setItem(SAM_KEY,JSON.stringify(samHat)); }catch(e){}
     const n=samIn(x.s), voll=samVoll(x.s); bild=samSvg(x.p,150,true); kopf=voll?TX.x_sa_voll(TX.x_sa_serie[x.s.id]):TX.x_sa_neu; name=TX.x_sa_paar[x.p[0]];

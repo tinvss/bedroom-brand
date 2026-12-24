@@ -39,7 +39,7 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
     // und Vergleiche mit S.t (Treffer, Blitze) stimmen weiter.
     animT=S.t+(paused?0:acc);
     if(S.k3){ if(S.k3.ansicht==="par") drawParkett(dt); else drawK3(dt); } else if(view==="stadt") drawCity(); else drawTower(dt); if(!pressing){ tutUpdate(); sheetAuffrischen(dt); } ui+=dt; if(ui>0.2&&!pressing){ ui=0; if(view==="turm"&&!S.k3) renderHand(); hud(); auftragKarte(); }
-    gefuehl(dt); trStep(dt); rueckkehrStep(dt); zaehlStep(dt); markeStep(); sammlungStep(dt); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); } })(last);
+    gefuehl(dt); trStep(dt); extraStep(dt); rueckkehrStep(dt); zaehlStep(dt); markeStep(); sammlungStep(dt); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); } })(last);
   addEventListener("pagehide",saveGame); document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveGame(); else zaehlRueckkehr(); });
   renderTower(); hud(); intro(); zaehle(TX.x_zl_sprache); zaehlRueckkehr();
   // Mit ?test=k3 in der Adresse direkt zum Angebot für Kapitel 3

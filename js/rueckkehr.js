@@ -42,9 +42,9 @@ const heuteAn=()=>!!S&&S.factory&&S.tutDone&&!!S.heute&&S.heute.a.length>0;
 const tagNeu=id=>({id,k3:!!S.k3,von:TAGWERK[id].wert(),n:TAGWERK[id].menge()});
 const tagStand=a=>Math.max(0,Math.min(a.n,TAGWERK[a.id].wert()-a.von));
 const tagLohn=()=>{ const n=wegRate()*1.5; return S.k3?Math.max(50000,Math.round(n/10000)*10000):Math.max(100,Math.round(n/50)*50); };
-function tagStep(){ if(!S.factory||!S.tutDone) return; const t=tagHeute();
+function tagStep(){ if(!S.factory||!S.tutDone||!extraDa("heute")) return; const t=tagHeute();
   const frei=weg=>Object.keys(TAGWERK).filter(k=>TAGWERK[k].geht()&&!weg.includes(k)).sort(()=>Math.random()-.5);
-  if(!S.heute||S.heute.tag!==t){ const erst=!S.heute, w=frei([]); if(w.includes("verkauf")) w.sort((a,b)=>(b==="verkauf")-(a==="verkauf"));
+  if(!S.heute||S.heute.tag!==t){ const erst=!S.heute&&!(S.extra||{}).heute, w=frei([]); if(w.includes("verkauf")) w.sort((a,b)=>(b==="verkauf")-(a==="verkauf"));
     S.heute={tag:t,a:w.slice(0,3).map(tagNeu)}; if(!erst||S.sold>100) meldung(TX.x_tag_neu,TX.x_tag_titel,true,heuteSheet); return; }
   const H=S.heute;
   // Was nicht mehr geht, etwa nach dem Umzug in ein neues Kapitel, wird getauscht. Die Einnahmen immer: Ein Ziel aus der

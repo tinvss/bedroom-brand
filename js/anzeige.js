@@ -2,7 +2,10 @@
 const shoeIcon=(k,w)=>schuhSvg(k,Math.round((w||22)*1.25),0,"vertical-align:middle");
 
 /* ================= Alarm ================= */
-
+// Wer schwach verteidigt, sah die rote Karte gemessen bis zu elfmal pro Minute. Jetzt kommt sie kurz und höchstens einmal
+// pro Minute, dazwischen reicht der rote Tab "Stadt". Nur wenn das Meisterstück in Gefahr ist, bleibt sie stehen.
+const ALARM_ZEIGT=7, ALARM_RUHE=60; let alarmAb=-1e9;
+const alarmLaut=()=>{ if(S.mw&&(S.mw.phase==="bau"||S.mw.exp)) return true; const d=S.t-alarmAb; if(d<0||d>ALARM_RUHE) alarmAb=S.t; return S.t-alarmAb<ALARM_ZEIGT; };
 function alarmCheck(){ releaseDeferred(); marketHint(); fwHint(); shopHint(); intakeHint();
   if(!S||!S.awake) { $("alarm").style.display="none"; return; }
   const near=S.raiders.filter(r=>!r.flee&&dist(r,HQ)<SUPPLY_R+1.5).length;
@@ -13,6 +16,7 @@ function alarmCheck(){ releaseDeferred(); marketHint(); fwHint(); shopHint(); in
     tutQ.push({id:"alarm1", el:()=>$("tStadt"), done:()=>view==="stadt",
       t:TX.alarm_while_you_re}); return; }
   if(tutOn&&tutQ.length){ $("alarm").style.display="none"; return; }
+  if(!alarmLaut()){ $("alarm").style.display="none"; return; }
   const what = near>=2 ? `${near}${TX.thieves_close_to_your}` : TX.something_is_being_raided;
   const al=$("alarm");
   if(al.dataset.what!==what){ al.dataset.what=what; al.innerHTML=`<div class="ab"><div><b>${TX.x_alarm}</b><br><span>${what}${TX.to_the_city}`; }
@@ -155,7 +159,7 @@ function hud(){
 function melderKnopf(an,text){ const b=$("melder"); b.classList.toggle("an",an); const art=text.replace(/\d+/g,""); if(an&&b.dataset.t!==art){ b.dataset.t=art; b.classList.remove("neu"); void b.offsetWidth; b.classList.add("neu"); } if(!an){ b.dataset.t=""; $("tip").classList.remove("auf"); } }
 /* ================= Schuhe ================= */
 // Preise, neue Modelle und Ruf haben ein eigenes Fenster. Vorher lagen sie immer unter dem Turm.
-function schuheSheet(){ reopen=null; openSheet(`<h3>${aktivesWerk().name==="uhren"?TX.x_tab_uhren:TX.x_tab_schuhe}</h3><p>${aktivesWerk().name==="uhren"?TX.x_uhren_s:TX.x_schuhe_s}</p>${S.factory&&aktivesWerk().name!=="uhren"?markeOpt()+teilenOpt():""}<div class="mk" id="market"></div>${S.factory?samOpt():""}${aufOffen()&&aktivesWerk().name!=="uhren"?rufZeile():""}`,()=>{ hud(); const m=document.querySelector("[data-studio]"); if(m) m.onclick=studioAuf; const t=document.querySelector("[data-teilen]"); if(t) t.onclick=teilenAuf; const sa=document.querySelector("[data-sammlung]"); if(sa) sa.onclick=samSheet; }); }
+function schuheSheet(){ reopen=null; openSheet(`<h3>${aktivesWerk().name==="uhren"?TX.x_tab_uhren:TX.x_tab_schuhe}</h3><p>${aktivesWerk().name==="uhren"?TX.x_uhren_s:TX.x_schuhe_s}</p>${S.factory&&aktivesWerk().name!=="uhren"?markeOpt()+teilenOpt():""}<div class="mk" id="market"></div>${S.factory&&extraDa("karton")?samOpt():""}${aufOffen()&&aktivesWerk().name!=="uhren"?rufZeile():""}`,()=>{ hud(); const m=document.querySelector("[data-studio]"); if(m) m.onclick=studioAuf; const t=document.querySelector("[data-teilen]"); if(t) t.onclick=teilenAuf; const sa=document.querySelector("[data-sammlung]"); if(sa) sa.onclick=samSheet; }); }
 // Der Melder zeigt nur den ersten Satz. Wer mehr wissen will, tippt darauf.
 // Katyas Test: Lange Meldungen werden überlesen, kurze nicht.
 function tipKurz(html,mitKnopf){
