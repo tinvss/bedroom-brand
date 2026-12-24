@@ -7,7 +7,7 @@ const AUF_STUECK=0.6, AUF_BONUS=0.8, AUF_BONUS_NEU=1.4;            // Anteil am 
 const RUF_STUFEN=[2,5,9,14,20], RUF_PLUS=0.02;                     // so viele erfüllte Aufträge je Stern, jeder Stern macht alle Schuhe teurer
 const rufSterne=()=>RUF_STUFEN.filter(n=>((S&&S.ruf)||0)>=n).length;
 const rufFaktor=()=>1+RUF_PLUS*rufSterne();
-const aufOffen=()=>!!S&&!S.k3&&S.factory&&S.tutDone&&S.sold>=AUF_AB;
+const aufOffen=()=>!!S&&!S.k3&&S.factory&&S.tutDone&&S.sold>=AUF_AB&&extraDa("auftrag");
 // In Kapitel 2 wollen Sammler Uhren. Schuhaufträge brachten da nur noch Kleingeld, während man auf die Werkstatt sparte.
 const AUF_UHR_AB=2, AUF_UHR_ANTEIL=0.7, AUF_UHR_BONUS=1.6;         // ab so vielen verkauften Uhren; so oft fragt ein Sammler; Bonus je Uhr, Anteil am Neupreis
 const aufUhren=()=>!!S.uhr&&uhrenVerkauft()>=AUF_UHR_AB&&!S.meisterFertig;
@@ -27,7 +27,7 @@ const aufEnde=()=>{ S.auftrag=null; S.aufT=S.t+AUF_PAUSE[0]+Math.random()*AUF_PA
 function auftragNehmen(){ const A=S.auftrag; if(!A||A.phase!=="angebot") return; A.phase="laeuft"; A.ende=S.t+A.zeit; }
 function auftragStep(){ if(!aufOffen()) return; const A=S.auftrag;
   if(S.fw&&S.fw.state==="live"){ if(A) A.ende+=DT; return; }        // während der Modewoche steht die Uhr, die Schuhe gehen dorthin
-  if(!A){ if(S.aufT===undefined) S.aufT=S.t+5; if(S.t>=S.aufT) S.auftrag=auftragNeu(); return; }
+  if(!A){ if(S.aufT===undefined) S.aufT=S.t+5; if(S.t>=S.aufT&&!paket) S.auftrag=auftragNeu(); return; }
   if(A.phase==="laeuft"){
     // Unversiegelte zuerst: Ein Siegel bringt im Laden mehr, dem Kunden ist es egal
     while(A.uhr&&A.got<A.n){ const F=S.uhr.fin, k=F[A.m]>0?A.m:(F[A.m+"_s"]||0)>0?A.m+"_s":null; if(!k) break;
@@ -50,7 +50,7 @@ function auftragKarte(){ const el=$("auftrag"), A=aufOffen()?S.auftrag:null, off
   el.classList.toggle("an",an); el.classList.toggle("knapp",an&&A.ende-S.t<=15);
   el.querySelector(".uhr").style.strokeDasharray=Math.max(0,(A.ende-S.t)/(an?A.zeit:AUF_ANGEBOT)*100)+" 100";
   if(offen){ if(offen.dataset.auftrag!==A.phase) auftragSheet(); else { document.querySelector("#sheet .auz").textContent=aufZeit(A); const b=document.querySelector("#sheet .aub i"); if(b) b.style.width=A.got/A.n*100+"%"; } }
-  if(!an&&aufGesehen!==A){ aufGesehen=A; meldung(aufKunde(A)[0],TX.x_auf_neu,false,auftragSheet,aufBild(A,28),()=>S.auftrag===A&&A.phase==="angebot"); KLANG.paar(); } }
+  if(!an&&aufGesehen!==A){ aufGesehen=A; meldung(aufKunde(A)[0],TX.x_auf_neu,false,auftragSheet,aufBild(A,28),()=>aufOffen()&&S.auftrag===A&&A.phase==="angebot"); KLANG.paar(); } }
 function auftragSheet(){ const A=S.auftrag; if(!A) return; reopen=null; const M=aufModell(A), [wer,satz]=aufKunde(A), an=A.phase==="laeuft";
   openSheet(`<div class="auk" data-auftrag="${A.phase}">${aufBild(A,64)}<div><h3>${wer}</h3><p>${satz}</p></div><em class="auz">${aufZeit(A)}</em></div>
     <p>${an?`<b>${A.got} ${TX.x_auf_von} ${A.n} ${M.n}</b> · ${TX.x_auf_bonus(zahl(A.bonus))}`:TX.x_auf_will(A.n,M.n,A.zeit,zahl(A.bonus))}</p>

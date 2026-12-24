@@ -61,7 +61,9 @@ function k3PEinsteigen(i,stufe){ const P=k3P(); if(P.akt||k3AZu()||k3AKlopft()) 
 function k3PVerkaufen(){ const P=k3P(), A=P.akt; if(!A) return 0; const n=Math.round(A.einsatz*A.kurs);
   S.money+=n; S.earned+=n; stat('k3_ein',Math.max(0,n-A.einsatz)); P.gew++; if(n>A.einsatz) S.k3.plusZahl=(S.k3.plusZahl||0)+1; P.rekord=Math.max(P.rekord||0,n-A.einsatz); k3AGewinn(A); P.akt=null; P.anrufe=[]; P.angebote=k3PNeueAngebote();
   k3Hoch(Math.min(12,3+6*(A.kurs-1))); k3PPop(250,140,TX.k3_p_verkauft_pop((n>=A.einsatz?"+":"−")+k3Fmt(Math.abs(n-A.einsatz))),n>=A.einsatz?"#7CE0A6":"#FF8A7A"); return n; }
-function k3PPlatzt(){ const P=k3P(), A=P.akt; const rest=Math.round(A.einsatz*0.1); S.money+=rest; P.platz++; P.akt=null; P.anrufe=[]; P.angebote=k3PNeueAngebote();
+// Die ersten beiden Blasen sind Lehrgeld: Da weiß noch niemand, wann man raus muss
+const K3P_LEHRGELD=2;
+function k3PPlatzt(){ const P=k3P(), A=P.akt; const rest=Math.round(A.einsatz*(P.platz<K3P_LEHRGELD?0.5:0.1)); S.money+=rest; P.platz++; P.akt=null; P.anrufe=[]; P.angebote=k3PNeueAngebote();
   k3Hoch(-10); k3PPop(250,140,TX.k3_p_platzt_pop,"#FF6B5B"); P.knallT=animT; k3Erklaer("k3platzt",TX.k3_p_platzt_titel,TX.k3_p_platzt_erkl); }
 
 function k3PStep(){ const P=k3P(), A=P.akt;

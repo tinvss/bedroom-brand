@@ -77,20 +77,25 @@ function k3AngriffStep(){ const A=S.k3.angriff; if(!A) return; const G=S.k3.g[A.
   k3Pop(b,TX.k3_pop_verloren(k3Fmt(ersatz)),"#FF6B5B"); }
 
 // ---------- Der Zug eines Rivalen ----------
+// Bis zu deinem dritten Haus bleiben die billigsten freien liegen. Wer sich am Anfang verspekuliert hatte, sah
+// sonst zu, wie das billigste Haus von 180 auf 389 Tausend stieg, und hing gemessen zehn Minuten ohne Haus fest.
+const K3_START_HAEUSER=3;
+const k3Aufgehoben=b=>{ const n=K3_START_HAEUSER-k3Meine().length; return n>0&&K3_GEB.filter(x=>!S.k3.g[x.id].o&&x.typ!=="turm").sort((x,y)=>S.k3.g[x.id].wert-S.k3.g[y.id].wert).slice(0,n).includes(b); };
 function k3RivalenStep(){ const K=S.k3; if(!K.seen.ankunft) return;
   k3AuktionStep(); k3AngriffStep();
   const anteil=k3Gewicht();
   for(const k of Object.keys(K3_CHARAKTER)){ const R=k3Rv(k), C=K3_CHARAKTER[k];
     if(S.t<R.nextT||k3IstRaus(k)||(k==="goldhorn"&&k3FFertig())) continue;   // wer den Turm verloren hat, spielt nicht mehr mit
     if(k3Skandal(k)){ R.nextT=S.t+5; continue; }
-    const frei=K3_GEB.filter(b=>!K.g[b.id].o&&b.typ!=="turm"&&!(K.auktion&&K.auktion.id===b.id));
+    const frei=K3_GEB.filter(b=>!K.g[b.id].o&&b.typ!=="turm"&&!(K.auktion&&K.auktion.id===b.id)&&!k3Aufgehoben(b));
     // Je größer du bist, desto öfter wirst du zum Ziel
     // Nach einem verlorenen Übernahmeversuch kommt die Rache sicher
     const angreifen=!k3Friede(k)&&k3Meine().length>=1&&(R.rache||(k3Meine().length>=2&&S.t>=(K.ruheT||0)&&Math.random()<Math.min(0.8,C.angriff*(0.35+anteil*1.6))));
     let getan=false;
-    if(angreifen&&!K.angriff){ getan=k3AngriffStart(k); if(getan){ K.ruheT=S.t+K3_ANGRIFF_ZEIT+K3_RUHE; R.rache=false; } }
+    // Nie Angriff und Bieterkampf auf einmal: Zwei Karten mit laufender Uhr verdecken die halbe Stadt
+    if(angreifen&&!K.angriff&&!K.auktion){ getan=k3AngriffStart(k); if(getan){ K.ruheT=S.t+K3_ANGRIFF_ZEIT+K3_RUHE; R.rache=false; } }
     else if(R.rache&&K.angriff){ R.nextT=S.t+5; continue; }   // die Rache wartet, bis der laufende Angriff vorbei ist   // nach einem Angriff kurz Ruhe
-    if(!getan&&frei.length&&!K.auktion){ const b=frei.sort((a,c)=>C.mag(c)-C.mag(a)||K.g[a.id].wert-K.g[c.id].wert)[0];
+    if(!getan&&frei.length&&!K.auktion&&!K.angriff){ const b=frei.sort((a,c)=>C.mag(c)-C.mag(a)||K.g[a.id].wert-K.g[c.id].wert)[0];
       getan=k3AuktionStart(b.id,k,"frei",K.g[b.id].wert,k); }
     R.nextT=S.t+(getan?C.takt*hart("rivale")*(0.8+Math.random()*0.4)/(0.8+anteil*1.5):6); } }
 

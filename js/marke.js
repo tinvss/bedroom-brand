@@ -84,10 +84,10 @@ function studioZeigen(){ const {M,i,erst}=studio, t=STUDIO[i]; studioBild();
     M[k]=w; studioZeigen(); });
   const n=$("stName"); if(n){ n.oninput=()=>{ const s=nameSauber(n.value); if(s!==n.value) n.value=s; M.name=s; studioBild(); }; n.onkeydown=e=>{ if(e.key==="Enter") n.blur(); }; } }
 
-// Beim Einzug in die Werkstatt geht das Studio einmal von selbst auf. Wer schon länger spielt, bekommt nur eine Meldung.
+// Sobald die Werkstatt läuft, geht das Studio einmal von selbst auf, nicht mitten in der Einführung der Maschinen. Wer schon länger spielt, bekommt nur eine Meldung.
 let markeGemeldet=null;
-function markeStep(){ if(!S.factory||S.marke||S.seen.marke||S.defer&&S.defer.some(d=>d.key==="fac")||$("overlay").innerHTML||$("sheet").innerHTML||$("k3intro")||paused) return;
-  if(!S.k3&&!S.uhr&&S.sold<FACTORY_AT+25&&S.seen.fac) return studioAuf();
+function markeStep(){ if(!S.factory||S.marke||S.seen.marke||!extraDa("marke")||S.defer&&S.defer.some(d=>d.key==="fac")||$("overlay").innerHTML||$("sheet").innerHTML||$("k3intro")||paused) return;
+  if(!extraKenner()&&S.extra.marke) return studioAuf();
   // Erst wenn die Meldung wirklich dran ist, gilt sie als gesehen. Sonst ginge sie beim Neuladen verloren.
   if(markeGemeldet!==S&&trWarten.length<4){ markeGemeldet=S; meldung(TX.x_ma_neu,TX.x_ma_neu_s,true,studioAuf,null,()=>{ S.seen.marke=true; return !S.marke; }); } }
 const markeOpt=()=>`<div class="opt" data-studio="1">${schuhSvg("runner",64)}<div><b>${eigeneMarke()?markeName():TX.x_ma_titel}</b><span>${eigeneMarke()?TX.x_ma_aendern:TX.x_ma_neu_s}</span></div><em>›</em></div>`;

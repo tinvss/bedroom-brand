@@ -19,9 +19,10 @@ const k3Dunkel=()=>(1-Math.cos(k3Phase()*Math.PI*2))/2;                        /
 const k3Licht=()=>Math.max(0,Math.min(1,(k3Dunkel()-0.38)/0.3));               // wie viele Fenster brennen
 function k3Mix(a,b,t){ const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)), A=p(a), B=p(b);
   return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join(""); }
-// Drei Farben von oben bis zum Horizont. Die dritte kommt für Fenster und Dunst einzeln heraus.
-const K3_HIMMEL=[["#8DBCCF","#B9D7DC","#ECEEE0"],["#34506F","#B98E7C","#EDB277"],["#0F1A2B","#1C2F49","#35506C"]];
-function k3Himmel(){ const n=k3Dunkel(), i=n<0.5?0:1, t=(n-i*0.5)*2; return [0,1,2].map(q=>k3Mix(K3_HIMMEL[i][q],K3_HIMMEL[i+1][q],t)); }
+// Drei Farben von oben bis zum Horizont. Die dritte kommt für Fenster und Dunst einzeln heraus. Davor steht, ab welcher
+// Dunkelheit sie gelten: Der Tag bleibt lange blau, dann goldene Stunde, sonst mischen sich Blau und Orange zu Grau.
+const K3_HIMMEL=[[0,"#5DB1E4","#A9D9F1","#E9F5F3"],[.3,"#5DB1E4","#A9D9F1","#E9F5F3"],[.42,"#5A9CCB","#F1D2AC","#FBDDA2"],[.55,"#34689A","#E3A07C","#F8C983"],[1,"#0F1A2B","#1C2F49","#35506C"]];
+function k3Himmel(){ const n=k3Dunkel(); let i=0; while(i<K3_HIMMEL.length-2&&n>K3_HIMMEL[i+1][0]) i++; const A=K3_HIMMEL[i], B=K3_HIMMEL[i+1], t=(n-A[0])/(B[0]-A[0]); return [1,2,3].map(q=>k3Mix(A[q],B[q],t)); }
 function k3Wolke(c,x,y,s,deck){ c.globalAlpha=deck; for(const [dy,f] of [[5,"rgba(110,145,170,.35)"],[0,"#fff"]]){ c.fillStyle=f; c.beginPath(); for(const [dx,ky,r] of [[-42,4,22],[-14,-12,30],[20,-6,25],[46,6,18]]){ c.moveTo(x+(dx+r)*s,y+(ky+dy)*s); c.arc(x+dx*s,y+(ky+dy)*s,r*s,0,7); } c.roundRect(x-62*s,y+(4+dy)*s,126*s,22*s,11*s); c.fill(); } c.globalAlpha=1; }
 const k3Zahl=id=>{ let h=0; for(const ch of id) h=(h*31+ch.charCodeAt(0))%9973; return h; };
 

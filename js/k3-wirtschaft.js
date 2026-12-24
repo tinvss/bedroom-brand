@@ -29,7 +29,7 @@ function k3Rate(b){ const G=S.k3.g[b.id], T=K3_TYPEN[b.typ]; if(G.aus>S.t) retur
   r*=(1+K3_RENO_PLUS*(G.reno||0))*(k3ViertelKomplett(b.v)?K3_VIERTEL_PLUS:1)*(k3Fest(b.v)?2:1)*(k3IstRaus("bloom")?K3_ERBE.miete:1);
   // Trophäen rentieren sich langsamer: ein kleines Haus verdient sein Geld schnell, ein Prestigeturm nicht
   r*=Math.pow(S.k3.budget/G.wert,0.8);
-  return G.wert*r*k3HypeFaktor(); }
+  return G.wert*r*k3HypeFaktor()*samFaktor(); }
 const k3ProMin=()=>k3Meine().reduce((a,b)=>a+k3Rate(b),0);
 // Die Bank leiht bis zu vier Fünftel ihres Werts. Zurück geht es von selbst, mit einem Zehntel Zins.
 const k3KreditRahmen=()=>Math.round(k3Meine().filter(b=>b.typ==="bank").reduce((a,b)=>a+S.k3.g[b.id].wert*0.8,0)/1000)*1000;

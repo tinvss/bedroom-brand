@@ -1,7 +1,7 @@
 // Tutorial, Hinweise zur richtigen Zeit, Erklärfenster
 function once(key,title,html){ if(S.seen[key]) return; if(tutOn&&key==="empty") return;
   const urgent = key==="fac"||key==="raid"||key==="fwgo"||key==="ch2"||key.startsWith("fwlost");
-  const tooSoon = !urgent && S.t-(S.lastExplain??-99)<25;
+  const tooSoon = !urgent && S.t-(S.lastExplain??-99)<45;
   if(!urgent && ((tutOn&&tutI<TUT.length) || tooSoon)){ S.defer=S.defer||[]; if(!S.defer.some(d=>d.key===key)) S.defer.push({key,title,html}); return; }
   S.lastExplain=S.t;
   if(key==="fac"){ html=`<div class="confetti">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#E0472B","#2A55B5","#1F6B4F","#E9B03A","#1E7F86"][i%5]};animation-delay:${(i%7)*0.12}s;animation-duration:${1.6+(i%5)*0.25}s"></i>`).join("")}</div>`+html; } S.seen[key]=true; paused=true; setPauseUI();
@@ -137,4 +137,4 @@ function guide(target,text){ $("sheet").innerHTML=""; if(!tutOn) tutI=TUT.length
   tutQ.push(Object.assign({id:"g"+Math.round(S.t*10), info:!target.done, t:text, view:"turm"},target)); }
 
 function releaseDeferred(){ if(!S.defer||!S.defer.length||$("overlay").innerHTML||(tutOn&&(tutQ.length||tutI<TUT.length))) return;
-  if(S.t-(S.lastExplain??-99)<25) return; const d=S.defer.shift(); once(d.key,d.title,d.html); }
+  if(S.t-(S.lastExplain??-99)<45) return; const d=S.defer.shift(); once(d.key,d.title,d.html); }
