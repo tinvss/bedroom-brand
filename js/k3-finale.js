@@ -62,7 +62,9 @@ function k3FBilanz(neu){ const B=k3F().bilanz||{}; paused=true; setPauseUI();
     ${z(TX.k3_b_zeit,TX.k3_b_min(B.min))}${z(TX.k3_b_hafen,TX.k3_b_min(B.hafen))}${z(TX.k3_b_paare,k3Fmt(B.paare||0))}${z(TX.k3_b_haeuser,B.haeuser+" / "+K3_GEB.length)}
     ${z(TX.k3_b_rekord,k3Fmt(B.rekord||0))}${z(TX.k3_b_platz,B.platz)}${z(TX.k3_b_razzien,B.razzien)}${z(TX.k3_b_strafen,k3Fmt(B.strafen||0))}
     <p style="font-size:13px;margin-top:12px">${TX.k3_f_weiter_text}</p><button id="k3fok">${TX.k3_f_weiter}</button>
+    ${eigeneMarke()?`<button id="k3fteil" style="background:none;color:var(--ink);border:1px solid var(--line);margin-top:8px">${TX.x_te_titel}</button>`:""}
     <button id="k3fneu" style="background:none;color:var(--soft);border:1px solid var(--line);margin-top:8px">${TX.x_neu_titel}</button></div></div>`;
+  if($("k3fteil")) $("k3fteil").onclick=teilenAuf;
   $("k3fneu").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); trPruefe(); neuSheet(); };
   $("k3fok").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); }; }
 
