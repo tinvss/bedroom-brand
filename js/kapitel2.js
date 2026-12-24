@@ -6,7 +6,7 @@ const RAW2={metall:{n:TX.metal_yard,col:"#6C7A89"}, sand:{n:TX.sand_pit,col:"#D8
 
 const UHREN={
  klassik:{n:TX.classic, p0:1200, col:"var(--ink)",   c2:"#2B2A26", unlock:0,    need:{gehaeuse:1,glas:1,uhrwerk:1,band:1}},
- chrono: {n:"Chrono",  p0:2100, col:"var(--court)", c2:"#2E6FE4", unlock:3000, need:{gehaeuse:1,glas:1,uhrwerk:2,band:1}}};
+ chrono: {n:"Chrono",  p0:2100, col:"var(--court)", c2:"#2A55B5", unlock:3000, need:{gehaeuse:1,glas:1,uhrwerk:2,band:1}}};
 
 // Takte à 0,4 Sekunden. Die Feinmechanik ist bewusst der Engpass, ein Uhrwerk braucht drei Zahnräder.
 const MACH2={

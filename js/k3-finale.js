@@ -27,7 +27,7 @@ function k3FKaufen(){ const F=k3F(), K=S.k3, turm=k3Geb("goldhorn"), p=k3FPreis(
   if(!F.offen||F.fertig||k3FWartet()||K.auktion||S.money+k3KreditFrei()<p) return false;
   if(k3FLetztes()) return k3AuktionStart("goldhorn","goldhorn","turm",p,"du");
   if(!k3Zahlen(p)) return false;
-  F.n++; F.pauseT=S.t+K3F_PAUSE; k3Hoch(6); k3Pop(turm,TX.k3_f_pop_paket(k3FProzent()),"#F2B441"); k3FKonter(F.n); return true; }
+  F.n++; F.pauseT=S.t+K3F_PAUSE; k3Hoch(6); k3Pop(turm,TX.k3_f_pop_paket(k3FProzent()),"#E9B03A"); k3FKonter(F.n); return true; }
 // Nach jedem Paket schlägt er zurück, jedes Mal anders
 function k3FKonter(n){ const F=k3F(); F.konter=n;
   if(n===1||n===4){ if(!k3AngriffStart("goldhorn")){ const R=k3Rv("goldhorn"); R.rache=true; R.nextT=Math.min(R.nextT,S.t+5); } }
@@ -43,7 +43,7 @@ function k3FSieg(preis){ const F=k3F(), K=S.k3, turm=k3Geb("goldhorn"), G=K.g.go
   k3FReste().forEach(b=>{ K.g[b.id].o=null; K.g[b.id].kaufT=S.t; }); if(K.angriff&&K.angriff.rival==="goldhorn") K.angriff=null;
   const A=k3A(); A.klopf=null; A.v=0;
   F.bilanz={min:Math.round(S.t/60), hafen:Math.round((S.t-K.t0)/60), haeuser:k3Meine().length, paare:S.sold, rekord:K.p?K.p.rekord||0:0, platz:K.p?K.p.platz:0, razzien:A.razzien, strafen:A.strafen};
-  k3Pop(turm,TX.k3_pop_uebernommen,"#F2B441");
+  k3Pop(turm,TX.k3_pop_uebernommen,"#E9B03A");
   $("sheet").innerHTML=""; reopen=null; k3Ansicht("sky"); k3Fahre(turm.x+turm.w/2-k3Sicht()/2,3); }
 
 // Schlussbild: schwarz, der ganze Weg in vier Zeilen, dann die Bilanz. Ein Tipp überspringt.
@@ -56,7 +56,7 @@ function k3FSchluss(){ paused=true; setPauseUI(); const el=document.createElemen
   plan.forEach(([ms,fn])=>uhren.push(setTimeout(()=>{ if(!fertig) fn(); },ms)));
   el.onclick=ende; saveGame(); }
 function k3FBilanz(neu){ const B=k3F().bilanz||{}; paused=true; setPauseUI();
-  const conf=neu?`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`:"";
+  const conf=neu?`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E0472B","#2A55B5","#1F6B4F","#E9B03A","#1E7F86"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`:"";
   const z=(n,w)=>`<div class="k3zeile"><span>${n}</span><b>${w}</b></div>`;
   $("overlay").innerHTML=`<div class="over"><div class="box win">${conf}${momentBild("hafen")}<h2>${TX.k3_f_bilanz_titel}</h2><p>${TX.k3_f_bilanz_text}</p>
     ${z(TX.k3_b_zeit,TX.k3_b_min(B.min))}${z(TX.k3_b_hafen,TX.k3_b_min(B.hafen))}${z(TX.k3_b_paare,k3Fmt(B.paare||0))}${z(TX.k3_b_haeuser,B.haeuser+" / "+K3_GEB.length)}
@@ -82,7 +82,7 @@ function k3FTurmHtml(){ const F=k3F(), G=S.k3.g.goldhorn; let h=`<p><b>${TX.k3_w
 // Feuerwerk über der Stadt: eine Minute nach dem Sieg, danach in jeder Nacht ein bisschen
 function k3FFeuerwerk(c,t,cam,sw){ if(!k3FFertig()) return; const frisch=S.t-k3F().siegT<60, n=frisch?6:k3Licht()>0.6?2:0;
   for(let i=0;i<n;i++){ const T=2.4+i*0.23, q=t/T+i*0.37, r=Math.floor(q), p=q-r, x=cam+sw*(0.08+hsh(r,i,21)*0.84), y=90+hsh(r,i,22)*330;
-    const farbe=["#F2B441","#E4572E","#7EE2F0","#F07AC0","#7CE0A6"][Math.floor(hsh(r,i,23)*5)];
+    const farbe=["#E9B03A","#E0472B","#7EE2F0","#E3A087","#7CE0A6"][Math.floor(hsh(r,i,23)*5)];
     if(p<0.3){ c.globalAlpha=0.8; c.fillStyle="#FFE3A0"; const yy=K3_GY-200-(K3_GY-200-y)*(p/0.3); c.fillRect(x-1.5,yy,3,16); }
     else { const e=(p-0.3)/0.7, R=(70+hsh(r,i,24)*70)*(1-Math.pow(1-e,3)); c.globalAlpha=(1-e)*0.95; c.fillStyle=farbe;
       for(let k=0;k<22;k++){ const a=k/22*Math.PI*2, rr=k%2?R:R*0.62; c.beginPath(); c.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr+e*e*34,4*(1-e*0.6),0,7); c.fill(); } } }

@@ -8,7 +8,7 @@ function alsBild(schluessel,w,h,zeichne,cls){
 const maschBild=(t,modell)=>{ const uhr=!!MACH2[t], m={t,model:modell||(uhr?"klassik":"runner"),busy:false};
   return alsBild("m"+t+m.model,58,70,c=>{ c.translate(29,66); maschine(c,m,{models:uhr?UHREN:MODELS},0); },"mb"); };
 const teilBild=(k,n)=>`<i class="tb">${n>1?`<b>${n}</b>`:""}${k==="muster"
-  ?`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#7B5BC0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${NAVBILD.forschung}</svg>`
+  ?`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1E7F86" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${NAVBILD.forschung}</svg>`
   :alsBild("t"+k,30,24,c=>{ c.translate(15,13); c.scale(1.1,1.1); cItem(c,k,0,0); },"tb1")}</i>`;
 // Was eine Maschine nimmt und was sie daraus macht
 function flussVon(t,modell){ const uhr=!!MACH2[t], M=(uhr?MACH2:MACH)[t], X=uhr?UHREN:MODELS, mo=modell||(uhr?"klassik":"runner");

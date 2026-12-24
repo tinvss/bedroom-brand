@@ -1,21 +1,21 @@
 // Turm zeichnen (Canvas) und Symbole
 /* ================= Zeichnen: Turm ================= */
-function shoe(x,y,col,sc,high){ sc=sc||1;
-  const body=high?`<path d="M-12 3c0-6 1-14 4-16h6l1 7c3 1 7 2 10 4 2 1 3 2 3 3v2h-24z" fill="${col}"/>`:`<path d="M-12 3c0-4 2-9 6-10l5 3c3 1 7 2 10 4 2 1 3 2 3 3v1h-24z" fill="${col}"/>`;
-  return `<g transform="translate(${x},${y}) scale(${sc})">${body}<path d="M-12 4h24v3h-24z" fill="#F4F1EA" stroke="#1B1A17" stroke-width=".6"/></g>`; }
+function shoe(x,y,k,sc){ sc=(sc||1)*.108; return `<g transform="translate(${x},${(y+7*(sc/.108)).toFixed(1)}) scale(${sc.toFixed(3)}) translate(-125 -150)">${schuhG(k)}</g>`; }
+// Halbfertig: der Oberschuh aus Leder ohne Sohle, und die Sohle allein
+const SCHAFT_TON={f:"#B9764A",d:"#94572F",h:"#D9A678",w:"none",s:"none",k:"none",l:"#F4EDE0"}, SOHLE_TON={f:"none",d:"none",h:"none",w:"#E9DFCC",s:"#BDB19B",k:"#23211E",l:"none"};
 // Leder als Fell mit vier Zipfeln, Gummi als Reifen, Metall als Barren: auch klein zu unterscheiden
 const FELL="M-8 -6q3 2 5.500 .5h5q2.500 1.500 5.500 -.5q1.500 2 -.5 4v4q2 2 .5 4q-3 -2 -5.500 -.5h-5q-2.500 -1.500 -5.500 .5q-1.500 -2 .5 -4v-4q-2 -2 -.5 -4z", FELLP=new Path2D(FELL);
 function itemSvg(k,x,y){
   if(k==="leder") return `<path transform="translate(${x},${y})" d="${FELL}" fill="#A5673B"/><path transform="translate(${x},${y})" d="M-5 -2.500q5 -2 10 0" fill="none" stroke="#D49A66" stroke-width="1.400" stroke-linecap="round"/>`;
-  if(k==="gummi") return `<ellipse cx="${x}" cy="${y+1}" rx="9" ry="6" fill="#2B2B2F"/><ellipse cx="${x}" cy="${y-1}" rx="9" ry="5.500" fill="#4A4A52"/><ellipse cx="${x}" cy="${y-1}" rx="3.800" ry="2.200" fill="#1B1A17"/>`;
+  if(k==="gummi") return `<ellipse cx="${x}" cy="${y+1}" rx="9" ry="6" fill="#2B2B2F"/><ellipse cx="${x}" cy="${y-1}" rx="9" ry="5.500" fill="#4A4A52"/><ellipse cx="${x}" cy="${y-1}" rx="3.800" ry="2.200" fill="#1E1D1B"/>`;
   if(k==="metall") return `<rect x="${x-7}" y="${y-4}" width="14" height="8" fill="var(--metall)"/>`;
   if(k==="sand") return `<path d="M${x-8} ${y+4}l8-9 8 9z" fill="#D8C08A"/>`;
   if(k==="band") return `<rect x="${x-9}" y="${y-3}" width="18" height="6" rx="2" fill="#8A5A35"/><path d="M${x} ${y-3}v6" stroke="#5E3C20" stroke-width="2"/>`;
-  if(k==="schaft") return `<path d="M${x-8} ${y+4}c0-4 2-8 5-9l4 3c3 1 5 2 7 3v3z" fill="var(--schaft)"/>`;
-  if(k==="sohle") return `<rect x="${x-10}" y="${y-2}" width="20" height="5" rx="2" fill="var(--sohle)" stroke="#1B1A17" stroke-width=".6"/>`;
-  if(k.endsWith("_s")) return shoe(x,y,MODELS[k.slice(0,-2)].col,0.8,k==="hightop_s")+`<circle cx="${x+8}" cy="${y-8}" r="4.2" fill="#E8B429" stroke="#1B1A17" stroke-width=".7"/>`;
+  if(k==="schaft") return `<g transform="translate(${x} ${y+5}) scale(.085) translate(-125 -128)">${schuhG("runner",0,false,SCHAFT_TON)}</g>`;
+  if(k==="sohle") return `<g transform="translate(${x} ${y+3}) scale(.09) translate(-125 -151)">${schuhG("runner",0,false,SOHLE_TON)}</g>`;
+  if(k.endsWith("_s")) return shoe(x,y,k.slice(0,-2),0.8)+`<circle cx="${x+8}" cy="${y-8}" r="4.2" fill="#E9B03A" stroke="#1E1D1B" stroke-width=".7"/>`;
   if(k==="ausr") return `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="var(--ausr)" stroke-width="2.4"/><path d="M${x-6} ${y}h12M${x} ${y-6}v12" stroke="var(--ausr)" stroke-width="1.4"/>`;
-  return shoe(x,y,MODELS[k].col,0.8,k==="hightop"); }
+  return shoe(x,y,k,0.8); }
 const ICON={bench:`<rect x="-9" y="-2" width="18" height="4" rx="1"/><path d="M-7 2v7M7 2v7"/><circle cx="0" cy="-7" r="3"/>`,
   cut:`<path d="M-7 -6l14 12M-7 6l14-12"/><circle cx="-8" cy="-7" r="3"/><circle cx="-8" cy="7" r="3"/>`,
   press:`<rect x="-8" y="-9" width="16" height="6" rx="1"/><path d="M0 -3v5"/><rect x="-9" y="3" width="18" height="5" rx="1"/>`,
@@ -31,7 +31,7 @@ const ICON={bench:`<rect x="-9" y="-2" width="18" height="4" rx="1"/><path d="M-
   zert:`<circle cx="0" cy="-1" r="6"/><path d="M-2.5 -1l2 2 3.5-3.5"/><path d="M-3 5l-2 5 3-1 1 3 2-5M3 5l2 5-3-1-1 3-2-5"/>`,
   werkstatt:`<path d="M-10 9h20"/><path d="M-9 3a9 9 0 0 1 18 0"/><circle cx="0" cy="4" r="3.6"/><path d="M0 4v-3"/>`,
   equip:`<circle cx="0" cy="0" r="8"/><path d="M-7 -4h14M-7 0h14M-7 4h14M-4 -7v14M0 -8v16M4 -7v14" stroke-width="1.2"/>`};
-const machIcon=k=>{ const col=MACH2[k]?"#7B5BC0":k==="equip"?"#C98A1B":k==="seal"?"#B8860B":k==="lab"?"#7B5BC0":k==="bench"?"#2E6FE4":"#1B1A17";
+const machIcon=k=>{ const col=MACH2[k]?"#1E7F86":k==="equip"?"#C98A1B":k==="seal"?"#B8860B":k==="lab"?"#1E7F86":k==="bench"?"#2A55B5":"#1E1D1B";
   return `<svg viewBox="-12 -12 24 24" width="30" height="30" style="flex:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px"><g stroke="${col}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</g></svg>`; };
 
 // Markierung um eine klemmende Stelle. Sie pulsiert, damit man sie auch beim Bauen sieht.
@@ -45,28 +45,26 @@ function gleite(it,tx,ty,dt){
   it.dy=ty;
 }
 function melderRing(c,r){ if(!r) return; const p=1+Math.sin(animT*4)*0.06, w=r.w*p, h=r.h*p, x=r.x-(w-r.w)/2, y=r.y-(h-r.h)/2;
-  c.save(); c.strokeStyle="#D6452E"; c.lineWidth=3.5; c.setLineDash([9,6]); c.lineDashOffset=-animT*14;
+  c.save(); c.strokeStyle="#C93A22"; c.lineWidth=3.5; c.setLineDash([9,6]); c.lineDashOffset=-animT*14;
   c.beginPath(); c.roundRect(x-4,y-4,w+8,h+8,10); c.stroke();
   c.setLineDash([]); c.strokeStyle="rgba(214,69,46,.25)"; c.lineWidth=9; c.stroke(); c.restore(); }
 /* ---------- Turm auf Leinwand ---------- */
 const tcv=$("tc"), tctx=tcv&&tcv.getContext?tcv.getContext("2d"):null; let TS=1, TVX=0, TVY=0, TVH=800, TVW=null, TDPR=1, hits=[], lastDraw=0;
-const FH=132, SLW=60, X0=40, VW=500, ROOF=70, BAND_Y=94, DURCH_Y=BAND_Y+20;   // Höhe der Etage, Arbeitsband und Durchgangsband ab Oberkante
+const FH=132, SLW=60, X0=40, VW=500, VOLL=540, ROOF=70, BAND_Y=94, DURCH_Y=BAND_Y+20;   // Höhe der Etage, Arbeitsband und Durchgangsband ab Oberkante
 function towerH(){ const W=aktivesWerk(), n=W.floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0; return ROOF+nextH+n*FH+kellerH()+6; }
 // Die Leinwand füllt das ganze Bild. Das Haus steht über der unteren Leiste, darüber ist Himmel. Wird es höher als der Platz, scrollt die Seite.
 function sizeTower(){ const w=tcv.clientWidth||360, u=untenFrei(); TDPR=Math.min(2,window.devicePixelRatio||1); TS=w/TVW;
   const hoch=towerH()*TS, h=Math.round(Math.max(innerHeight,obenFrei()+hoch+u)); TVH=h/TS; TVY=(h-u-hoch)/TS;
   if(Math.abs(tcv.height-h*TDPR)>2||tcv.width!==Math.round(w*TDPR)){ tcv.style.height=h+"px"; tcv.width=Math.round(w*TDPR); tcv.height=Math.round(h*TDPR); } }
-const SHOE_LOW=new (typeof Path2D!=="undefined"?Path2D:Object)("M-12 3c0-4 2-9 6-10l5 3c3 1 7 2 10 4 2 1 3 2 3 3v1h-24z");
-const SHOE_HIGH=new (typeof Path2D!=="undefined"?Path2D:Object)("M-12 3c0-6 1-14 4-16h6l1 7c3 1 7 2 10 4 2 1 3 2 3 3v2h-24z");
-const SCHAFT=new (typeof Path2D!=="undefined"?Path2D:Object)("M-8 4c0-4 2-8 5-9l4 3c3 1 5 2 7 3v3z");
-function cShoe(c,x,y,col,sc,high){ c.save(); c.translate(x,y); c.scale(sc,sc); c.fillStyle=col; c.fill(high?SHOE_HIGH:SHOE_LOW);
-  c.fillStyle="#F4F1EA"; c.fillRect(-12,4,24,3); c.strokeStyle="#1B1A17"; c.lineWidth=.6; c.strokeRect(-12,4,24,3); c.restore(); }
+// col entscheidet auch über das Modell: Court hat seine eigene Farbe, high ist der Hightop
+function cShoe(c,x,y,col,sc,high){ cSchuh(c,high?"hightop":col===MODELS.court.c2?"court":"runner",x,y,sc,col,sc>=1.5); }
+function cTeil(c,x,y,s,fuss,T){ c.save(); c.translate(x,y); c.scale(s,s); c.translate(-125,-fuss); for(const [p,t] of SCHUH_WEG.runner){ if(t==="L"){ if(T.l==="none") continue; c.strokeStyle=T.l; c.lineWidth=8; c.lineCap="round"; c.stroke(p); } else if(T[t]&&T[t]!=="none"){ c.fillStyle=T[t]; c.fill(p); } } c.restore(); }
 function cItem(c,k,x,y){
   if(k==="leder"){ c.save(); c.translate(x,y); c.fillStyle="#A5673B"; c.fill(FELLP); c.strokeStyle="#D49A66"; c.lineWidth=1.4; c.beginPath(); c.moveTo(-5,-2.5); c.quadraticCurveTo(0,-4.5,5,-2.5); c.stroke(); c.restore(); return; }
-  if(k==="gummi"){ for(const [f,rx,ry,dy] of [["#2B2B2F",9,6,1],["#4A4A52",9,5.5,-1],["#1B1A17",3.8,2.2,-1]]){ c.fillStyle=f; c.beginPath(); c.ellipse(x,y+dy,rx,ry,0,0,7); c.fill(); } return; }
+  if(k==="gummi"){ for(const [f,rx,ry,dy] of [["#2B2B2F",9,6,1],["#4A4A52",9,5.5,-1],["#1E1D1B",3.8,2.2,-1]]){ c.fillStyle=f; c.beginPath(); c.ellipse(x,y+dy,rx,ry,0,0,7); c.fill(); } return; }
   if(k==="metall"){ c.fillStyle="#6C7A89"; c.beginPath(); c.moveTo(x-9,y+5); c.lineTo(x-6,y-1); c.lineTo(x+6,y-1); c.lineTo(x+9,y+5); c.fill(); c.fillStyle="#A9B7C6"; c.beginPath(); c.moveTo(x-6,y-1); c.lineTo(x-4,y-5); c.lineTo(x+4,y-5); c.lineTo(x+6,y-1); c.fill(); return; }
-  if(k==="schaft"){ c.save(); c.translate(x,y); c.fillStyle="#C9824A"; c.fill(SCHAFT); c.restore(); return; }
-  if(k==="sohle"){ c.fillStyle="#EDEDED"; c.beginPath(); c.roundRect(x-10,y-2,20,5,2); c.fill(); c.strokeStyle="#1B1A17"; c.lineWidth=.6; c.stroke(); return; }
+  if(k==="schaft"){ cTeil(c,x,y+5,.085,128,SCHAFT_TON); return; }
+  if(k==="sohle"){ cTeil(c,x,y+3,.09,151,SOHLE_TON); return; }
   if(k==="ausr"){ c.strokeStyle="#C98A1B"; c.lineWidth=2.2; c.beginPath(); c.arc(x,y,6,0,7); c.stroke(); c.lineWidth=1.2; c.beginPath(); c.moveTo(x-6,y); c.lineTo(x+6,y); c.moveTo(x,y-6); c.lineTo(x,y+6); c.stroke(); return; }
   // Kapitel 2
   if(k==="sand"){ c.fillStyle="#D8C08A"; c.beginPath(); c.moveTo(x-8,y+4); c.lineTo(x,y-5); c.lineTo(x+8,y+4); c.closePath(); c.fill(); return; }
@@ -80,11 +78,11 @@ function cItem(c,k,x,y){
     c.fillStyle="#8A5A35"; c.fillRect(x-2.5,y-9,5,18);
     c.fillStyle=UHREN[u].c2; c.beginPath(); c.arc(x,y,6.5,0,7); c.fill();
     c.fillStyle="#FBF8F2"; c.beginPath(); c.arc(x,y,4.5,0,7); c.fill();
-    c.strokeStyle="#1B1A17"; c.lineWidth=1; c.beginPath(); c.moveTo(x,y); c.lineTo(x,y-3); c.moveTo(x,y); c.lineTo(x+2.5,y+1); c.stroke();
-    if(k.endsWith("_s")){ c.fillStyle="#E8B429"; c.beginPath(); c.arc(x+7,y-7,3.6,0,7); c.fill(); } return; }
+    c.strokeStyle="#1E1D1B"; c.lineWidth=1; c.beginPath(); c.moveTo(x,y); c.lineTo(x,y-3); c.moveTo(x,y); c.lineTo(x+2.5,y+1); c.stroke();
+    if(k.endsWith("_s")){ c.fillStyle="#E9B03A"; c.beginPath(); c.arc(x+7,y-7,3.6,0,7); c.fill(); } return; }
   const sealed=k.endsWith("_s"), m=sealed?k.slice(0,-2):k;
   cShoe(c,x,y,MODELS[m].c2,0.8,m==="hightop");
-  if(sealed){ c.fillStyle="#E8B429"; c.beginPath(); c.arc(x+8,y-8,4.2,0,7); c.fill(); c.strokeStyle="#1B1A17"; c.lineWidth=.7; c.stroke(); }
+  if(sealed){ c.fillStyle="#E9B03A"; c.beginPath(); c.arc(x+8,y-8,4.2,0,7); c.fill(); c.strokeStyle="#1E1D1B"; c.lineWidth=.7; c.stroke(); }
 }
 function cIcon(c,t,x,y,col,busy){
   c.save(); c.translate(x,y); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=2; c.lineCap="round"; c.lineJoin="round";
@@ -104,7 +102,7 @@ function cIcon(c,t,x,y,col,busy){
     const g=busy?Math.abs(Math.sin(animT*4))*3:0; c.beginPath(); c.moveTo(0,0); c.lineTo(0,4+g); c.stroke();
     c.strokeRect(-6,5+g,12,5); }
   else if(t==="ofen"){ c.beginPath(); c.arc(0,1,7,0,7); c.stroke();
-    if(busy){ c.fillStyle="#E4572E"; c.beginPath(); c.arc(0,1,3+Math.sin(animT*8)*1.2,0,7); c.fill(); c.fillStyle=col; }
+    if(busy){ c.fillStyle="#E0472B"; c.beginPath(); c.arc(0,1,3+Math.sin(animT*8)*1.2,0,7); c.fill(); c.fillStyle=col; }
     c.beginPath(); c.moveTo(-4,-7); c.lineTo(-2,-4); c.moveTo(4,-7); c.lineTo(2,-4); c.stroke(); }
   else if(t==="fein"){ c.rotate(busy?animT*2:0); c.beginPath(); c.arc(0,0,4.5,0,7); c.stroke();
     for(let q=0;q<8;q++){ const a=q*Math.PI/4; c.beginPath(); c.moveTo(Math.cos(a)*4.5,Math.sin(a)*4.5); c.lineTo(Math.cos(a)*7.5,Math.sin(a)*7.5); c.stroke(); } }
@@ -132,8 +130,8 @@ function cIcon(c,t,x,y,col,busy){
 }
 // Solange es nur das Kinderzimmer gibt, füllt es das Bild: fünf der sieben Plätze, dafür größer.
 // Mit der Werkstatt fährt die Kamera zurück und man sieht, dass das Haus Platz zum Wachsen hat.
-function zimmerZoom(dt){ const W=aktivesWerk(), sl=W.floors[0].slots, nah=!S.factory&&W.floors.length===1&&!sl[0]&&!sl[6], ziel=nah?300:VW;
-  if(TVW===null) TVW=ziel; else if(!$("overlay").innerHTML){ const v=VW-300; TVW=ziel>TVW?Math.min(ziel,TVW+dt*v/1.1):ziel; }
+function zimmerZoom(dt){ const W=aktivesWerk(), sl=W.floors[0].slots, nah=!S.factory&&W.floors.length===1&&!sl[0]&&!sl[6], ziel=nah?300:VOLL;
+  if(TVW===null) TVW=ziel; else if(!$("overlay").innerHTML){ const v=VOLL-300; TVW=ziel>TVW?Math.min(ziel,TVW+dt*v/1.1):ziel; }
   TVX=(VW-TVW)/2; }
 // Einrichtung des Kinderzimmers. Alles hinter und unter dem Nähtisch, damit die Plätze frei bleiben.
 function drawZimmer(c,Y){
@@ -141,26 +139,26 @@ function drawZimmer(c,Y){
   c.fillStyle="#A9D3EA"; c.fillRect(110,Y+24,42,38); c.fillStyle="#fff"; c.beginPath(); c.ellipse(110+((animT*3)%60),Y+36,8,4,0,0,7); c.save(); c.rect(110,Y+24,42,38); c.restore(); c.fill();
   c.fillStyle="#EBDCC6"; c.fillRect(152,Y+24,14,38); c.fillStyle="#9BBF7A"; c.fillRect(110,Y+54,42,8);
   c.strokeStyle="#FBF8F2"; c.lineWidth=3; c.strokeRect(110,Y+24,42,38); c.beginPath(); c.moveTo(131,Y+24); c.lineTo(131,Y+62); c.stroke();
-  c.fillStyle="#2E6FE4"; c.beginPath(); c.moveTo(104,Y+20); c.lineTo(116,Y+20); c.quadraticCurveTo(114,Y+44,105,Y+66); c.closePath(); c.fill(); c.beginPath(); c.moveTo(158,Y+20); c.lineTo(146,Y+20); c.quadraticCurveTo(148,Y+44,157,Y+66); c.closePath(); c.fill();
+  c.fillStyle="#2A55B5"; c.beginPath(); c.moveTo(104,Y+20); c.lineTo(116,Y+20); c.quadraticCurveTo(114,Y+44,105,Y+66); c.closePath(); c.fill(); c.beginPath(); c.moveTo(158,Y+20); c.lineTo(146,Y+20); c.quadraticCurveTo(148,Y+44,157,Y+66); c.closePath(); c.fill();
   c.strokeStyle="#8A5A35"; c.lineWidth=2.5; c.beginPath(); c.moveTo(102,Y+20); c.lineTo(160,Y+20); c.stroke();
   // Poster und Regal
-  c.save(); c.translate(196,Y+42); c.rotate(-.05); c.fillStyle="#E4572E"; c.fillRect(-14,-18,28,36); c.fillStyle="#F2B441"; c.beginPath(); c.arc(0,-4,9,0,7); c.fill(); cShoe(c,0,-2,"#FBF8F2",.72,true); c.fillStyle="#FBF8F2"; c.fillRect(-9,10,18,3); c.restore();
-  c.fillStyle="#8A5A35"; c.fillRect(342,Y+50,54,4); [["#2E6FE4",15],["#F2B441",20],["#1F9E6E",17],["#E46FA0",13]].forEach(([f,h],i)=>{ c.fillStyle=f; c.fillRect(346+i*6,Y+50-h,5,h); }); cShoe(c,384,Y+43,"#2E6FE4",.6,false);
+  c.save(); c.translate(196,Y+42); c.rotate(-.05); c.fillStyle="#E0472B"; c.fillRect(-14,-18,28,36); c.fillStyle="#E9B03A"; c.beginPath(); c.arc(0,-4,9,0,7); c.fill(); cShoe(c,0,-2,"#FBF8F2",.72,true); c.fillStyle="#FBF8F2"; c.fillRect(-9,10,18,3); c.restore();
+  c.fillStyle="#8A5A35"; c.fillRect(342,Y+50,54,4); [["#2A55B5",15],["#E9B03A",20],["#1F6B4F",17],["#D8947B",13]].forEach(([f,h],i)=>{ c.fillStyle=f; c.fillRect(346+i*6,Y+50-h,5,h); }); cShoe(c,384,Y+43,"#2A55B5",.6,false);
   // Lichterkette
   c.strokeStyle="rgba(60,45,30,.45)"; c.lineWidth=1; c.beginPath(); c.moveTo(100,Y+8); for(let k=0;k<5;k++) c.quadraticCurveTo(130+k*60,Y+18,160+k*60,Y+8); c.stroke();
-  for(let k=0;k<15;k++){ const p=(k%3+1)/4, x=100+Math.floor(k/3)*60+p*60, y=Y+8+4*p*(1-p)*5+2; c.fillStyle=["#F2B441","#E4572E","#7CE0A6"][k%3]; c.globalAlpha=.55+.45*Math.sin(animT*2+k*1.7); c.beginPath(); c.arc(x,y,2,0,7); c.fill(); } c.globalAlpha=1;
+  for(let k=0;k<15;k++){ const p=(k%3+1)/4, x=100+Math.floor(k/3)*60+p*60, y=Y+8+4*p*(1-p)*5+2; c.fillStyle="#F4D58A"; c.globalAlpha=.55+.45*Math.sin(animT*2+k*1.7); c.beginPath(); c.arc(x,y,2,0,7); c.fill(); } c.globalAlpha=1;
   // Boden, Teppich, Kisten und die Katze unter dem Tisch
   c.fillStyle="#C99A68"; c.fillRect(24,Y+114,452,12); c.fillStyle="rgba(0,0,0,.08)"; for(let x=60;x<470;x+=34) c.fillRect(x,Y+114,1.5,12);
-  c.fillStyle="#E46FA0"; c.beginPath(); c.ellipse(250,Y+120,64,5,0,0,7); c.fill(); c.fillStyle="rgba(255,255,255,.35)"; c.beginPath(); c.ellipse(250,Y+120,46,3,0,0,7); c.fill();
-  for(const [x,f] of [[344,"#2E6FE4"],[368,"#1F9E6E"]]){ c.fillStyle=f; c.fillRect(x,Y+106,21,14); c.fillStyle="rgba(255,255,255,.45)"; c.fillRect(x,Y+106,21,4); }
+  c.fillStyle="#2A55B5"; c.beginPath(); c.ellipse(250,Y+120,64,5,0,0,7); c.fill(); c.fillStyle="rgba(255,255,255,.35)"; c.beginPath(); c.ellipse(250,Y+120,46,3,0,0,7); c.fill();
+  for(const [x,f] of [[344,"#2A55B5"],[368,"#1F6B4F"]]){ c.fillStyle=f; c.fillRect(x,Y+106,21,14); c.fillStyle="rgba(255,255,255,.45)"; c.fillRect(x,Y+106,21,4); }
   { const a=1+Math.sin(animT*1.6)*.05; c.fillStyle="#3A3833"; c.beginPath(); c.ellipse(156,Y+116,13,6*a,0,0,7); c.fill(); c.beginPath(); c.arc(167,Y+113,5,0,7); c.fill(); c.beginPath(); c.moveTo(163,Y+110); c.lineTo(164,Y+105); c.lineTo(167,Y+109); c.lineTo(170,Y+105); c.lineTo(171,Y+110); c.fill();
     c.strokeStyle="#3A3833"; c.lineWidth=3; c.lineCap="round"; c.beginPath(); c.moveTo(144,Y+118); c.quadraticCurveTo(136,Y+118,139,Y+111+Math.sin(animT*1.3)*2); c.stroke(); } }
 // Du selbst am Nähtisch. Jeder Stich bewegt den Arm.
 let stichT=-9;
 function drawDu(c,x,y){ const d=Math.max(0,1-(animT-stichT)*6), arm=d*7;
-  c.fillStyle="#E4572E"; c.beginPath(); c.roundRect(x-8,y-6,16,22,6); c.fill(); c.fillStyle="#E8C4A0"; c.beginPath(); c.arc(x,y-13+d,7,0,7); c.fill();
+  c.fillStyle="#E0472B"; c.beginPath(); c.roundRect(x-8,y-6,16,22,6); c.fill(); c.fillStyle="#E8C4A0"; c.beginPath(); c.arc(x,y-13+d,7,0,7); c.fill();
   c.fillStyle="#3A2A1E"; c.beginPath(); c.arc(x,y-15+d,7.2,Math.PI,0); c.fill(); c.fillRect(x-7.2,y-16+d,3,5);
-  c.strokeStyle="#E4572E"; c.lineWidth=4.5; c.lineCap="round"; c.beginPath(); c.moveTo(x+5,y); c.lineTo(x+16,y+8-arm); c.stroke(); c.strokeStyle="#6C7A89"; c.lineWidth=1.4; c.beginPath(); c.moveTo(x+17,y+4-arm); c.lineTo(x+17,y+13-arm); c.stroke(); }
+  c.strokeStyle="#E0472B"; c.lineWidth=4.5; c.lineCap="round"; c.beginPath(); c.moveTo(x+5,y); c.lineTo(x+16,y+8-arm); c.stroke(); c.strokeStyle="#6C7A89"; c.lineWidth=1.4; c.beginPath(); c.moveTo(x+17,y+4-arm); c.lineTo(x+17,y+13-arm); c.stroke(); }
 function drawTower(dt){
   if(!tctx) return; const W=aktivesWerk(); zimmerZoom(dt); sizeTower();
   const c=tctx, n=W.floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0, H2=towerH(), ob=-TVY, unt=TVH-TVY, grund=H2-6;
@@ -168,17 +166,17 @@ function drawTower(dt){
   const floorTop=f=>ROOF+nextH+(n-1-f)*FH;
   draussen(c,ob,unt,grund,grund-ROOF-nextH);
   // Haus: erst der Schatten, dann Mauer und Dach
-  c.fillStyle="rgba(40,30,60,.14)"; c.fillRect(494,ROOF+nextH+10,14,grund-ROOF-nextH-10);
+  c.fillStyle="rgba(30,27,22,.14)"; c.fillRect(494,ROOF+nextH+10,14,grund-ROOF-nextH-10);
   c.fillStyle="#A64B36"; c.fillRect(10,ROOF+nextH-2,480,grund-ROOF-nextH+2); c.fillStyle="#8C3827"; c.fillRect(478,ROOF+nextH-2,12,grund-ROOF-nextH+2);
   dach(c,ROOF+nextH,aktivesHaus().n.toUpperCase(),S.factory&&W.floors.some(F=>F.slots.some(m=>m&&m.busy)));
   // Schild über dem Dach: die nächste Etage. Es füllt sich, während man darauf spart.
   if(nextH){ const cost=etagenPreis(n), can=S.money>=cost, y=can?8+Math.sin(animT*3)*2:8, txt=TX.x_etage_neu(n+1,zahl(cost)); c.font=`800 15px ${SCHRIFT}`; const w=Math.max(170,c.measureText(txt).width+44), x=250-w/2;
-    linie(c,"#8C3827",3,220,y+30,220,66); linie(c,"#8C3827",3,280,y+30,280,66); rund(c,x,y+3,w,36,18,"rgba(60,30,10,.25)"); rund(c,x,y,w,36,18,can?"#E4572E":"#FFFDF8");
-    if(!can){ c.save(); c.beginPath(); c.roundRect(x,y,w,36,18); c.clip(); c.fillStyle="#FBD9A0"; c.fillRect(x,y,w*Math.max(0,S.money/cost),36); c.restore(); }
+    linie(c,"#8C3827",3,220,y+30,220,66); linie(c,"#8C3827",3,280,y+30,280,66); rund(c,x,y,w,36,5,can?"#E0472B":"#FBF8F1");
+    if(!can){ c.save(); c.beginPath(); c.roundRect(x,y,w,36,5); c.clip(); c.fillStyle="#EBD5A6"; c.fillRect(x,y,w*Math.max(0,S.money/cost),36); c.restore(); }
     c.fillStyle=can?"#fff":"#5A4A38"; c.textAlign="center"; c.fillText(txt,250,y+23.5); hits.push({x:140,y:-6,w:220,h:56,act:()=>buildFloor()}); }
   for(let f=0;f<n;f++){
     const Y=floorTop(f), F=W.floors[f], d=dirOf(f), laneY=Y+BAND_Y, kid=f===0&&!S.factory;
-    if(kid){ const wall=c.createLinearGradient(0,Y,0,Y+FH); wall.addColorStop(0,"#F6E6CC"); wall.addColorStop(1,"#EBD5B4"); c.fillStyle=wall; c.fillRect(22,Y+4,456,FH-4); c.fillStyle="rgba(228,87,46,.06)"; for(let k=0;k<12;k++) c.fillRect(24+k*38,Y+4,19,FH-10); drawZimmer(c,Y); }
+    if(kid){ c.fillStyle="#EFE3CB"; c.fillRect(22,Y+4,456,FH-4); drawZimmer(c,Y); }
     else raum(c,f,Y);
     // Geschossdecke
     c.fillStyle="#8C3827"; c.fillRect(10,Y+FH-5,480,6); c.fillStyle="#D98B6B"; c.fillRect(22,Y+FH-7,456,3);
@@ -192,9 +190,9 @@ function drawTower(dt){
         const pr=m.busy?Math.min(1,(m.p+taktPhase())/speedOf(W,m)):0;
         c.save(); c.translate(mx,laneY-5); maschine(c,m,W,pr); c.restore();
         for(let k=0;k<(m.lvl||0);k++){ kreis(c,x+13+k*9,laneY-12,4,"#8F5E08"); kreis(c,x+13+k*9,laneY-12.8,3.6,"#FFD25A"); }
-        if(m.prio){ c.fillStyle="#E4572E"; c.font=`800 14px ${SCHRIFT}`; c.textAlign="center"; c.fillText("★",x+SLW-11,laneY-60); }
+        if(m.prio){ c.fillStyle="#E0472B"; cStern(c,x+SLW-11,laneY-65,7); }
         if(m.t==="werkstatt"){ const Mw=S.mw, txt=!Mw?TX.x_auftrag_wartet:Mw.phase==="bau"?Math.ceil(MEISTER_BAUZEIT-(S.t-Mw.bauT))+" S":Mw.phase==="fertig"?TX.x_fertig_gross:Object.keys(Mw.teile).length+TX.of_4_2;
-          c.font=`800 9px ${SCHRIFT}`; const w=c.measureText(txt).width+10; rund(c,mx-w/2,laneY-80,w,14,7,Mw&&Mw.phase==="bau"?"#C8412A":"#5C4B82"); c.fillStyle="#fff"; c.textAlign="center"; c.fillText(txt,mx,laneY-69.5); }
+          c.font=`800 9px ${SCHRIFT}`; const w=c.measureText(txt).width+10; rund(c,mx-w/2,laneY-80,w,14,7,Mw&&Mw.phase==="bau"?"#C93A22":"#4C6381"); c.fillStyle="#fff"; c.textAlign="center"; c.fillText(txt,mx,laneY-69.5); }
         if(m.out) cItem(c,m.out.k,x+SLW-14,laneY-68); }
       if(moving&&moving.f===f&&moving.i===i){ c.strokeStyle="#1F7A55"; c.lineWidth=3; c.beginPath(); c.roundRect(x+2,laneY-76,SLW-4,72,10); c.stroke(); }
       hits.push({x,y:laneY-76,w:SLW,h:84,act:()=>openSlot(f,i)}); }
@@ -219,12 +217,12 @@ function drawTower(dt){
   for(let f=0;f<n-1;f++){ const d=dirOf(f), sx=d===1?468:18, Yt=floorTop(f+1)+BAND_Y-20, Yb=floorTop(f)+(f>0?DURCH_Y+8:BAND_Y+14), Lf=W.lifts[f];
     rund(c,sx-1,Yt,16,Yb-Yt,4,"#4B5265"); rund(c,sx+1.5,Yt+3,11,Yb-Yt-6,3,"#6B7489"); linie(c,"rgba(255,255,255,.35)",1,sx+7,Yt+4,sx+7,Yb-4);
     const pr=Lf.q.length?Math.min(1,(Lf.c+taktPhase())/LIFT_SPEED[Lf.lvl]):0, cy=Yb-18-(Yb-Yt-22)*pr;
-    rund(c,sx-2,cy,18,16,4,Lf.q.length>=2?"#D6452E":"#FFD25A");
-    if(Lf.q.length){ c.fillStyle=Lf.q.length>=2?"#fff":"#2B2622"; c.font=`800 11px ${SCHRIFT}`; c.textAlign="center"; c.fillText(Lf.q.length,sx+7,cy+12); }
+    rund(c,sx-2,cy,18,16,4,Lf.q.length>=2?"#C93A22":"#FFD25A");
+    if(Lf.q.length){ c.fillStyle=Lf.q.length>=2?"#fff":"#1E1D1B"; c.font=`800 11px ${SCHRIFT}`; c.textAlign="center"; c.fillText(Lf.q.length,sx+7,cy+12); }
     // Weiche oben am Aufzug: zwei Abzweige, der zuletzt benutzte leuchtet
     { const up=W.floors[f+1], w=up.weiche, ly=floorTop(f+1)+BAND_Y, py=floorTop(f+1)+DURCH_Y, ax=d===1?sx-2:sx+16, bx=d===1?sx-12:sx+26;
       const frisch=w&&S.t-w.t<1.2;
-      if(frisch) for(const [spur,yy] of [["oben",ly],["unten",py]]) if(w.band===spur){ c.strokeStyle="#F2B441"; c.lineWidth=3; c.lineCap="round"; c.beginPath(); c.moveTo(ax,ly+6); c.quadraticCurveTo(bx,ly+6,bx,yy); c.stroke(); } }
+      if(frisch) for(const [spur,yy] of [["oben",ly],["unten",py]]) if(w.band===spur){ c.strokeStyle="#E9B03A"; c.lineWidth=3; c.lineCap="round"; c.beginPath(); c.moveTo(ax,ly+6); c.quadraticCurveTo(bx,ly+6,bx,yy); c.stroke(); } }
     hits.push({x:sx-18,y:Yt,w:50,h:Yb-Yt,act:()=>openLift(f)}); }
   if(S.factory){ const Y=floorTop(0)+FH; keller(c,W,Y); hits.push({x:22,y:Y,w:456,h:KELLER,act:overview}); }
   // Zum Schluss der Ring auf die klemmende Stelle, damit er über allem liegt
@@ -237,10 +235,9 @@ function renderHand(){
   const canSew=S.lager.leder>0&&S.lager.gummi>0;
   if(S.factory){ $("hand").innerHTML=""; return; }
   // Der Schuh füllt sich mit jedem Stich, so sieht man ohne Text, was der Knopf tut
-  const n=S.hand, neu=animT-paarT<0.7, d="M-12 3c0-4 2-9 6-10l5 3c3 1 7 2 10 4 2 1 3 2 3 3v1h-24z";
-  $("hand").innerHTML=`<div class="hand naeh"><div class="oben"><svg viewBox="-15 -11 30 21" class="${neu?"hopp":""}"><clipPath id="hc"><rect x="-13" y="-12" width="${neu?26:n/6*26}" height="24"/></clipPath>
-      <path d="${d}" fill="#E9DFCC" stroke="#B9AD97" stroke-width=".8" stroke-dasharray="2 1.6"/><rect x="-12" y="4" width="24" height="3" rx="1" fill="#E9DFCC"/>
-      <g clip-path="url(#hc)"><path d="${d}" fill="#E4572E"/><rect x="-12" y="4" width="24" height="3" rx="1" fill="#fff" stroke="#1B1A17" stroke-width=".5"/><path d="M-9 1.6h19" stroke="#FFD9A0" stroke-width=".9" stroke-dasharray="1.6 1.4"/></g></svg>
+  const n=S.hand, neu=animT-paarT<0.7, leer={f:"#E6DDCB",d:"#DAD0BC",h:"#EFE8DA",w:"#EFE8DA",s:"#E0D7C5",k:"#CDC3AF",l:"#F6F1E6"};
+  $("hand").innerHTML=`<div class="hand naeh"><div class="oben"><svg viewBox="8 33 232 120" class="${neu?"hopp":""}"><clipPath id="hc"><rect x="8" y="20" width="${neu?232:n/6*232}" height="140"/></clipPath>
+      ${schuhG("runner",0,true,leer)}<g clip-path="url(#hc)">${schuhG("runner",0,true)}</g></svg>
     <div><div class="vorrat">${["leder","gummi"].map(k=>`<i class="${S.lager[k]?"":"leer"}"><svg viewBox="-11 -9 22 18">${itemSvg(k,0,0)}</svg>${S.lager[k]}</i>`).join("")}</div><div class="stiche">${[0,1,2,3,4,5].map(k=>`<i class="${neu||k<n?"an":""}"></i>`).join("")}</div><span>${canSew||n?TX.x_naeh_text:TX.out_of_material_build}</span></div></div>
     <button id="sew" ${canSew?"":"disabled style='opacity:.4'"}>${TX.x_naehen}</button></div>`;
   if($("sew")) $("sew").onclick=()=>{ const vor=S.hand; sew(); stichT=animT; if(vor===5&&S.hand===0) paarT=animT; nachStich(); renderHand(); hud(); $("sew").classList.add("stich"); };

@@ -873,7 +873,7 @@ const TX={
  k3_p_platzt_pop: "BUBBLE POPPED",
  k3_p_platzt_titel: "The bubble popped",
  k3_p_platzt_erkl: "<p>Too hot. Everyone wanted out at the same time, the stock is worthless. A tenth of your stake is left.</p><p>The board shakes before it pops, but sometimes only briefly, and sometimes it shakes for nothing. With buildings of the same industry you're an insider and see the zone where it pops.</p><p>That's the game: the small safe profit early, or one more red call for three times as much.</p>",
- k3_p_legende: "<span><b style=\"background:#1F9E6E\"></b>gentle</span><span><b style=\"background:#E0A21F\"></b>more</span><span><b style=\"background:#D9372B\"></b>fast and hot</span><span><b style=\"background:#7B5BC0\"></b>rumour: cools down</span>",
+ k3_p_legende: "<span><b style=\"background:#1F6B4F\"></b>gentle</span><span><b style=\"background:#E0A21F\"></b>more</span><span><b style=\"background:#D9372B\"></b>fast and hot</span><span><b style=\"background:#1E7F86\"></b>rumour: cools down</span>",
  k3_p_erkl: "<p>Here you <b>pump stocks</b>: buy in cheap, take the calls, sell before the bubble pops.</p><p><b>Green</b> rises gently, <b>red</b> fast, but it makes the stock hot. The hotter, the bigger every jump.</p><p>When the board shakes, it's getting close. Sell too late and only a tenth is left.</p><p>Buildings of the same industry help you here.</p>",
  k3_p_chef_d: "This is where you sit. Every call is a package of the current stock sold. Tap a ringing phone anywhere in the room to sell it yourself, the colour shows how much the price jumps and how hot it gets.",
  k3_p_tisch_d: "One more desk means one more phone. More phones, the stock rises faster. And gets hot faster.",

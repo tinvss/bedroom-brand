@@ -6,11 +6,11 @@ const K3_WW=2760, K3_HH=1000, K3_GY=860;
 
 // Wem was gehört. "du" ist der Spieler, sein Logo ist der Sneaker aus dem Kinderzimmer.
 const K3_RIVALEN={
- goldhorn:{farbe:"#C9A227", schrift:"#1B1A17", n:TX.k3_goldhorn_n, firma:TX.k3_goldhorn_firma, d:TX.k3_goldhorn_d},
- blink:   {farbe:"#1FB5CF", schrift:"#0E2A30", n:TX.k3_blink_n,    firma:TX.k3_blink_firma,    d:TX.k3_blink_d},
- bloom:   {farbe:"#E46FA0", schrift:"#3A1426", n:TX.k3_bloom_n,    firma:TX.k3_bloom_firma,    d:TX.k3_bloom_d},
+ goldhorn:{farbe:"#C9A227", schrift:"#1E1D1B", n:TX.k3_goldhorn_n, firma:TX.k3_goldhorn_firma, d:TX.k3_goldhorn_d},
+ blink:   {farbe:"#2E9DB3", schrift:"#0E2A30", n:TX.k3_blink_n,    firma:TX.k3_blink_firma,    d:TX.k3_blink_d},
+ bloom:   {farbe:"#D8947B", schrift:"#362018", n:TX.k3_bloom_n,    firma:TX.k3_bloom_firma,    d:TX.k3_bloom_d},
  hammer:  {farbe:"#4E5D6C", schrift:"#FFFFFF", n:TX.k3_hammer_n,   firma:TX.k3_hammer_firma,   d:TX.k3_hammer_d}};
-const K3_DU={farbe:"#E4572E", schrift:"#FFFFFF"};
+const K3_DU={farbe:"#E0472B", schrift:"#FFFFFF"};
 const k3Farbe=o=>o==="du"?K3_DU.farbe:o&&K3_RIVALEN[o]?K3_RIVALEN[o].farbe:"#B9B2A4";
 
 // Was eine Firma kann: Geldmaschine oder Waffe. rate ist der Anteil ihres Werts, den sie pro Minute bringt,

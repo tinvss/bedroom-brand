@@ -29,7 +29,7 @@ function auftragStep(){ if(!aufOffen()) return; const A=S.auftrag;
 // Der Kunde wartet als runder Knopf am Rand: Schuh, Menge und ein Ring für die Zeit. Alles Weitere steht im Fenster.
 let aufGesehen=null;
 const aufZeit=A=>{ const s=Math.max(0,Math.ceil(A.ende-S.t)); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
-const rufSterneHtml=r=>`<span class="stern" aria-label="${TX.x_auf_ruf} ${r}">${[0,1,2,3,4].map(i=>`<i class="${i<r?"an":""}">★</i>`).join("")}</span>`;
+const rufSterneHtml=r=>`<span class="stern" aria-label="${TX.x_auf_ruf} ${r}">${[0,1,2,3,4].map(i=>`<i class="${i<r?"an":""}">${ZEICHEN.stern}</i>`).join("")}</span>`;
 function rufZeile(){ const r=rufSterne(), n=(S.ruf||0); return `<div class="ruf"><b>${TX.x_auf_ruf} ${rufSterneHtml(r)}</b><span>${r<5?TX.x_auf_warten(RUF_STUFEN[r]-n):TX.x_auf_voll}</span></div>`; }
 function auftragKarte(){ const el=$("auftrag"), A=aufOffen()?S.auftrag:null, offen=document.querySelector("#sheet [data-auftrag]");
   if(!A){ setzeWennNeu(el,""); if(offen){ $("sheet").innerHTML=""; reopen=null; } return; }

@@ -28,7 +28,7 @@ function k3RivalMax(k,b,art){ const C=K3_CHARAKTER[k], G=S.k3.g[b.id];
 // Ein Haus, zwei Bieter. Jedes neue Gebot verlängert die Uhr. Wer am Ende vorne liegt, bekommt es.
 function k3AuktionStart(id,rival,art,start,fuehrt){ const K=S.k3; if(K.auktion) return false;
   K.auktion={id, rival, art, preis:start, fuehrt, ende:S.t+K3_BIETEN_ZEIT, antwortT:S.t+1.2, du:fuehrt==="du"};
-  const b=k3Geb(id); k3Pop(b,TX.k3_pop_bieterkampf,"#F2B441");
+  const b=k3Geb(id); k3Pop(b,TX.k3_pop_bieterkampf,"#E9B03A");
   k3Erklaer("k3auktion",TX.k3_auktion_titel,TX.k3_auktion_erkl);
   return true; }
 function k3Bieten(){ const A=S.k3.auktion; if(!A||A.fuehrt==="du") return; const b=k3Geb(A.id), p=k3Schritt(A.preis);

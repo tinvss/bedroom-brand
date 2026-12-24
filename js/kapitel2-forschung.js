@@ -25,7 +25,7 @@ function werferSchuss(nest){ if(!nest||!nest.alive||!RES2().werfer||!S.uhr||!S.u
   nest.hp-=werferSchaden(nest); nest.hitT=S.t; nest.wucht=S.t;   // Einschlag: die Hütte wackelt, Splitter fliegen
   S.werferT=S.t; S.shots.push({a:{x:S.uhr.ort.x,y:S.uhr.ort.y},b:{x:nest.x,y:nest.y},ttl:0.8,max:0.8,wucht:true});
   for(const r of S.raiders) if(dist(r,nest)<1.2){ r.hp-=20; r.hitT=S.t; }   // wer daneben steht, bekommt es ab
-  pop(nest,TX.x_treffer,"#7B5BC0");
+  pop(nest,TX.x_treffer,"#1E7F86");
   if(nest.hp<=0){ nest.alive=false; S.cleared++; S.lastClear=S.t; const dd=S.districts[nest.district]; if(dd) delete dd.nest;
     pop(nest,TX.x_ausgehoben,"#1F7A55"); beuteZurueck(nest); }
   return true; }
@@ -35,7 +35,7 @@ function resPct2(){ const T=resTech2(); if(!T) return 0; let a=0,b=0;
 function checkRes2(){ const T=resTech2(); if(!T) return;
   if(Object.entries(T.cost).every(([k,v])=>((S.uhr.resProg||{})[k]||0)>=v)){
     S.uhr.research[T.k]=true; S.uhr.curRes=null; S.uhr.resProg={};
-    pop(S.uhr.ort,TX.x_erforscht+T.n,"#7B5BC0");
+    pop(S.uhr.ort,TX.x_erforscht+T.n,"#1E7F86");
     if(T.k==="tourbillon") once("tourb",TX.x_das_tourbillon,`${TX.you_can_now_build}`);
     else if(T.k==="werfer") once("werfer",TX.net_launcher_on_the,`${TX.there_is_now_a}`);
     else hint("res2_"+T.k,[{id:"r2"+T.k, el:()=>$("tForsch"), info:true, t:`${TX.x_erforscht_2}${T.n}. ${T.d}`}],true); } }
@@ -57,13 +57,13 @@ function forschungSheet2(){ reopen=forschungSheet2; const U=S.uhr;
   const T=resTech2();
   if(T) h+=`<div style="background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:12px;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;font-weight:800"><span>${T.n}</span><span>${resPct2()} %</span></div>
-    <div style="height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0 2px"><i style="display:block;height:100%;width:${resPct2()}%;background:#7B5BC0"></i></div>
+    <div style="height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0 2px"><i style="display:block;height:100%;width:${resPct2()}%;background:#1E7F86"></i></div>
     <div style="font-size:12.5px;color:var(--soft)">${Object.entries(T.cost).map(([m,v])=>((S.uhr.resProg||{})[m]||0)+TX.of+v+" "+UHREN[m].n).join(" · ")}</div></div>`;
   for(const X of [...TECH2].sort((a,b)=>!!RES2()[a.k]-!!RES2()[b.k])){ const fertig=RES2()[X.k], laeuft=U.curRes===X.k;
     const offen = X.k!=="weite" || RES2().werfer;
     h+=`<div class="opt ${fertig||!offen?"off":""}" ${fertig||laeuft||!offen?"":`data-r2="${X.k}"`}>
       <div><b>${X.n}${fertig?TX.researched:laeuft?TX.running:""}</b><span>${offen?X.d:TX.only_with_the_net}</span>
       ${fertig?"":`<span class="kosten">${Object.entries(X.cost).map(([m,v])=>teilBild(m)+" "+v).join("&ensp;")}</span>`}</div>
-      <em>${fertig?"✓":laeuft?resPct2()+"%":TX.pick}</em></div>`; }
+      <em>${fertig?ZEICHEN.haken:laeuft?resPct2()+"%":TX.pick}</em></div>`; }
   openSheet(h,()=>document.querySelectorAll("[data-r2]").forEach(b=>b.onclick=()=>{ selectRes2(b.dataset.r2); forschungSheet2(); }));
 }
