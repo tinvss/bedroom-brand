@@ -4,17 +4,24 @@
 // ok liest nur den Spielstand, deshalb zählt auch, was in alten Ständen schon geschafft ist.
 const zFreierPlatz=()=>{ const W=S.floors; for(let f=0;f<W.length;f++){ const i=W[f].slots.findIndex(x=>!x); if(i>=0) return [f,i]; } return null; };
 const zFrei=()=>S.districts.find(d=>!d.shop&&d.nest===undefined&&d.n!=="Zuhause");
+const zHuette=()=>S.nests.filter(n=>n.alive).sort((a,b)=>a.hp-b.hp)[0];
+// Mit zu wenig Wachleuten ginge die erste Razzia sicher verloren. Dann kommt vorher noch ein Posten.
+const zRazzia=()=>{ const los={view:"stadt", city:zHuette, opt:'[data-go="1"]', optT:TX.x_z_razzia_opt, preis:()=>200+S.razzias*100, ziel:TX.x_ziel_razzia, fertig:()=>S.squads.length>0};
+  return razziaReicht(zHuette())?los:[{view:"stadt", t:TX.x_z_verstaerken, city:()=>erstesFeld(), opt:'[data-go="posten"]', optT:TX.build_a_guard_post, preis:postCost, ziel:TX.x_ziel_posten, fertig:()=>razziaReicht(zHuette())},los]; };
+// Ohne Labor führt der Weg erst zu einem freien Platz. Läuft schon eine Forschung, reicht der Blick auf den Reiter.
+const zForschen=()=>{ const wahl={view:"turm", el:()=>$("tForsch")}; if(S.curRes&&hasM("lab")) return Object.assign(wahl,{t:TX.x_z_forsch_lauf}); Object.assign(wahl,{opt:"[data-rs]", optT:TX.x_z_forsch_opt, t:TX.x_z_forsch_wahl, fertig:()=>!!S.curRes});
+  return hasM("lab")?wahl:[{view:"turm", tower:()=>firstEmptyAfterAsm()||zFreierPlatz(), opt:'[data-b="lab"]', optT:TX.x_z_labor_opt, preis:()=>MACH.lab.cost, ziel:TX.x_ziel_labor, fertig:()=>hasM("lab")},wahl]; };
 const ZIELE=[
  {id:"werkstatt", lohn:50,  ok:()=>S.factory, st:()=>[S.sold,FACTORY_AT], an:()=>({view:"turm", el:()=>$("sew")||$("ziel")})},
  {id:"kette",     lohn:80,  ok:()=>hasM("cut")&&hasM("press")&&hasM("asm"), st:()=>[["cut","press","asm"].filter(hasM).length,3], an:()=>({view:"turm", tower:zFreierPlatz})},
- {id:"posten",    lohn:80,  ok:()=>S.posts.length>=1, an:()=>({view:"stadt", city:()=>({x:5.5,y:10.5})})},
- {id:"etage",     lohn:150, ok:()=>S.floors.length>=2, st:()=>[Math.min(S.money,FLOOR_COST[1]),FLOOR_COST[1]], an:()=>({view:"turm", dach:true})},
- {id:"laden",     lohn:200, ok:()=>S.districts.filter(d=>d.shop).length>=2, an:()=>({view:"stadt", city:zFrei})},
- {id:"court",     lohn:200, ok:()=>S.open.court, an:()=>({view:"turm", el:()=>$("tSchuhe"), opt:'[data-un="court"]', optT:TX.x_z_court_opt})},
- {id:"versteck",  lohn:300, ok:()=>S.cleared>=1, an:()=>({view:"stadt", city:()=>S.nests.find(n=>n.alive)})},
- {id:"etage3",    lohn:300, ok:()=>S.floors.length>=3, st:()=>[S.floors.length,3], an:()=>({view:"turm", dach:true})},
- {id:"forschung", lohn:400, ok:()=>resFertig()>=1, an:()=>({view:"turm", el:()=>$("tForsch")})},
- {id:"fuenf",     lohn:800, ok:()=>fwOffen()||!!S.fw||S.exited, st:()=>[Math.min(5,resFertig()),5], an:()=>({view:"turm", el:()=>$("tForsch")})},
+ {id:"posten",    lohn:80,  ok:()=>S.posts.length>=1, an:()=>({view:"stadt", city:()=>erstesFeld(), opt:'[data-go="posten"]', optT:TX.build_a_guard_post, preis:postCost, ziel:TX.x_ziel_posten})},
+ {id:"etage",     lohn:150, ok:()=>S.floors.length>=2, st:()=>[Math.min(S.money,FLOOR_COST[1]),FLOOR_COST[1]], an:()=>({view:"turm", dach:true, preis:()=>FLOOR_COST[S.floors.length]||0, ziel:TX.x_ziel_etage})},
+ {id:"laden",     lohn:200, ok:()=>S.districts.filter(d=>d.shop).length>=2, an:()=>({view:"stadt", city:zFrei, opt:'[data-go="1"]', optT:TX.x_z_laden_opt, preis:ladenPreis, ziel:TX.x_ziel_laden})},
+ {id:"court",     lohn:200, ok:()=>S.open.court, an:()=>({view:"turm", el:()=>$("tSchuhe"), opt:'[data-un="court"]', optT:TX.x_z_court_opt, preis:()=>MODELS.court.unlock, ziel:TX.x_ziel_court})},
+ {id:"versteck",  lohn:300, ok:()=>S.cleared>=1, an:zRazzia},
+ {id:"etage3",    lohn:300, ok:()=>S.floors.length>=3, st:()=>[S.floors.length,3], an:()=>({view:"turm", dach:true, preis:()=>FLOOR_COST[S.floors.length]||0, ziel:TX.x_ziel_etage})},
+ {id:"forschung", lohn:400, ok:()=>resFertig()>=1, an:zForschen},
+ {id:"fuenf",     lohn:800, ok:()=>fwOffen()||!!S.fw||S.exited, st:()=>[Math.min(5,resFertig()),5], an:zForschen},
  {id:"modewoche", lohn:1500,ok:()=>S.exited||!!(S.fw&&S.fw.state==="won"), an:()=>({view:"stadt", el:()=>zKarte("tStadt")})},
  {id:"manufaktur",lohn:2000,ok:()=>!!S.uhr, an:()=>({view:"stadt", zone:true})},
  {id:"uhr",       lohn:3000,ok:()=>!!S.uhr&&boutiquen().some(b=>b.verkauft>=1), an:()=>({view:"turm", el:()=>$("haeuser")})},
@@ -42,10 +49,10 @@ function zielSheet(){ const z=zDran(); if(!z) return; reopen=null; if(tutOn&&!tu
     document.querySelector("[data-gehts]").onclick=gehtsSheet; heuteKnopf();
     const b=document.querySelector("[data-zeig]"); if(b) b.onclick=()=>zielZeig(z); }); }
 function zielZeig(z){ $("sheet").innerHTML=""; reopen=null; if(paused&&!$("overlay").innerHTML){ paused=false; setPauseUI(); }
-  const a=z.an(); if(a.view==="turm"&&z.id!=="uhr"&&S.haus==="uhren") S.haus="sohle";
-  if(!tutOn) tutI=TUT.length; tutOn=true; switchView(a.view);
-  const ziel=a.dach?{tw:()=>({x:140,y:4,w:220,h:46})}:a;
-  tutQ=[Object.assign({id:"z"+Math.round(S.t*10), info:true, t:TX.x_z[z.id][1]},ziel)]; }
+  // Wie im Tutorial: bis zum richtigen Knopf, und wer noch sparen muss, sieht das statt eines Rings
+  const wege=[].concat(z.an()); if(wege[0].view==="turm"&&z.id!=="uhr"&&S.haus==="uhren") S.haus="sohle";
+  if(!tutOn) tutI=TUT.length; tutOn=true; switchView(wege[0].view);
+  tutQ=wege.map((a,i)=>Object.assign({id:"z"+Math.round(S.t*10)+i, info:true, t:TX.x_z[z.id][1]},a.dach?{...a,tw:()=>({x:140,y:4,w:220,h:46})}:a,{done:()=>!!zStand().da[z.id]||!!(a.fertig&&a.fertig())})); }   // geschafft heißt weg, auch ohne "Weiter"
 // Der Kreislauf des Spiels auf einen Blick, jederzeit über Pause oder das Ziel zu finden
 const GEHTS_BILD={
  nadel:`<circle cx="0" cy="0" r="15" fill="#E0472B"/><path d="M-7 7L6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="6.5" cy="-6.5" r="2.4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M-7 7c-3-5 3-6 1-10" fill="none" stroke="#FFD9A0" stroke-width="1.6"/>`,
