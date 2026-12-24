@@ -38,7 +38,7 @@ const ST_KEY="bb.stempel"+(testModus()?".test":"");
 // Stempel liegen wie die Trophäen neben dem Spielstand und bleiben in einem neuen Spiel
 let stempel={n:0,tag:"",dach:0}; try{ stempel=Object.assign(stempel,JSON.parse(localStorage.getItem(ST_KEY))||{}); }catch(e){}
 const stempelSichern=()=>{ try{ localStorage.setItem(ST_KEY,JSON.stringify(stempel)); }catch(e){} };
-const heuteAn=()=>!!S&&S.factory&&S.tutDone&&!!S.heute&&S.heute.a.length>0;
+const heuteAn=()=>!!S&&extraDa("heute")&&S.factory&&S.tutDone&&!!S.heute&&S.heute.a.length>0;
 const tagNeu=id=>({id,k3:!!S.k3,von:TAGWERK[id].wert(),n:TAGWERK[id].menge()});
 const tagStand=a=>Math.max(0,Math.min(a.n,TAGWERK[a.id].wert()-a.von));
 const tagLohn=()=>{ const n=wegRate()*1.5; return S.k3?Math.max(50000,Math.round(n/10000)*10000):Math.max(100,Math.round(n/50)*50); };

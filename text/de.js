@@ -157,9 +157,9 @@ const TX={
     <p>Am Ende liegt die Uhr zweieinhalb Minuten halbfertig da. Wer sie in dieser Zeit erwischt, nimmt dir alles.</p>`,
  is_ready: " steht",
  the_van_is_ready: "Der Wagen steht",
- the_armoured_van_is: `<p>Der gepanzerte Wagen ist fertig. Jetzt kannst du die <b>Expedition</b> an den Kartenrand schicken und das Meteoritengestein holen.</p>`,
+ x_mw_wagen: "Die Expedition kann los",
  the_bench_is_ready: "Die Montagebank steht",
- the_workshop_is_finished: `<p>Die Werkstatt ist fertig. Sobald alle vier Zutaten da sind, kannst du den <b>Zusammenbau</b> starten.</p>`,
+ x_mw_bank: "Alle vier Zutaten, dann der Zusammenbau",
  the_four_ingredients_are: `<p>Die vier Zutaten liegen in deiner Werkstatt. Den Zusammenbau startest du selbst, wenn du bereit bist.</p>
   <p>Er dauert <b>`,
  seconds_and_all_that: ` Sekunden</b>, und so lange liegt die Uhr halbfertig da. Kommt in dieser Zeit eine Crew an die Manufaktur, ist die Uhr weg, samt Glas und Uhrwerken. Meteorit und Armband bleiben im Tresor.</p>
@@ -991,6 +991,7 @@ const TX={
  k3_viertel_titel: "Ein ganzes Viertel",
  k3_viertel: v=>`<p>Jedes Haus im Viertel <b>${v}</b> gehört dir. Solange das so bleibt, bringen sie alle <b>die Hälfte mehr</b>.</p><p>Verlierst du eins davon, ist der Bonus weg. Wehr dich also hier zuerst.</p>`,
  k3_netz_titel: "Die Investorin ruft an",
+ k3_netz1: g=>`<p>„Immer noch kein Haus?“, fragt sie und füllt deine Kasse auf <b>${g}</b> auf.</p><p>Das reicht für das billigste freie Haus. Kauf es zuerst: Es bringt auch dann Geld, wenn du am Parkett danebenliegst.</p>`,
  k3_netz: g=>`<p>Kein Haus, keine Aktie, kein Geld. „Beim ersten Mal hat mich dein Kinderzimmer überzeugt“, sagt sie und überweist dir <b>${g}</b>.</p><p>Fang klein an: der kleinste Einsatz am Parkett, und verkauf, sobald die Warnung kommt. Vom ersten Gewinn ein Haus, das bringt auch dann Geld, wenn du danebenliegst.</p>`,
  x_teil_voll: `<p style="color:var(--ammo);font-weight:700;margin-top:-4px">Pausiert, davon liegt genug im Teilelager.</p>`,
  x_abgemahnt: "ABGEMAHNT",

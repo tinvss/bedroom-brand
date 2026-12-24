@@ -48,7 +48,7 @@ function k3AuktionStep(){ const A=S.k3.auktion; if(!A) return; const b=k3Geb(A.i
 const K3_SPERRE=120;
 function k3Verloren(A,b,G){ G.sperreT=S.t+K3_SPERRE; k3Hoch(-12); k3Pop(b,TX.k3_pop_blamiert,"#FF6B5B");
   const R=k3Rv(A.rival); R.rache=true; R.nextT=Math.min(R.nextT,S.t+8);
-  k3Erklaer("k3blamage",TX.k3_blamage_titel,TX.k3_blamage(K3_RIVALEN[A.rival].n)); }
+  once("k3blamage",TX.k3_blamage_titel,TX.k3_blamage(K3_RIVALEN[A.rival].n)); }
 
 // Übernehmen: wehrt sich der Besitzer, wird es ein Bieterkampf, sonst gehört es dir sofort
 function k3Uebernehmen(id){ const b=k3Geb(id), G=S.k3.g[id]; if(!k3Kaufbar(b)||!k3Leistbar(b)||S.k3.auktion) return false;
@@ -82,7 +82,7 @@ function k3AngriffStep(){ const A=S.k3.angriff; if(!A) return; const G=S.k3.g[A.
 const K3_START_HAEUSER=3;
 const k3Aufgehoben=b=>{ const n=K3_START_HAEUSER-k3Meine().length; return n>0&&K3_GEB.filter(x=>!S.k3.g[x.id].o&&x.typ!=="turm").sort((x,y)=>S.k3.g[x.id].wert-S.k3.g[y.id].wert).slice(0,n).includes(b); };
 function k3RivalenStep(){ const K=S.k3; if(!K.seen.ankunft) return;
-  k3AuktionStep(); k3AngriffStep();
+  k3AuktionStep(); k3AngriffStep(); if(k3Karte()) K.karteT=S.t;
   const anteil=k3Gewicht();
   for(const k of Object.keys(K3_CHARAKTER)){ const R=k3Rv(k), C=K3_CHARAKTER[k];
     if(S.t<R.nextT||k3IstRaus(k)||(k==="goldhorn"&&k3FFertig())) continue;   // wer den Turm verloren hat, spielt nicht mehr mit
@@ -91,13 +91,19 @@ function k3RivalenStep(){ const K=S.k3; if(!K.seen.ankunft) return;
     // Je größer du bist, desto öfter wirst du zum Ziel
     // Nach einem verlorenen Übernahmeversuch kommt die Rache sicher
     const angreifen=!k3Friede(k)&&k3Meine().length>=1&&(R.rache||(k3Meine().length>=2&&S.t>=(K.ruheT||0)&&Math.random()<Math.min(0.8,C.angriff*(0.35+anteil*1.6))));
+    if(!k3Luft()){ R.nextT=S.t+3; continue; }
     let getan=false;
     // Nie Angriff und Bieterkampf auf einmal: Zwei Karten mit laufender Uhr verdecken die halbe Stadt
     if(angreifen&&!K.angriff&&!K.auktion){ getan=k3AngriffStart(k); if(getan){ K.ruheT=S.t+K3_ANGRIFF_ZEIT+K3_RUHE; R.rache=false; } }
-    else if(R.rache&&K.angriff){ R.nextT=S.t+5; continue; }   // die Rache wartet, bis der laufende Angriff vorbei ist   // nach einem Angriff kurz Ruhe
     if(!getan&&frei.length&&!K.auktion&&!K.angriff){ const b=frei.sort((a,c)=>C.mag(c)-C.mag(a)||K.g[a.id].wert-K.g[c.id].wert)[0];
       getan=k3AuktionStart(b.id,k,"frei",K.g[b.id].wert,k); }
     R.nextT=S.t+(getan?C.takt*hart("rivale")*(0.8+Math.random()*0.4)/(0.8+anteil*1.5):6); } }
 
-// Erklärung beim ersten Mal, auch wenn kurz vorher schon eine kam
-function k3Erklaer(key,titel,html){ if(S.seen[key]) return; S.lastExplain=-99; once(key,titel,html); }
+// Eins nach dem anderen: Bieterkampf, Angriff, Ereignis und Aufsicht liegen als Karte mit Uhr am unteren Rand. Gemessen folgte die
+// nächste oft binnen fünfzehn Sekunden. Zwischen zwei Karten, die niemand gerufen hat, ist jetzt immer Luft, auch nach einer Erklärung.
+const K3_LUFT=25;
+const k3Karte=()=>{ const K=S.k3; return !!(K.auktion||K.angriff||K.ereignis||k3AKlopft()); };
+const k3Luft=()=>!k3Karte()&&S.t-Math.max(S.k3.karteT??-99,S.lastExplain??-99)>=K3_LUFT;
+
+// Erklärung beim ersten Mal, auch wenn kurz vorher schon eine kam. Nur für das, was gerade passiert. Was warten kann, geht über once().
+function k3Erklaer(key,titel,html){ if(S.seen[key]) return; once(key,titel,html,true); }

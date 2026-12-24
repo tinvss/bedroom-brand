@@ -4,12 +4,15 @@ const shoeIcon=(k,w)=>schuhSvg(k,Math.round((w||22)*1.25),0,"vertical-align:midd
 /* ================= Alarm ================= */
 // Wer schwach verteidigt, sah die rote Karte gemessen bis zu elfmal pro Minute. Jetzt kommt sie kurz und höchstens einmal
 // pro Minute, dazwischen reicht der rote Tab "Stadt". Nur wenn das Meisterstück in Gefahr ist, bleibt sie stehen.
-const ALARM_ZEIGT=7, ALARM_RUHE=60; let alarmAb=-1e9;
-const alarmLaut=()=>{ if(S.mw&&(S.mw.phase==="bau"||S.mw.exp)) return true; const d=S.t-alarmAb; if(d<0||d>ALARM_RUHE) alarmAb=S.t; return S.t-alarmAb<ALARM_ZEIGT; };
+// Wer sie stehen lässt, kennt sie schon: Die Pause verdoppelt sich bis auf vier Minuten. Ein Blick in die Stadt setzt sie zurück.
+const ALARM_ZEIGT=7, ALARM_RUHE=60; let alarmAb=-1e9, alarmWeg=0, alarmHeiss=-1e9;
+const alarmLaut=()=>{ if(S.mw&&(S.mw.phase==="bau"||S.mw.exp)) return true; const d=S.t-alarmAb; if(d<0||d>ALARM_RUHE*Math.pow(2,Math.min(2,alarmWeg-1))){ alarmAb=S.t; alarmWeg++; } return S.t-alarmAb<ALARM_ZEIGT; };
 function alarmCheck(){ releaseDeferred(); marketHint(); fwHint(); shopHint(); intakeHint();
   if(!S||!S.awake) { $("alarm").style.display="none"; return; }
   const near=S.raiders.filter(r=>!r.flee&&dist(r,HQ)<SUPPLY_R+1.5).length;
-  const hot = near>=2 || S.t-(S.alarmT||-99)<5;
+  let hot = near>=2 || S.t-(S.alarmT||-99)<5;
+  // Solange das Meisterstück in Gefahr ist, flackerte die Karte im Sekundentakt an und aus. Jetzt bleibt sie zwischen zwei Überfällen stehen.
+  if(hot||S.t<alarmHeiss) alarmHeiss=S.t; else if(S.mw&&(S.mw.phase==="bau"||S.mw.exp)&&S.t-alarmHeiss<15) hot=true;
   $("tStadt").classList.toggle("alarm", hot && view!=="stadt");
   if(!hot||view==="stadt"||$("overlay").innerHTML){ $("alarm").style.display="none"; return; }
   if(!S.seen.alarm1){ S.seen.alarm1=true; paused=true; S.alarmPause=true; setPauseUI(); if(!tutOn) tutI=TUT.length; tutOn=true;
@@ -306,7 +309,7 @@ function guideCity(ziel,text){ $("sheet").innerHTML=""; if(!tutOn) tutI=TUT.leng
   tutQ.push({id:"s"+Math.round(S.t*10), view:"stadt", city:()=>ziel, info:true, t:text}); }
 function guideEl(el,text){ $("sheet").innerHTML=""; if(!tutOn) tutI=TUT.length; tutOn=true;
   tutQ.push({id:"s"+Math.round(S.t*10), view:"stadt", el, info:true, t:text}); }
-function switchView(v){ view=v; if(v==="stadt"&&S&&S.alarmPause){ S.alarmPause=false; paused=false; setPauseUI(); } $("tTurm").classList.toggle("on",v==="turm"); $("tStadt").classList.toggle("on",v==="stadt");
+function switchView(v){ view=v; if(v==="stadt") alarmWeg=0; if(v==="stadt"&&S&&S.alarmPause){ S.alarmPause=false; paused=false; setPauseUI(); } $("tTurm").classList.toggle("on",v==="turm"); $("tStadt").classList.toggle("on",v==="stadt");
   $("turmView").style.display=v==="turm"?"":"none"; $("stadtView").style.display=v==="stadt"?"":"none"; document.body.classList.toggle("instadt",v==="stadt"); $("tip").classList.remove("auf");
   if(v==="stadt"){ hud(); size(); window.scrollTo(0,1e6); } else window.scrollTo(0,0); }   // die eigene Ecke der Stadt liegt unten
 // Zeichen statt Wort: So passt der Tonknopf auch auf schmale Handys

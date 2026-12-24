@@ -52,7 +52,7 @@ function k3Kaufen(id,preis){ const b=k3Geb(id), G=S.k3.g[id], p=preis||k3Preis(b
   G.o="du"; G.kaufT=S.t; G.zahlT=S.t; G.topf=0; S.k3.kaeufe=(S.k3.kaeufe||0)+1;
   k3Hoch((vorher?18:12)+Math.min(10,4*p/S.k3.budget));
   k3Pop(b,vorher?TX.k3_pop_uebernommen:TX.k3_pop_gekauft,"#E9B03A");
-  if(k3ViertelKomplett(b.v)){ const v=K3_VIERTEL.find(x=>x.id===b.v).n; k3Pop(b,TX.k3_pop_viertel(v),"#7CE0A6"); k3Erklaer("k3viertel",TX.k3_viertel_titel,TX.k3_viertel(v)); }
+  if(k3ViertelKomplett(b.v)){ const v=K3_VIERTEL.find(x=>x.id===b.v).n; k3Pop(b,TX.k3_pop_viertel(v),"#7CE0A6"); once("k3viertel",TX.k3_viertel_titel,TX.k3_viertel(v)); }
   if(K3_TYPEN[b.typ].waffe) once("k3w_"+b.typ,K3_TYPEN[b.typ].n,TX["k3_waffe_"+b.typ]);
   return true; }
 function k3Verkaufen(id){ const b=k3Geb(id), G=S.k3.g[id]; if(G.o!=="du"||b.typ==="turm") return;
@@ -71,11 +71,15 @@ function k3Schlagzeile(o){ const n=k3Anz("zeitung"); if(!n||!K3_RIVALEN[o]||k3Co
 const K3_NETZ_NACH=12, K3_NETZ=0.4, K3_STILL=180;
 function k3Netz(){ const K=S.k3, P=k3P(), M=k3Meine();
   // Wer nur Häuser sammelt, hing gemessen zwanzig Minuten an den ersten beiden fest: einmal auf das Parkett zeigen
-  if(M.length&&M.length<4&&!P.gew&&!P.akt&&S.t-Math.max(...M.map(b=>K.g[b.id].kaufT||0))>K3_STILL) k3Erklaer("k3still",TX.k3_still_titel,TX.k3_still);
-  const pleite=!M.length&&!P.akt&&!K.auktion&&S.money<K.budget*0.1;
+  if(M.length&&M.length<4&&!P.gew&&!P.akt&&S.t-Math.max(...M.map(b=>K.g[b.id].kaufT||0))>K3_STILL) once("k3still",TX.k3_still_titel,TX.k3_still);
+  // Wer nach vier Minuten noch nie ein Haus hatte, bekommt so viel, dass es für das billigste sicher reicht. Vorsichtige
+  // Spieler hingen sonst gemessen bis zu 46 Minuten allein auf dem Parkett, und ohne Haus passiert in der Stadt nichts.
+  const frei=K3_GEB.filter(b=>!K.g[b.id].o&&k3Kaufbar(b)&&b.typ!=="turm"), ziel=K.kaeufe||!frei.length?0:Math.min(...frei.map(k3Preis))*1.1+K.budget*0.25;
+  const erstes=ziel>0&&S.t-K.t0>=240&&S.money<ziel;
+  const pleite=!M.length&&!P.akt&&!K.auktion&&(erstes||S.money<K.budget*0.1);
   if(!pleite){ K.netzT=0; return; }
   K.netzT=(K.netzT||0)+DT; if(K.netzT<K3_NETZ_NACH) return;
-  K.netzT=0; S.money=Math.round(K.budget*K3_NETZ/1000)*1000; k3Erklaer("k3netz",TX.k3_netz_titel,TX.k3_netz(k3Fmt(S.money))); }
+  K.netzT=0; S.money=Math.ceil(Math.max(K.budget*K3_NETZ,ziel)/1000)*1000; k3Erklaer(erstes?"k3netz1":"k3netz",TX.k3_netz_titel,(erstes?TX.k3_netz1:TX.k3_netz)(k3Fmt(S.money))); }
 
 function k3Step(){ const K=S.k3; if(K.hype===undefined) K.hype=50;
   // Oben fällt der Hype schneller als unten. Eine Werbeagentur bremst den Fall.

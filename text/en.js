@@ -157,9 +157,9 @@ const TX={
     <p>At the end the watch lies there half finished for two and a half minutes. Whoever catches it in that time takes everything.</p>`,
  is_ready: " is ready",
  the_van_is_ready: "The van is ready",
- the_armoured_van_is: `<p>The armoured van is finished. Now you can send the <b>expedition</b> to the edge of the map and fetch the meteorite rock.</p>`,
+ x_mw_wagen: "The expedition can leave",
  the_bench_is_ready: "The bench is ready",
- the_workshop_is_finished: `<p>The workshop is finished. As soon as all four ingredients are there, you can start the <b>assembly</b>.</p>`,
+ x_mw_bank: "All four ingredients, then the assembly",
  the_four_ingredients_are: `<p>The four ingredients are in your workshop. You start the assembly yourself, when you're ready.</p>
   <p>It takes <b>`,
  seconds_and_all_that: ` seconds</b>, and all that time the watch lies there half finished. If a crew reaches the manufactory in that time, the watch is gone, along with the glass and the movements. The meteorite and the strap stay in the safe.</p>
@@ -991,6 +991,7 @@ const TX={
  k3_viertel_titel: "A whole district",
  k3_viertel: v=>`<p>Every building in <b>${v}</b> is yours. As long as that lasts, they all bring in <b>half as much again</b>.</p><p>Lose one and the bonus is gone. So defend this district first.</p>`,
  k3_netz_titel: "The investor is calling",
+ k3_netz1: g=>`<p>"Still no building?" she asks and tops your cash up to <b>${g}</b>.</p><p>That is enough for the cheapest free building. Buy it first: it earns money even when you get one wrong on the trading floor.</p>`,
  k3_netz: g=>`<p>No building, no shares, no money. "Back then it was your bedroom that convinced me," she says and wires you <b>${g}</b>.</p><p>Start small: the smallest stake on the trading floor, and sell as soon as the warning comes. Use the first profit for a building, it earns money even when you get one wrong.</p>`,
  x_teil_voll: `<p style="color:var(--ammo);font-weight:700;margin-top:-4px">Paused, there are plenty of these in the parts store.</p>`,
  x_abgemahnt: "SHUT DOWN",

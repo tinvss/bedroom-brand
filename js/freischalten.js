@@ -12,7 +12,10 @@ const EXTRA_ABSTAND=120;   // Sekunden Spielzeit zwischen zwei Neuheiten
 const extraKenner=()=>S.exited||!!S.uhr||!!S.k3||!!trHat.meister;
 // Stände von früher hatten schon alles. Das erkennt man an den Tagesaufgaben, die es dort seit dem ersten Tag in der Werkstatt gab.
 const extraStand=()=>S.extra=S.extra||(S.heute||S.ruf?Object.fromEntries(EXTRAS.map(e=>[e.id,0])):{});
-const extraDa=id=>!!S&&(extraKenner()||extraStand()[id]!==undefined);
+// In Nova Harbor ist alles neu: Häuser, Parkett, Rivalen, Hype. Gemessen kamen dort in den ersten fünf Minuten bis zu 31 Ereignisse.
+// Aufgaben und Kartons fangen deshalb erst wieder an, wenn man angekommen ist.
+const K3_EXTRA={karton:180, heute:360};
+const extraDa=id=>!!S&&(S.k3?S.t-S.k3.t0>=(K3_EXTRA[id]||0):extraKenner()||extraStand()[id]!==undefined);
 // Die Alarmkarte wird nur versteckt, ihr Inhalt bleibt stehen
 const alarmAn=()=>!!$("alarm").innerHTML&&$("alarm").style.display!=="none";
 let extraT=0;
