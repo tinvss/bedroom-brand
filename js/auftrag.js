@@ -34,7 +34,7 @@ function auftragStep(){ if(!aufOffen()) return; const A=S.auftrag;
       const p=UHREN[A.m].p0; F[k]--; A.got++; S.uhr.boutique.verkauft++; S.money+=p; S.earned+=p; stat("uhr_verkauft"); stat("umsatz",p); }
     while(!A.uhr&&A.got<A.n){ const k=S.fin[A.m]>0?A.m:(S.fin[A.m+"_s"]||0)>0?A.m+"_s":null; if(!k) break;
       const p=Math.round(MODELS[A.m].p0*AUF_STUECK); S.fin[k]--; A.got++; S.sold++; S.money+=p; S.earned+=p; stat("sold"); stat("auf_"+A.m); stat("umsatz",p); }
-    if(A.got>=A.n){ const alt=rufSterne(); S.money+=A.bonus; S.earned+=A.bonus; stat("umsatz",A.bonus); S.ruf=(S.ruf||0)+1;
+    if(A.got>=A.n){ const alt=rufSterne(); S.money+=A.bonus; S.earned+=A.bonus; S.aufBonus=(S.aufBonus||0)+A.bonus; stat("umsatz",A.bonus); S.ruf=(S.ruf||0)+1;
       pop(A.uhr?S.uhr.ort:HQ,"+"+zahl(A.bonus),"#1F7A55"); meldung(rufSterne()>alt?TX.x_auf_stern(rufSterne()):TX.x_auf_fertig(zahl(A.bonus)),TX.x_auf_titel); aufEnde(); return; } }
   if(S.t>=A.ende){ if(A.phase==="laeuft") meldung(TX.x_auf_zuspaet(A.got,A.n),TX.x_auf_titel,true); aufEnde(); } }
 
