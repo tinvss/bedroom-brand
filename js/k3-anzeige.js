@@ -63,7 +63,7 @@ function k3Aktionen(){ const el=$("k3aktionen"), a=[];
   if(nw){ const cd=k3Cooldown(S.k3.kampagneT,K3_KAMPAGNE_CD,nw); a.push({k:"kamp", n:TX.k3_akt_kampagne, s:cd?TX.k3_noch_s(cd):TX.k3_akt_kampagne_s, ok:!cd}); }
   if(nz){ const cd=k3Cooldown(S.k3.zeitungT,K3_SCHLAGZEILE_CD,nz); a.push({k:"zeitung", n:TX.k3_akt_schlagzeile, s:cd?TX.k3_noch_s(cd):TX.k3_akt_schlagzeile_s, ok:!cd}); }
   if(k3Anz("bank")) a.push({k:"kredit", n:TX.k3_akt_kredit, s:TX.k3_frei_betrag(k3Fmt(k3KreditFrei())), ok:true});
-  if(k3Anz("kanzlei")) a.push({k:"anwalt", n:TX.k3_akt_anwaelte, s:"×"+k3Dez(k3Aufschlag(),2), ok:true});
+  if(k3Anz("kanzlei")) a.push({k:"anwalt", n:TX.k3_akt_anwaelte, s:TX.k3_akt_anwaelte_s(k3Dez(k3Aufschlag(),2)), ok:true});
   navSetzen("k3tAkt","blitz",TX.x_tab_aktionen,a.filter(x=>x.ok&&(x.k==="kamp"||x.k==="zeitung")).length||""); if(!el) return;
   const key=a.map(x=>x.k+(x.ok?1:0)).join("|")||"leer";
   if(el.dataset.k!==key){ el.dataset.k=key;

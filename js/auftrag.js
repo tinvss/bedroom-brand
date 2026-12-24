@@ -50,7 +50,7 @@ function auftragKarte(){ const el=$("auftrag"), A=aufOffen()?S.auftrag:null, off
   el.classList.toggle("an",an); el.classList.toggle("knapp",an&&A.ende-S.t<=15);
   el.querySelector(".uhr").style.strokeDasharray=Math.max(0,(A.ende-S.t)/(an?A.zeit:AUF_ANGEBOT)*100)+" 100";
   if(offen){ if(offen.dataset.auftrag!==A.phase) auftragSheet(); else { document.querySelector("#sheet .auz").textContent=aufZeit(A); const b=document.querySelector("#sheet .aub i"); if(b) b.style.width=A.got/A.n*100+"%"; } }
-  if(!an&&aufGesehen!==A){ aufGesehen=A; meldung(aufKunde(A)[0],TX.x_auf_neu,false,auftragSheet,aufBild(A,28),()=>S.auftrag===A&&A.phase==="angebot"); KLANG.paar(); } }
+  if(!an&&aufGesehen!==A){ aufGesehen=A; meldung(aufKunde(A)[0],TX.x_auf_neu,false,auftragSheet,aufBild(A,28),()=>aufOffen()&&S.auftrag===A&&A.phase==="angebot"); KLANG.paar(); } }
 function auftragSheet(){ const A=S.auftrag; if(!A) return; reopen=null; const M=aufModell(A), [wer,satz]=aufKunde(A), an=A.phase==="laeuft";
   openSheet(`<div class="auk" data-auftrag="${A.phase}">${aufBild(A,64)}<div><h3>${wer}</h3><p>${satz}</p></div><em class="auz">${aufZeit(A)}</em></div>
     <p>${an?`<b>${A.got} ${TX.x_auf_von} ${A.n} ${M.n}</b> · ${TX.x_auf_bonus(zahl(A.bonus))}`:TX.x_auf_will(A.n,M.n,A.zeit,zahl(A.bonus))}</p>
