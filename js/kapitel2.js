@@ -57,7 +57,7 @@ function kaufeGrundstueck(g){ if(S.uhr||S.money<grundPreis(g)) return;
   once("ch2haus",TX.x_zweites_haus,`${TX.you_bought}${g.n}${TX.up_here_you_build}`); }
 
 // Häuser: beliebig viele, angezeigt wird immer das aktive. Kapitel 1 hat nur Sohle.
-function haeuser(){ const a=[{id:"sohle", n:"Sohle", werk:sohleWerk}];
+function haeuser(){ const a=[{id:"sohle", n:markeName(), werk:sohleWerk}];
   if(S.uhr) a.push({id:"uhren", n:TX.watches_2, werk:uhrWerk});
   return a; }
 function aktivesHaus(){ const a=haeuser(); return a.find(h=>h.id===S.haus)||a[0]; }

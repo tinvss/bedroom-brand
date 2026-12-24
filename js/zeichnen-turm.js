@@ -81,7 +81,7 @@ function cItem(c,k,x,y){
     c.strokeStyle="#1E1D1B"; c.lineWidth=1; c.beginPath(); c.moveTo(x,y); c.lineTo(x,y-3); c.moveTo(x,y); c.lineTo(x+2.5,y+1); c.stroke();
     if(k.endsWith("_s")){ c.fillStyle="#E9B03A"; c.beginPath(); c.arc(x+7,y-7,3.6,0,7); c.fill(); } return; }
   const sealed=k.endsWith("_s"), m=sealed?k.slice(0,-2):k;
-  cShoe(c,x,y,MODELS[m].c2,0.8,m==="hightop");
+  cSchuh(c,m,x,y,0.8);
   if(sealed){ c.fillStyle="#E9B03A"; c.beginPath(); c.arc(x+8,y-8,4.2,0,7); c.fill(); c.strokeStyle="#1E1D1B"; c.lineWidth=.7; c.stroke(); }
 }
 function cIcon(c,t,x,y,col,busy){

@@ -1,5 +1,5 @@
 /* Die Schrift liegt beim Spiel (Lizenz in schrift/OFL.txt): kein Aufruf bei Google, und sie ist auch ohne Netz da */
-@font-face{font-family:"Archivo"; src:url("../schrift/archivo.woff2?v=22") format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap}
+@font-face{font-family:"Archivo"; src:url("../schrift/archivo.woff2?v=23") format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap}
 :root{ --bg:#EFE9DE; --wall:#E4DCCD; --ink:#1E1D1B; --soft:#7A7366; --dim:#ABA394; --card:#FBF8F2; --line:#D5CCBC;
   --money:#1F7A55; --bad:#B8432F; --ammo:#C98A1B; --leder:#8A5A35; --gummi:#3A3A3A; --metall:#6C7A89;
   --schaft:#C9824A; --sohle:#EDEDED; --runner:#E0472B; --court:#2A55B5; --hightop:#1F6B4F; --ausr:#C98A1B;
@@ -426,3 +426,14 @@ body:has(#sheet:not(:empty)) #trophae,body:has(#overlay:not(:empty)) #trophae{op
 .titel ol{display:flex; gap:12px; list-style:none; margin:0 0 18px; padding:0} .titel li{flex:1; border-top:1px solid #57524A; padding-top:8px; font-size:13px; font-weight:600; color:#CFC6B5}
 .titel button{appearance:none; font:inherit; font-weight:800; font-stretch:112%; font-size:18px; width:100%; border:0; border-radius:6px; padding:17px; background:var(--akzent); color:#fff; cursor:pointer} .titel button:active{opacity:.82} .titel a{display:block; width:max-content; margin:8px auto 0; padding:8px; font-size:13px; color:#B9B09F}
 @media (max-height:620px){ .titel ol{display:none} .titel p{margin-bottom:12px; font-size:15px} }
+/* Studio: oben der Schuh, unten immer nur eine Frage */
+.studio .kopfz{display:flex; align-items:center; justify-content:space-between; width:100%; max-width:520px; margin:0 auto; padding:calc(12px + env(safe-area-inset-top,0px)) 20px 0} .studio h2{margin:0; font-size:24px; font-weight:800}
+.studio #stZu{width:auto; background:none; color:var(--soft); font-size:15px; font-weight:600; font-stretch:100%; padding:12px 0 12px 12px}
+.studio #stBild{flex:1 1 0; min-height:0; display:flex} .studio #stBild svg{width:100%; height:100%; display:block}
+.studio #stTabs{display:flex; margin:-6px 0 14px; border-bottom:1px solid #57524A} .studio #stTabs button{flex:1; background:none; border-radius:0; padding:12px 0; font-size:14.5px; font-weight:600; font-stretch:100%; color:#B9B09F; margin-bottom:-1px; border-bottom:3px solid transparent} .studio #stTabs .an{color:#fff; font-weight:800; border-bottom-color:var(--akzent)}
+.studio #stFeld{height:148px; margin-bottom:14px} .studio .ti p{font-size:13px; font-weight:600; color:#CFC6B5; margin:0 0 7px; max-width:none} .studio .ti p.klein{font-weight:500; margin:10px 0 0; line-height:1.4}
+.studio .farben{display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin-bottom:12px} .studio .farben button{height:42px; padding:0; border-radius:4px; font-size:18px; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1px rgba(244,237,224,.28)} .studio .farben .an{outline:2px solid #fff; outline-offset:2px}
+.studio .wahl{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px} .studio .wahl button{height:62px; padding:6px; border-radius:6px; background:#35322D; display:flex; align-items:center; justify-content:center} .studio .wahl svg{width:100%; height:100%} .studio .wahl .an{box-shadow:inset 0 0 0 2px #fff; background:#4A463F}
+.studio input{appearance:none; width:100%; box-sizing:border-box; font:inherit; font-size:22px; font-weight:800; color:var(--ink); background:#FBF8F1; border:0; border-radius:6px; padding:13px 14px; -webkit-user-select:text; user-select:text} .studio input::placeholder{color:#B9B09F}
+@media (max-height:620px){ .studio .ti{padding-top:12px; padding-bottom:12px} .studio #stOk{padding:13px} .studio #stTabs{margin-bottom:10px} .studio #stFeld{margin-bottom:8px} }
+.opt[data-studio]{justify-content:flex-start; gap:14px} .opt[data-studio]>div{flex:1}

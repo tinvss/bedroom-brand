@@ -70,7 +70,7 @@ function beuteZurueck(n){ const b=n.beute; if(!b) return; n.beute=null;
 // Wohin eine Route liefert. Sand kann nur die Manufaktur brauchen, Leder und Gummi nur Sohle.
 const zielVon=src=> src.k==="sand" ? "uhren" : (src.k==="metall" ? (src.ziel||"sohle") : "sohle");
 const zielWerk=tr=>{ const src=S.sources[tr.src]; return src&&zielVon(src)==="uhren"&&S.uhr?uhrWerk():sohleWerk(); };
-const zielName=src=>zielVon(src)==="uhren"?TX.manufactory:"Sohle";
+const zielName=src=>zielVon(src)==="uhren"?TX.manufactory:markeName();
 const fleetUsed=()=>S.trucks.length+S.vans.length+((S.liefer2||[]).length);
 // Feste Bauplätze im Viertel: links der Laden, rechts die Boutique. Vorher lagen beide
 // auf demselben Punkt, sie standen übereinander und man musste die Mitte erraten.

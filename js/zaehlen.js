@@ -22,6 +22,7 @@ function zaehlStand(){ const m=[];
   if(!S.tutDone) for(let i=1;i<=Math.min(tutI,TUT.length);i++) m.push("tutorial-"+zNull(i));
   ZIELE.forEach((z,i)=>{ if(zStand().da[z.id]) m.push(`ziel-${zNull(i+1)}-${z.id}`); });
   if(S.k3){ m.push("kapitel3"); K3_ETAPPEN.forEach((e,i)=>{ if(k3Et().da[e.id]) m.push(`k3-${zNull(i+1)}-${e.id}`); }); if(trFinale()) m.push("k3-finale-gewonnen"); }
+  if(S.marke) m.push("marke-gestaltet");   // nur dass, nie der Name
   if(S.heute&&S.heute.fertig) m.push("heute-geschafft");
   return m; }
 const ZAEHL_MINUTEN=[1,3,5,10,20,40,60];

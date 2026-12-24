@@ -48,11 +48,11 @@ function k3FSieg(preis){ const F=k3F(), K=S.k3, turm=k3Geb("goldhorn"), G=K.g.go
 
 // Schlussbild: schwarz, der ganze Weg in vier Zeilen, dann die Bilanz. Ein Tipp überspringt.
 function k3FSchluss(){ paused=true; setPauseUI(); const el=document.createElement("div"); el.id="k3intro"; document.body.appendChild(el);
-  el.innerHTML=`${TX.k3_f_zeilen.map(z=>`<div class="z">${z}</div>`).join("")}<div class="z zahl" style="font-size:30px;line-height:1.25">${TX.k3_f_gross}</div><div class="weiter">${TX.k3_ue_tippen}</div>`;
+  el.innerHTML=`${TX.k3_f_zeilen.map(z=>`<div class="z">${z}</div>`).join("")}<div class="z zahl" style="font-size:30px;line-height:1.25">${eigeneMarke()?TX.x_ma_oben(markeName()):TX.k3_f_gross}</div><div class="weiter">${TX.k3_ue_tippen}</div>`;
   const zz=[...el.querySelectorAll(".z")], seit=[], male=szAufstieg(seit); let fertig=false; const uhren=[]; szene(el,male);
   const ende=()=>{ if(fertig) return; fertig=true; uhren.forEach(clearTimeout); el.classList.remove("an"); setTimeout(()=>el.remove(),900); k3FBilanz(true); };
   const plan=[[60,()=>el.classList.add("an")]].concat(zz.map((z,i)=>[900+i*1300,()=>{ z.classList.add("an"); seit[i]=performance.now()/1000; }]),
-    [[1900+zz.length*1300,()=>{ el.innerHTML=`<div class="z kap an">${TX.k3_f_ende}</div><div class="z ktitel an">Bedroom Brand</div><div class="weiter">${TX.k3_ue_tippen}</div>`; szene(el,male); }],[5200+zz.length*1300,ende]]);
+    [[1900+zz.length*1300,()=>{ el.innerHTML=`<div class="z kap an">${TX.k3_f_ende}</div><div class="z ktitel an">${eigeneMarke()?markeName():"Bedroom Brand"}</div><div class="weiter">${TX.k3_ue_tippen}</div>`; szene(el,male); }],[5200+zz.length*1300,ende]]);
   plan.forEach(([ms,fn])=>uhren.push(setTimeout(()=>{ if(!fertig) fn(); },ms)));
   el.onclick=ende; saveGame(); }
 function k3FBilanz(neu){ const B=k3F().bilanz||{}; paused=true; setPauseUI();
