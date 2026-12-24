@@ -23,7 +23,7 @@ const werkstattKaufbar=()=>!!(S.uhr&&RES2().tourbillon&&!werkstattDa()&&!(S.mw&&
 const werkstattGrund=()=>!S.uhr||!RES2().tourbillon?TX.only_with_the_tourbillon:werkstattDa()?TX.you_already_have_one:TX.your_masterpiece_is_built;
 // Der erste Mitarbeiter: Steht in Sohle noch eine Werkbank, näht er das Band umsonst. Sonst muss man ihn zurückholen.
 const mitarbeiterDa=()=>S.floors.some(F=>F.slots.some(m=>m&&m.t==="bench"));
-const mitarbeiterPreis=()=>festPreis("mitarbeiter",()=>Math.max(4000,Math.round(umsatzProMin()*8/100)*100));
+const mitarbeiterPreis=()=>festPreis("mitarbeiter",()=>Math.max(4000,Math.round(umsatzProMin()*4/100)*100));
 // Sein alter Platz in Sohle. Ist dort noch was frei, zeigt die Werkstatt hin statt zu erklären.
 function freierPlatz(W){ for(let f=0;f<W.floors.length;f++){ const i=W.floors[f].slots.findIndex(x=>!x); if(i>=0) return [f,i]; } return null; }
 const platzInSohle=()=>freierPlatz(sohleWerk());

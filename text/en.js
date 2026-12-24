@@ -1102,6 +1102,14 @@ const TX={
  x_app_s: "Opens like an app and works offline too.",
  x_app_apple: "In Safari, tap <b>Share</b> at the bottom, then <b>Add to Home Screen</b>.",
  x_app_stand: "On iPhone the app keeps its own save. Your game here in the browser stays as it is.",
+ x_sammler: [
+  ["Ms. Voss, collector", "There is still a gap in her cabinet."],
+  ["Captain Brandt", "Retiring, and the crew is chipping in."],
+  ["The opera house", "Gifts for opening night."],
+  ["Lindner the notary", "Never late and wants to keep it that way."],
+  ["The wedding party", "One for every witness."],
+  ["Falk Auctions", "The catalogue goes to print tomorrow."],
+ ],
  x_kunden: [
   ["The school team", "Big game on Saturday."],
   ["Mira the rapper", "Shooting her video today."],
@@ -1221,6 +1229,7 @@ const TX={
  x_tab_uhren: "Watches",
  x_tab_rivalen: "Rivals",
  x_tab_aktionen: "Actions",
+ x_uhren_s: "What a watch earns right now. Sell a lot of the same model and its price drops.",
  x_schuhe_s: "What a pair earns right now. Sell a lot of the same model and its price drops.",
  x_rivalen_s: "Who owns the city. Tap someone to see their buildings.",
  x_etage_neu: (n,p)=>`+ Floor ${n} · ${p}`,

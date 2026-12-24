@@ -8,7 +8,17 @@ const RUF_STUFEN=[2,5,9,14,20], RUF_PLUS=0.02;                     // so viele e
 const rufSterne=()=>RUF_STUFEN.filter(n=>((S&&S.ruf)||0)>=n).length;
 const rufFaktor=()=>1+RUF_PLUS*rufSterne();
 const aufOffen=()=>!!S&&!S.k3&&S.factory&&S.tutDone&&S.sold>=AUF_AB;
-function auftragNeu(){ const mm=Object.keys(MODELS).filter(m=>S.open[m]), m=mm[Math.floor(Math.random()*mm.length)];
+// In Kapitel 2 wollen Sammler Uhren. Schuhaufträge brachten da nur noch Kleingeld, während man auf die Werkstatt sparte.
+const AUF_UHR_AB=2, AUF_UHR_ANTEIL=0.7, AUF_UHR_BONUS=1.6;         // ab so vielen verkauften Uhren; so oft fragt ein Sammler; Bonus je Uhr, Anteil am Neupreis
+const aufUhren=()=>!!S.uhr&&uhrenVerkauft()>=AUF_UHR_AB&&!S.meisterFertig;
+const uhrenVerkauft=()=>S.uhr?(S.uhr.boutique.verkauft||0)+(S.uhr.boutiquen||[]).reduce((a,B)=>a+(B.verkauft||0),0):0;
+const aufModell=A=>(A.uhr?UHREN:MODELS)[A.m], aufKunde=A=>{ const K=A.uhr?TX.x_sammler:TX.x_kunden; return K[A.kunde%K.length]; };
+const aufBild=(A,w)=>A.uhr?uhrSvg(A.m,w):shoeIcon(A.m,w);
+function auftragUhr(){ const mm=Object.keys(UHREN).filter(m=>S.uhr.open[m]&&uhrWerk().floors.some(F=>F.slots.some(x=>x&&x.t==="endm"&&x.model===m))), m=mm[Math.floor(Math.random()*mm.length)]; if(!m) return null;
+  const n=Math.max(2,Math.min(12,Math.round(perMin("uhr_gebaut")*2)));
+  return {phase:"angebot", uhr:true, m, n, got:0, zeit:150, ende:S.t+AUF_ANGEBOT, kunde:Math.floor(Math.random()*TX.x_sammler.length), bonus:Math.round(n*UHREN[m].p0*AUF_UHR_BONUS/100)*100}; }
+function auftragNeu(){ const U=aufUhren()&&Math.random()<AUF_UHR_ANTEIL?auftragUhr():null; if(U) return U;
+  const mm=Object.keys(MODELS).filter(m=>S.open[m]), m=mm[Math.floor(Math.random()*mm.length)];
   const rate=perMin("sold_"+m)+perMin("auf_"+m), neu=rate<3, zeit=neu?180:90;
   // So viel, wie der Turm in der Zeit gerade eben schafft
   const n=neu?6:Math.max(5,Math.min(80,Math.round(rate*zeit/60*0.9)));
@@ -20,10 +30,12 @@ function auftragStep(){ if(!aufOffen()) return; const A=S.auftrag;
   if(!A){ if(S.aufT===undefined) S.aufT=S.t+5; if(S.t>=S.aufT) S.auftrag=auftragNeu(); return; }
   if(A.phase==="laeuft"){
     // Unversiegelte zuerst: Ein Siegel bringt im Laden mehr, dem Kunden ist es egal
-    while(A.got<A.n){ const k=S.fin[A.m]>0?A.m:(S.fin[A.m+"_s"]||0)>0?A.m+"_s":null; if(!k) break;
+    while(A.uhr&&A.got<A.n){ const F=S.uhr.fin, k=F[A.m]>0?A.m:(F[A.m+"_s"]||0)>0?A.m+"_s":null; if(!k) break;
+      const p=UHREN[A.m].p0; F[k]--; A.got++; S.uhr.boutique.verkauft++; S.money+=p; S.earned+=p; stat("uhr_verkauft"); stat("umsatz",p); }
+    while(!A.uhr&&A.got<A.n){ const k=S.fin[A.m]>0?A.m:(S.fin[A.m+"_s"]||0)>0?A.m+"_s":null; if(!k) break;
       const p=Math.round(MODELS[A.m].p0*AUF_STUECK); S.fin[k]--; A.got++; S.sold++; S.money+=p; S.earned+=p; stat("sold"); stat("auf_"+A.m); stat("umsatz",p); }
     if(A.got>=A.n){ const alt=rufSterne(); S.money+=A.bonus; S.earned+=A.bonus; stat("umsatz",A.bonus); S.ruf=(S.ruf||0)+1;
-      pop(HQ,"+"+zahl(A.bonus),"#1F7A55"); meldung(rufSterne()>alt?TX.x_auf_stern(rufSterne()):TX.x_auf_fertig(zahl(A.bonus)),TX.x_auf_titel); aufEnde(); return; } }
+      pop(A.uhr?S.uhr.ort:HQ,"+"+zahl(A.bonus),"#1F7A55"); meldung(rufSterne()>alt?TX.x_auf_stern(rufSterne()):TX.x_auf_fertig(zahl(A.bonus)),TX.x_auf_titel); aufEnde(); return; } }
   if(S.t>=A.ende){ if(A.phase==="laeuft") meldung(TX.x_auf_zuspaet(A.got,A.n),TX.x_auf_titel,true); aufEnde(); } }
 
 // Der Kunde wartet als runder Knopf am Rand: Schuh, Menge und ein Ring für die Zeit. Alles Weitere steht im Fenster.
@@ -34,13 +46,13 @@ function rufZeile(){ const r=rufSterne(), n=(S.ruf||0); return `<div class="ruf"
 function auftragKarte(){ const el=$("auftrag"), A=aufOffen()?S.auftrag:null, offen=document.querySelector("#sheet [data-auftrag]");
   if(!A){ setzeWennNeu(el,""); if(offen){ $("sheet").innerHTML=""; reopen=null; } return; }
   const an=A.phase==="laeuft";
-  setzeWennNeu(el,`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#FFFDF8"/><circle class="uhr" cx="32" cy="32" r="28" pathLength="100"/></svg>${shoeIcon(A.m,34)}<b>${an?A.got+"/"+A.n:A.n}</b>`);
+  setzeWennNeu(el,`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#FFFDF8"/><circle class="uhr" cx="32" cy="32" r="28" pathLength="100"/></svg>${aufBild(A,A.uhr?30:34)}<b>${an?A.got+"/"+A.n:A.n}</b>`);
   el.classList.toggle("an",an); el.classList.toggle("knapp",an&&A.ende-S.t<=15);
   el.querySelector(".uhr").style.strokeDasharray=Math.max(0,(A.ende-S.t)/(an?A.zeit:AUF_ANGEBOT)*100)+" 100";
   if(offen){ if(offen.dataset.auftrag!==A.phase) auftragSheet(); else { document.querySelector("#sheet .auz").textContent=aufZeit(A); const b=document.querySelector("#sheet .aub i"); if(b) b.style.width=A.got/A.n*100+"%"; } }
-  if(!an&&aufGesehen!==A){ aufGesehen=A; meldung(TX.x_kunden[A.kunde%TX.x_kunden.length][0],TX.x_auf_neu,false,auftragSheet); KLANG.paar(); } }
-function auftragSheet(){ const A=S.auftrag; if(!A) return; reopen=null; const M=MODELS[A.m], [wer,satz]=TX.x_kunden[A.kunde%TX.x_kunden.length], an=A.phase==="laeuft";
-  openSheet(`<div class="auk" data-auftrag="${A.phase}">${shoeIcon(A.m,64)}<div><h3>${wer}</h3><p>${satz}</p></div><em class="auz">${aufZeit(A)}</em></div>
+  if(!an&&aufGesehen!==A){ aufGesehen=A; meldung(aufKunde(A)[0],TX.x_auf_neu,false,auftragSheet,aufBild(A,28),()=>S.auftrag===A&&A.phase==="angebot"); KLANG.paar(); } }
+function auftragSheet(){ const A=S.auftrag; if(!A) return; reopen=null; const M=aufModell(A), [wer,satz]=aufKunde(A), an=A.phase==="laeuft";
+  openSheet(`<div class="auk" data-auftrag="${A.phase}">${aufBild(A,64)}<div><h3>${wer}</h3><p>${satz}</p></div><em class="auz">${aufZeit(A)}</em></div>
     <p>${an?`<b>${A.got} ${TX.x_auf_von} ${A.n} ${M.n}</b> · ${TX.x_auf_bonus(zahl(A.bonus))}`:TX.x_auf_will(A.n,M.n,A.zeit,zahl(A.bonus))}</p>
     ${an?`<div class="aub"><i style="width:${A.got/A.n*100}%"></i></div>`:`<div class="opt haupt" data-auf="1"><div><b>${TX.x_auf_ja}</b></div><em>›</em></div>`}${rufZeile()}`,()=>{
     const b=document.querySelector("[data-auf]"); if(b) b.onclick=()=>{ auftragNehmen(); KLANG.gebaut(); brumm(15); $("sheet").innerHTML=""; auftragKarte(); }; }); }

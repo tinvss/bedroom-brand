@@ -413,6 +413,11 @@ body.k3 #money{padding-left:27px} body.k3 #pairs{padding-left:0} body:not(.ohnea
 #k3karte{margin:0; border-radius:0}
 @media (max-width:350px){ body.k3 .top{gap:9px} body.k3 #pairs u{display:none} }
 @media (min-width:521px){ html,body{background:#DDD3C0} }
+/* Einnahmen steigen neben dem Geld auf, nicht über dem Ziel. In der Stadt und in Nova Harbor zeigt sie schon die Karte. */
+#plus{position:static; order:0; width:max-content; white-space:nowrap; background:none; color:var(--money); padding:0; font-size:14px; margin-left:-1px} .kn{order:1} body.instadt #plus,body.k3 #plus,.top.lang #plus{display:none}
+/* Eine Meldung verdeckt nie ein offenes Fenster */
+body:has(#sheet:not(:empty)) #trophae,body:has(#overlay:not(:empty)) #trophae{opacity:0; pointer-events:none!important}
+#auftrag svg:not(:first-child){left:50%; top:32px; transform:translate(-50%,-50%)}
 /* Titelbild: ein Paar auf seinem Karton, mehr braucht es nicht */
 .titel{position:fixed; inset:0; z-index:40; background:#EDE4D2; display:flex; flex-direction:column; color:var(--ink)}
 .titel h1{margin:0 auto; width:100%; max-width:520px; padding:calc(clamp(16px,5vh,44px) + env(safe-area-inset-top,0px)) 20px 0; font-size:min(13.3vw,70px,10.5vh); line-height:.86; font-weight:850; font-stretch:125%; letter-spacing:-.045em; text-transform:uppercase}
