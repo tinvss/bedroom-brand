@@ -60,7 +60,7 @@ function trSheet(){ reopen=null; let h=`<h3 data-still="1">${TX.x_tr_titel} ${tr
 const HART={dieb:1.5, takt:0.78, preis:0.85, rivale:0.75, paket:1.25};
 const hart=k=>S&&S.hart?HART[k]:1;
 // Neu laden statt aufräumen: So bleibt nichts aus Kapitel 3 stehen, keine Kamera, keine Karte, keine laufende Fahrt
-function neuesSpiel(schwer){ loescheStand(); newGame(); if(schwer) S.hart=true;
+function neuesSpiel(schwer){ const M=S.marke; loescheStand(); newGame(); if(M) S.marke=M; if(schwer) S.hart=true;
   if(trHat.finale){ S.tutDone=true; tutOn=false; tutI=TUT.length; } else { tutOn=true; tutI=0; }   // wer schon durch war, braucht das Tutorial nicht
   tutQ=[]; saveGame(); location.reload(); }
 function neuSheet(){ reopen=null; const frei=!!trHat.finale;
@@ -72,7 +72,8 @@ function neuSheet(){ reopen=null; const frei=!!trHat.finale;
       b.dataset.sicher="1"; b.style.borderColor="var(--bad)"; b.querySelector("b").textContent=TX.x_neu_sicher; b.querySelector("span").textContent=TX.x_neu_sicher_s; })); }
 // Leiste, solange man selbst pausiert hat. In Kapitel 3 der einzige Weg zu Trophäen und neuem Spiel.
 function pausenLeiste(an){ const el=$("pausenleiste"); el.classList.toggle("an",an); if(!an) return;
-  el.innerHTML=`${S.hart?`<div><i>${TX.x_neu_hart}</i></div>`:""}<button data-pl="t">${TR_POKAL(true)}<span>${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</span></button>${heuteAn()?`<button data-pl="h"><span>${TX.x_tag_titel}</span></button>`:""}<button data-pl="g"><span>${TX.x_geht_titel}</span></button><button data-pl="n"><span>${TX.x_neu_titel}</span></button>${zaehlOrt&&ZAEHL_KONTO?`<button data-pl="z"><span>${TX.x_zl_titel}</span></button>`:""}`;
+  el.innerHTML=`${S.hart?`<div><i>${TX.x_neu_hart}</i></div>`:""}<button data-pl="t">${TR_POKAL(true)}<span>${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</span></button>${heuteAn()?`<button data-pl="h"><span>${TX.x_tag_titel}</span></button>`:""}${S.factory?`<button data-pl="m">${schuhSvg("runner",30)}<span>${TX.x_ma_titel}</span></button>`:""}<button data-pl="g"><span>${TX.x_geht_titel}</span></button><button data-pl="n"><span>${TX.x_neu_titel}</span></button>${zaehlOrt&&ZAEHL_KONTO?`<button data-pl="z"><span>${TX.x_zl_titel}</span></button>`:""}`;
   const zb=el.querySelector('[data-pl="z"]'); if(zb) zb.onclick=zaehlSheet;
+  const mb=el.querySelector('[data-pl="m"]'); if(mb) mb.onclick=studioAuf;
   el.querySelector('[data-pl="t"]').onclick=trSheet; const hb=el.querySelector('[data-pl="h"]'); if(hb) hb.onclick=heuteSheet; el.querySelector('[data-pl="n"]').onclick=neuSheet;
   const g=el.querySelector('[data-pl="g"]'); if(S.k3) g.remove(); else g.onclick=gehtsSheet; }

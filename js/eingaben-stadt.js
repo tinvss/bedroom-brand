@@ -14,7 +14,7 @@ function cityTap(x,y){
   if(src){ const has=src.trucks>0, full=fleetUsed()>=S.fleet, c=has?90:routeCost(src), ok=!full&&S.money>=c;
     const fc=fleetCost(), fok=S.money>=fc;
     const zielZeile = S.uhr ? (src.k==="metall"
-      ? `${TX.delivers_to}${[["sohle","Sohle"],["uhren",TX.manufactory]].map(([id,n])=>`<button data-zl="${id}" style="flex:1;appearance:none;font:inherit;font-weight:800;font-size:13px;padding:9px 0;border-radius:9px;border:1px solid var(--line);cursor:pointer;background:${zielVon(src)===id?"var(--ink)":"var(--card)"};color:${zielVon(src)===id?"var(--card)":"var(--soft)"}">${n}</button>`).join("")}</div>`
+      ? `${TX.delivers_to}${[["sohle",markeName()],["uhren",TX.manufactory]].map(([id,n])=>`<button data-zl="${id}" style="flex:1;appearance:none;font:inherit;font-weight:800;font-size:13px;padding:9px 0;border-radius:9px;border:1px solid var(--line);cursor:pointer;background:${zielVon(src)===id?"var(--ink)":"var(--card)"};color:${zielVon(src)===id?"var(--card)":"var(--soft)"}">${n}</button>`).join("")}</div>`
       : `${TX.delivers_to_2}${zielName(src)}</b>. ${src.k==="sand"?TX.only_the_manufactory_needs:TX.only_sohle_needs_leather}</p>`) : "";
     openSheet(`<h3>${src.n||RAW[src.k].n}</h3>${zielZeile}<p>${has?src.trucks+TX.trucks_run_here:TX.no_route_yet}${TX.your_fleet}${S.trucks.length}${TX.of_2}${S.fleet}${TX.every_truck_costs_you}${ok?"":"off"}" ${ok?'data-go="weg"':""}><div><b>${has?TX.one_more_truck:TX.build_route_2}</b><span>${full?TX.fleet_is_full:TX.delivers_into_your_storage}</span></div><em>${c}</em></div>
       <div class="opt ${fok?"":"off"}" ${fok?'data-fl="1"':""}${TX.make_fleet_bigger_room}${fc}</em></div>`,

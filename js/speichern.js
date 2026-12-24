@@ -36,7 +36,7 @@ function saveGame(){ try{ if(!S) return;
   schreibeStand(JSON.stringify({v:1, S:data, tut:{on:tutOn,i:tutI}, at:Date.now()}));
 }catch(e){} }
 function loadGame(){ try{ const raw=lieseStand(); if(!raw) return false; const o=JSON.parse(raw); if(!o||!o.S) return false;
-  S=o.S; S.fakes=S.fakes.map(f=>Object.assign(f,{d:S.districts[f.d]})).filter(f=>f.d);
+  S=o.S; if(S.marke) S.marke=markeGueltig(S.marke); zeigeMarke(S.marke); S.fakes=S.fakes.map(f=>Object.assign(f,{d:S.districts[f.d]})).filter(f=>f.d);
   S.vans.forEach(v=>{ S.ammo+=v.cargo||0; v.state="home"; v.cargo=0; v.stops=[]; });
   if(S.exited&&S.exitMoney&&!S.exitBezahlt){ S.money+=S.exitMoney; S.exitBezahlt=true; }   // Auszahlung wurde früher vergessen
   S.sources.forEach(s=>{ s.left=s.max; s.gone=false; });   // Quellen gehen nicht mehr aus

@@ -45,16 +45,17 @@ const SCHUHE={
 // Umriss für Logo und Leuchtschrift: Schaft und Sohle in einem Zug
 const SCHUH_UMRISS="M24 118C19 100 20 82 27 68C31 60 28 54 31 47C35 39 45 40 50 48C59 62 76 69 97 60C100 46 108 38 121 36C127 35 130 38 131 43L137 58C146 76 156 88 170 92C200 98 226 102 233 122C236 138 219 148 196 148L34 148C17 148 13 134 18 120Z";
 const SCHUH_FARBE={runner:"#E0472B",court:"#2A55B5",hightop:"#1F6B4F"};
-const schuhTon=(k,f)=>({f, d:mischSchwarz(f,.76), h:k==="runner"?"#F7EFDF":"#F4EDE0", w:"#FBF8F1", s:"#D9D1C1", k:"#23211E"});
+const schuhTon=(k,f)=>k==="runner"&&f===SCHUH_FARBE.runner&&markeTon?markeTon:({f, d:mischSchwarz(f,.76), h:k==="runner"?"#F7EFDF":"#F4EDE0", w:"#FBF8F1", s:"#D9D1C1", k:"#23211E"});
 function mischSchwarz(h,q){ const n=parseInt(h.slice(1),16); return "#"+[16,8,0].map(s=>Math.round(((n>>s)&255)*q).toString(16).padStart(2,"0")).join(""); }
 // Der Schuh als SVG-Gruppe. fein zeichnet Nähte und Löcher mit, T ersetzt die Farben (z. B. ein noch leerer Schuh)
 function schuhG(k,farbe,fein,T){ T=T||schuhTon(k,farbe||SCHUH_FARBE[k]); const strich=(d,f,b,x)=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${b}" stroke-linecap="round" ${x||""}/>`;
-  return SCHUHE[k].map(([d,t])=>t==="L"||t==="D"?strich(d,t==="L"?T.l||"#FBF8F1":T.f,fein?5:7):t==="N"?(fein?strich(d,"rgba(35,33,30,.35)",1.6,'stroke-dasharray="5 4"'):""):t==="P"?(fein?strich(d,"rgba(35,33,30,.4)",3.4):""):`<path d="${d}" fill="${T[t]}"/>`).join(""); }
+  return SCHUHE[k].map(([d,t,o])=>t==="T"?`<text x="109" y="${o[2]}" text-anchor="middle" font-size="44" font-weight="800" fill="${T.h}">${d}</text>`:t==="L"||t==="D"?strich(d,t==="L"?T.l||"#FBF8F1":T.f,fein?5:7):t==="N"?(fein?strich(d,"rgba(35,33,30,.35)",1.6,'stroke-dasharray="5 4"'):""):t==="P"?(fein?strich(d,"rgba(35,33,30,.4)",3.4):""):`<path d="${d}" fill="${T[t]}"${o?` transform="translate(${o[1]} ${o[2]}) scale(${o[0]})"`:""}/>`).join(""); }
 const schuhSvg=(k,w,farbe,stil)=>`<svg width="${w}" height="${Math.round(w*(k==="hightop"?.655:.517))}" viewBox="8 ${k==="hightop"?1:33} 232 ${k==="hightop"?152:120}" style="flex:none;${stil||""}">${schuhG(k,farbe,w>=60)}</svg>`;
 // Auf der Zeichenfläche: Mitte bei x/y, sc=1 ist 24 breit wie eine Ware auf dem Band
-const SCHUH_WEG=typeof Path2D==="undefined"?{}:Object.fromEntries(Object.entries(SCHUHE).map(([k,L])=>[k,L.map(([d,t])=>[new Path2D(d),t])]));
+const schuhWege=L=>L.map(([d,t,o])=>{ if(t==="T") return [d,t,o]; let p=new Path2D(d); if(o){ const q=new Path2D(); q.addPath(p,{a:o[0],d:o[0],e:o[1],f:o[2]}); p=q; } return [p,t]; });
+const SCHUH_WEG=typeof Path2D==="undefined"?{}:Object.fromEntries(Object.entries(SCHUHE).map(([k,L])=>[k,schuhWege(L)]));
 function cSchuh(c,k,x,y,sc,farbe,gross,nur){ const T=schuhTon(k,farbe||SCHUH_FARBE[k]), s=sc*.108; c.save(); c.translate(x,y+7*sc); c.scale(s,s); c.translate(-125,-150); c.lineCap="round";
-  for(const [p,t] of SCHUH_WEG[k]){ if(nur&&!nur.includes(t)) continue; if(t==="L"||t==="D"){ c.strokeStyle=t==="L"?"#FBF8F1":T.f; c.lineWidth=gross?5:8; c.stroke(p); } else if(t==="N"||t==="P"){ if(gross){ c.strokeStyle="rgba(35,33,30,.35)"; c.lineWidth=t==="N"?1.6:3.4; c.setLineDash(t==="N"?[5,4]:[]); c.stroke(p); c.setLineDash([]); } } else { c.fillStyle=T[t]; c.fill(p); } } c.restore(); }
+  for(const [p,t,o] of SCHUH_WEG[k]){ if(nur&&!nur.includes(t)) continue; if(t==="T"){ c.fillStyle=T.h; c.font=`800 44px ${SCHRIFT}`; c.textAlign="center"; c.fillText(p,109,o[2]); } else if(t==="L"||t==="D"){ c.strokeStyle=t==="L"?T.l||"#FBF8F1":T.f; c.lineWidth=gross?5:8; c.stroke(p); } else if(t==="N"||t==="P"){ if(gross){ c.strokeStyle="rgba(35,33,30,.35)"; c.lineWidth=t==="N"?1.6:3.4; c.setLineDash(t==="N"?[5,4]:[]); c.stroke(p); c.setLineDash([]); } } else { c.fillStyle=T[t]; c.fill(p); } } c.restore(); }
 // Nur der Umriss, einfarbig, für Logo, Branchenzeichen und Leuchtreklame. r ist die halbe Breite.
 const UMRISS_WEG=typeof Path2D==="undefined"?null:new Path2D(SCHUH_UMRISS);
 function cUmriss(c,x,y,r,strich){ const s=r/110; c.save(); c.translate(x,y); c.scale(s,s); c.translate(-124,-94); if(strich){ c.lineWidth=strich/s; c.lineJoin="round"; c.stroke(UMRISS_WEG); } else c.fill(UMRISS_WEG); c.restore(); }

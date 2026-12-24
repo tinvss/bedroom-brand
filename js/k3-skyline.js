@@ -130,7 +130,7 @@ function k3Bild(b){ const key=K3S.toFixed(4)+"|"+K3DPR; if(k3BildKey!==key){ k3B
 function k3Logo(c,o,cx,cy,r){ const R=o==="du"?K3_DU:K3_RIVALEN[o]; if(!R) return;
   c.fillStyle=R.farbe; c.beginPath(); c.arc(cx,cy,r,0,7); c.fill(); c.strokeStyle="rgba(255,255,255,.75)"; c.lineWidth=r*0.1; c.stroke();
   c.fillStyle=R.schrift; c.strokeStyle=R.schrift;
-  if(o==="du"){ c.fillStyle="#fff"; cUmriss(c,cx,cy,r*.72); }
+  if(o==="du"){ if(eigeneMarke()) cLogo(c,cx,cy,r*.56,"#fff"); else { c.fillStyle="#fff"; cUmriss(c,cx,cy,r*.72); } }
   else if(o==="goldhorn"){ c.font=`800 ${r*1.25}px Georgia, serif`; c.textAlign="center"; c.textBaseline="middle"; c.fillText("G",cx,cy+r*0.06); c.textBaseline="alphabetic"; }
   else if(o==="blink"){ c.beginPath(); c.moveTo(cx+r*0.15,cy-r*0.7); c.lineTo(cx-r*0.4,cy+r*0.08); c.lineTo(cx-r*0.02,cy+r*0.08); c.lineTo(cx-r*0.15,cy+r*0.7); c.lineTo(cx+r*0.4,cy-r*0.1); c.lineTo(cx+r*0.02,cy-r*0.1); c.closePath(); c.fill(); }
   else if(o==="bloom"){ c.fillStyle="#fff"; for(let i=0;i<5;i++){ const a=i*Math.PI*0.4-Math.PI/2; c.beginPath(); c.arc(cx+Math.cos(a)*r*0.38,cy+Math.sin(a)*r*0.38,r*0.28,0,7); c.fill(); }
@@ -138,7 +138,7 @@ function k3Logo(c,o,cx,cy,r){ const R=o==="du"?K3_DU:K3_RIVALEN[o]; if(!R) retur
   else if(o==="hammer"){ c.save(); c.translate(cx,cy); c.rotate(-0.6); c.fillStyle="#fff"; c.fillRect(-r*0.09,-r*0.25,r*0.18,r*0.85); c.fillRect(-r*0.45,-r*0.55,r*0.9,r*0.32); c.restore(); }
 }
 function k3LogoSvg(o,px){ const R=o==="du"?K3_DU:K3_RIVALEN[o]; if(!R) return ""; const s=R.schrift; let g="";
-  if(o==="du") g=`<g color="#fff">${umrissSvg(13.5)}</g>`;
+  if(o==="du") g=eigeneMarke()?logoG(10.5,"#fff"):`<g color="#fff">${umrissSvg(13.5)}</g>`;
   else if(o==="goldhorn") g=`<text x="0" y="8" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="23" fill="${s}">G</text>`;
   else if(o==="blink") g=`<path fill="${s}" d="M3-13-7 1.5h6.6L-3 13 7-2h-6.6z"/>`;
   else if(o==="bloom") g=[0,1,2,3,4].map(i=>{ const a=i*Math.PI*0.4-Math.PI/2; return `<circle cx="${(Math.cos(a)*7).toFixed(1)}" cy="${(Math.sin(a)*7).toFixed(1)}" r="5" fill="#fff"/>`; }).join("")+`<circle r="4" fill="#E9B03A"/>`;
