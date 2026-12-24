@@ -33,7 +33,7 @@ const TROPHAEEN=[
  {id:"alles",     kap:3, ok:()=>trFinale()&&k3Meine().length===K3_GEB.length},
  {id:"hart",      kap:3, ok:()=>trFinale()&&!!S.hart}];
 const trZahl=()=>TROPHAEEN.filter(t=>trHat[t.id]).length;
-const TR_POKAL=an=>`<svg width="26" height="26" viewBox="0 0 26 26" style="flex:none"><path d="M7 3h12v7a6 6 0 0 1-12 0z" fill="${an?"#F2B441":"#D5CCBC"}"/><path d="M7 5H3v2a4 4 0 0 0 4 4M19 5h4v2a4 4 0 0 1-4 4" fill="none" stroke="${an?"#F2B441":"#D5CCBC"}" stroke-width="2"/><path d="M12 15h2v4h-2zM8 20h10v3H8z" fill="${an?"#8A5A35":"#ABA394"}"/></svg>`;
+const TR_POKAL=an=>`<svg width="26" height="26" viewBox="0 0 26 26" style="flex:none"><path d="M7 3h12v7a6 6 0 0 1-12 0z" fill="${an?"#E9B03A":"#D5CCBC"}"/><path d="M7 5H3v2a4 4 0 0 0 4 4M19 5h4v2a4 4 0 0 1-4 4" fill="none" stroke="${an?"#E9B03A":"#D5CCBC"}" stroke-width="2"/><path d="M12 15h2v4h-2zM8 20h10v3H8z" fill="${an?"#8A5A35":"#ABA394"}"/></svg>`;
 let trT=0, trWarten=[], trZeigtBis=0;
 function trPruefe(){ if(!S) return; const neu=TROPHAEEN.filter(t=>!trHat[t.id]&&t.ok()); if(!neu.length) return;
   neu.forEach(t=>trHat[t.id]=Date.now()); try{ localStorage.setItem(TR_KEY,JSON.stringify(trHat)); }catch(e){}

@@ -27,9 +27,9 @@ function zPruefe(){ const E=zStand(); for(const z of ZIELE) if(!E.da[z.id]&&z.ok
 function zHolen(){ const E=zStand(), z=zDran(); if(!z||!E.da[z.id]) return false; E.geholt[z.id]=true; S.money+=z.lohn; S.earned+=z.lohn; return true; }
 function zieleZeigen(){ zPruefe(); const el=$("ziel"), z=zDran(); let h="";
   if(z){ const da=!!zStand().da[z.id], st=!da&&z.st?z.st():null;
-    h=`<button class="${da?"da":""}"><i>${da?"✓":"★"}</i><span><b>${TX.x_z[z.id][0]}</b></span><em>${da?`<q>${TX.k3_et_holen} </q>+${zahl(z.lohn)}`:st?`${zahl(st[0])}/${zahl(st[1])}`:"›"}</em>${st?`<s style="width:${Math.min(100,st[0]/st[1]*100)}%"></s>`:""}</button>`; }
+    h=`<button class="${da?"da":""}"><i>${da?ZEICHEN.haken:ZEICHEN.ziel}</i><span><b>${TX.x_z[z.id][0]}</b></span><em>${da?`<q>${TX.k3_et_holen} </q>+${zahl(z.lohn)}`:st?`${zahl(st[0])}/${zahl(st[1])}`:"›"}</em>${st?`<s style="width:${Math.min(100,st[0]/st[1]*100)}%"></s>`:""}</button>`; }
   // Sind alle Ziele geschafft, stehen hier die Aufgaben von heute
-  else if(heuteAn()&&!S.k3){ const n=S.heute.a.filter(a=>a.da).length; h=`<button data-tag="1"><i>${S.heute.fertig?"✓":"★"}</i><span><b>${TX.x_tag_titel}</b></span><em>${n}/${S.heute.a.length}</em></button>`; }
+  else if(heuteAn()&&!S.k3){ const n=S.heute.a.filter(a=>a.da).length; h=`<button data-tag="1"><i>${S.heute.fertig?ZEICHEN.haken:ZEICHEN.ziel}</i><span><b>${TX.x_tag_titel}</b></span><em>${n}/${S.heute.a.length}</em></button>`; }
   if(el.dataset.h===h) return; el.dataset.h=h; el.innerHTML=h;
   const b=el.querySelector("button"); if(b) b.onclick=()=>{ if(b.dataset.tag) heuteSheet(); else if(b.classList.contains("da")){ if(zHolen()){ KLANG.feier(); brumm([20,40,20]); hud(); } } else zielSheet(); }; }
 // Ein Ziel: was, warum, und ein Knopf, der hinführt
@@ -47,33 +47,22 @@ function zielZeig(z){ $("sheet").innerHTML=""; reopen=null; if(paused&&!$("overl
   tutQ=[Object.assign({id:"z"+Math.round(S.t*10), info:true, t:TX.x_z[z.id][1]},ziel)]; }
 // Der Kreislauf des Spiels auf einen Blick, jederzeit über Pause oder das Ziel zu finden
 const GEHTS_BILD={
- nadel:`<circle cx="0" cy="0" r="15" fill="#E4572E"/><path d="M-7 7L6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="6.5" cy="-6.5" r="2.4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M-7 7c-3-5 3-6 1-10" fill="none" stroke="#FFD9A0" stroke-width="1.6"/>`,
- wagen:`<circle cx="0" cy="0" r="15" fill="#2E6FE4"/><path d="M-9-5H2V4H-9zM2-2h4l3 3v3H2z" fill="#fff"/><circle cx="-5" cy="5.5" r="2.2" fill="#1B1A17"/><circle cx="5" cy="5.5" r="2.2" fill="#1B1A17"/>`,
- laden:`<circle cx="0" cy="0" r="15" fill="#1F9E6E"/><path d="M-8-1H8V8H-8z" fill="#fff"/><path d="M-9-7H9l1 6H-10z" fill="#F2B441"/><path d="M-2 2h4v6h-4z" fill="#1F7A55"/>`,
- turm:`<circle cx="0" cy="0" r="15" fill="#7B5BC0"/><path d="M-6-4H6V9H-6z" fill="#fff"/><path d="M-8-4L0-10 8-4z" fill="#F2B441"/><path d="M-3-1h2v3h-2zM1-1h2v3H1zM-3 4h2v3h-2zM1 4h2v3H1z" fill="#7B5BC0"/>`,
+ nadel:`<circle cx="0" cy="0" r="15" fill="#E0472B"/><path d="M-7 7L6-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="6.5" cy="-6.5" r="2.4" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M-7 7c-3-5 3-6 1-10" fill="none" stroke="#FFD9A0" stroke-width="1.6"/>`,
+ wagen:`<circle cx="0" cy="0" r="15" fill="#2A55B5"/><path d="M-9-5H2V4H-9zM2-2h4l3 3v3H2z" fill="#fff"/><circle cx="-5" cy="5.5" r="2.2" fill="#1E1D1B"/><circle cx="5" cy="5.5" r="2.2" fill="#1E1D1B"/>`,
+ laden:`<circle cx="0" cy="0" r="15" fill="#1F6B4F"/><path d="M-8-1H8V8H-8z" fill="#fff"/><path d="M-9-7H9l1 6H-10z" fill="#E9B03A"/><path d="M-2 2h4v6h-4z" fill="#1F7A55"/>`,
+ turm:`<circle cx="0" cy="0" r="15" fill="#1E7F86"/><path d="M-6-4H6V9H-6z" fill="#fff"/><path d="M-8-4L0-10 8-4z" fill="#E9B03A"/><path d="M-3-1h2v3h-2zM1-1h2v3H1zM-3 4h2v3h-2zM1 4h2v3H1z" fill="#1E7F86"/>`,
  schild:`<circle cx="0" cy="0" r="15" fill="#B8432F"/><path d="M0-9l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10v-5z" fill="#fff"/><path d="M-3 0l2.4 2.4L3.6-2" fill="none" stroke="#B8432F" stroke-width="2"/>`};
 const gBild=(k,w)=>`<svg viewBox="-16 -16 32 32" width="${w||38}" height="${w||38}" style="flex:none">${GEHTS_BILD[k]}</svg>`;
 function gehtsSheet(){ reopen=null; openSheet(`<h3 data-still="1">${TX.x_geht_titel}</h3>`+["wagen","nadel","laden","turm","schild"].map(k=>`<div class="gz">${gBild(k)}<div><b>${TX.x_geht[k][0]}</b><span>${TX.x_geht[k][1]}</span></div></div>`).join("")); }
 
 /* ================= Titelbild ================= */
-// Vorher begann das Spiel mit zwei Absätzen Text. Ein Bild sagt schneller, wohin die Reise geht: vom Zimmer zur Skyline.
-function titelBild(){ let s="", r=7; const z=()=>(r=(r*16807)%2147483647)/2147483647;
-  for(let i=0;i<34;i++) s+=`<circle cx="${(z()*400).toFixed(0)}" cy="${(z()*150).toFixed(0)}" r="${(0.6+z()).toFixed(1)}" fill="#fff" opacity="${(0.3+z()*0.6).toFixed(2)}"/>`;
-  s+=`<circle cx="232" cy="58" r="46" fill="#FFE9B8" opacity=".12"/><path d="M240 34a25 25 0 1 0 14 42 29 29 0 0 1-14-42z" fill="#FFE9B8"/>`;
-  const haus=(x,w,h,f,licht)=>{ s+=`<rect x="${x}" y="${300-h}" width="${w}" height="${h}" fill="${f}"/>`; for(let yy=312-h;yy<286;yy+=14) for(let xx=x+6;xx<x+w-7;xx+=11) if(z()<licht) s+=`<rect x="${xx}" y="${yy}" width="5" height="7" fill="#FFD27A" opacity="${(0.45+z()*0.5).toFixed(2)}"/>`; };
-  [[0,44,92],[40,36,132],[74,48,78],[258,40,120],[296,52,176],[346,34,140],[376,30,98]].forEach(([x,w,h])=>haus(x,w,h,"#463A72",0.25));
-  [[282,46,206],[330,40,150]].forEach(([x,w,h])=>haus(x,w,h,"#2B2450",0.55));
-  s+=`<rect x="296" y="82" width="18" height="14" rx="2" fill="#E4572E"/><path d="M299 92c0-3 1-5 3-6l3 2 5 2v3h-11z" fill="#fff"/><path d="M305 94V72" stroke="#2B2450" stroke-width="2"/>`;
-  // Das Haus mit dem offenen Kinderzimmer
-  s+=`<rect x="0" y="296" width="400" height="44" fill="#211B3D"/><g transform="translate(12 0)"><rect x="196" y="116" width="18" height="40" rx="2" fill="#8F4634"/><rect x="192" y="112" width="26" height="8" rx="2" fill="#A9573F"/><g class="ra"><circle cx="207" cy="100" r="6"/><circle cx="212" cy="86" r="8"/><circle cx="206" cy="70" r="10"/></g><path d="M50 178L142 116q8-5 16 0L250 178z" fill="#C8513B"/><path d="M50 178L142 116q8-5 8-3v65z" fill="#D96A50"/><path d="M92 158q7 7 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0M118 140q7 7 14 0t14 0 14 0 14 0" stroke="#9E3A28" stroke-width="2" fill="none" opacity=".55"/><rect x="46" y="172" width="208" height="8" rx="4" fill="#9E3A28"/><rect x="66" y="176" width="168" height="122" fill="#F3DFC0"/>
-   <rect x="66" y="176" width="168" height="122" fill="url(#tl)"/><rect x="66" y="288" width="168" height="10" fill="#9A6B42"/>
-   <rect x="82" y="192" width="38" height="34" rx="3" fill="#4A6FA5"/><path d="M101 192v34M82 209h38" stroke="#FBF8F2" stroke-width="3"/><rect x="82" y="192" width="38" height="34" rx="3" fill="none" stroke="#FBF8F2" stroke-width="3"/>
-   <rect x="186" y="190" width="32" height="38" rx="2" fill="#E4572E"/><path d="M190 216c0-5 2-10 6-11l5 4c4 1 8 2 11 4v5h-22z" fill="#fff"/>
-   <rect x="110" y="256" width="86" height="7" rx="2" fill="#8A5A35"/><path d="M116 263v25M190 263v25" stroke="#8A5A35" stroke-width="5"/>
-   <g class="tk"><rect x="137" y="232" width="24" height="30" rx="9" fill="#E4572E"/><circle cx="149" cy="222" r="11" fill="#E8C4A0"/><path d="M138 221a11 11 0 0 1 22 0c-5-4-9-3-22 0z" fill="#3A2A1E"/><path d="M157 243l15 9" stroke="#E4572E" stroke-width="7" stroke-linecap="round"/></g>
-   <path d="M166 256c0-6 3-13 8-14l6 4c5 2 9 3 13 6v4z" fill="#2E6FE4"/><rect x="165" y="254" width="29" height="4" rx="2" fill="#fff"/>
-   <rect x="72" y="270" width="24" height="18" rx="2" fill="#C98A1B"/><rect x="72" y="270" width="24" height="6" fill="#E8B429"/><rect x="206" y="266" width="22" height="22" rx="2" fill="#2E6FE4"/><rect x="206" y="266" width="22" height="7" fill="#7FA8F2"/><path d="M66 184q21 14 42 0t42 0 42 0 42 0" stroke="#8A5A35" stroke-width="1.5" fill="none"/>${[78,97,118,139,161,182,203,222].map((x,i)=>`<circle class="tl" style="animation-delay:${i*0.3}s" cx="${x}" cy="${i%2?189:191}" r="3.4" fill="${["#FFD25A","#E4572E","#7FC8F8","#8FE0B0"][i%4]}"/>`).join("")}</g><path d="M78 298h168l40 42H46z" fill="#FFD27A" opacity=".16"/>`;
-  return `<svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="th" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C2452"/><stop offset=".55" stop-color="#6B4A86"/><stop offset="1" stop-color="#F08A5D"/></linearGradient><radialGradient id="tl" cx=".5" cy=".1" r=".9"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient></defs><rect width="400" height="340" fill="url(#th)"/>${s}</svg>`; }
-function titelHtml(){ return `<div class="titel">${titelBild()}<div class="tt"><h1>Bedroom Brand</h1><p>${TX.x_t_satz}</p>
-  <div class="tw">${["nadel","laden","turm"].map((k,i)=>`${i?`<b>›</b>`:""}<div>${gBild(k,46)}<span>${TX.x_t_schritt[i]}</span></div>`).join("")}</div>
-  <button id="go">${TX.x_t_los}</button><a href="${TX.x_t_sprache[1]}">${TX.x_t_sprache[0]}</a></div></div>`; }
+// Der erste Eindruck ist das Produkt selbst: ein Runner auf seinem Karton, mit Etikett wie im Laden.
+function titelBild(){ const strich=[3,1,2,1,1,3,1,2,2,1,3,1,1,2,1,3,2,1]; let x=0, code=""; strich.forEach((b,i)=>{ if(i%2===0) code+=`<rect x="${x}" width="${b}" height="20"/>`; x+=b+.6; });
+  return `<svg viewBox="0 -18 400 318" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <path d="M52 172H348V300H52z" fill="#2A55B5"/><path d="M52 172H348V186H52z" fill="#1D3D86"/><path d="M42 142H358V174H42z" fill="#2F5EC6"/><path d="M42 168H358V174H42z" fill="#2449A0"/>
+  <g transform="translate(212 204)"><rect width="118" height="74" fill="#FBF8F1"/><text x="9" y="19" font-size="13" font-weight="800" style="font-stretch:118%" fill="#1E1D1B">RUNNER</text><text x="9" y="32" font-size="8.500" font-weight="600" fill="#655F54">No. 001</text><g transform="translate(9 45)" fill="#1E1D1B">${code}</g><rect x="84" y="9" width="25" height="25" fill="#E0472B"/><text x="96.500" y="26.500" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">42</text><g transform="translate(72 40) scale(.17)" color="#1E1D1B"><path fill="currentColor" d="${SCHUH_UMRISS}"/></g></g>
+  <g transform="translate(72 236)" fill="#F4EDE0" font-weight="800" style="font-stretch:125%" font-size="18" letter-spacing="-.7"><text>BEDROOM</text><text y="19">BRAND</text></g>
+  <g transform="translate(20 -57) scale(1.36)"><path d="M30 148H224L214 151H40z" fill="#1D3D86"/>${schuhG("runner",0,true)}</g></svg>`; }
+function titelHtml(){ return `<div class="titel"><h1>Bedroom<br>Brand</h1>${titelBild()}<div class="tt"><div class="ti"><p>${TX.x_t_satz}</p>
+  <ol>${TX.x_t_schritt.map(s=>`<li>${s}</li>`).join("")}</ol>
+  <button id="go">${TX.x_t_los}</button><a href="${TX.x_t_sprache[1]}">${TX.x_t_sprache[0]}</a></div></div></div>`; }

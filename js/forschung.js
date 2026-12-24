@@ -5,7 +5,7 @@ const resTech=()=>S.curRes&&TECH.find(x=>x.k===S.curRes);
 function resPct(){ const T=resTech(); if(!T) return 0; let a=0,b=0; for(const [k,v] of Object.entries(T.cost)){ a+=Math.min(v,S.resProg[k]||0); b+=v; } return Math.floor(a/b*100); }
 function checkRes(){ const T=resTech(); if(!T) return;
   if(Object.entries(T.cost).every(([k,v])=>(S.resProg[k]||0)>=v)){ S.research[T.k]=true; S.curRes=null; S.resProg={}; nextRes();
-    pop(HQ,TX.x_erforscht+T.n,"#7B5BC0");
+    pop(HQ,TX.x_erforscht+T.n,"#1E7F86");
     hint("resDone",[{id:40, el:()=>$("tForsch"), info:true, t:`${TX.researched_2}${T.n}. ${T.d}${TX.when_a_research_step}`}],true); } }
 function addSample(m){ S.sampLog=(S.sampLog||[]).filter(x=>S.t-x.t<90); S.sampLog.push({t:S.t,m}); const T=resTech();
   if(T&&T.cost[m]&&(S.resProg[m]||0)<T.cost[m]){ S.resProg[m]=(S.resProg[m]||0)+1; checkRes(); } else S.rp[m]=(S.rp[m]||0)+1; }

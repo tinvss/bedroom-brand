@@ -1,7 +1,5 @@
 // Anzeige: Kopfzeile, Markt, Tipps, Alarm, Übersicht, Ansicht wechseln, Startfenster
-function shoeIcon(k,w){ w=w||22; const high=k==="hightop";
-  const d=high?"M-12 3c0-6 1-14 4-16h6l1 7c3 1 7 2 10 4 2 1 3 2 3 3v2h-24z":"M-12 3c0-4 2-9 6-10l5 3c3 1 7 2 10 4 2 1 3 2 3 3v1h-24z";
-  return `<svg viewBox="-14 -15 28 24" width="${w}" height="${Math.round(w*0.86)}" style="vertical-align:middle"><path d="${d}" fill="${MODELS[k].c2}"/><rect x="-12" y="4" width="24" height="3" fill="#F4F1EA" stroke="#1B1A17" stroke-width=".6"/></svg>`; }
+const shoeIcon=(k,w)=>schuhSvg(k,Math.round((w||22)*1.25),0,"vertical-align:middle");
 
 /* ================= Alarm ================= */
 
@@ -91,7 +89,7 @@ function anfangsUI(){ const B=document.body.classList, da=S.awake||S.posts.lengt
 // Die Leiste unten: Bild, Wort und höchstens ein Zeichen, dass dort etwas wartet
 const NAVBILD={
  zimmer:`<path d="M3 11l9-7 9 7v9H3z"/><path d="M9.5 20v-6h5v6"/>`, turm:`<path d="M5 21V6l7-3 7 3v15z"/><path d="M9 9h2M13 9h2M9 13h2M13 13h2M10.5 21v-4h3v4"/>`,
- stadt:`<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>`, schuhe:`<path d="M3 17c0-5 1-9 4-10l4 3c3 1 5 2 8 4 1.6 1 2 2 2 3z"/><path d="M3 17v2.4h18V17M10.5 10l-1.6 2M13 11.4l-1.5 2"/>`,
+ stadt:`<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>`, schuhe:`<path transform="translate(-.6 1.700) scale(.101)" stroke-width="19" d="${SCHUH_UMRISS}M20 120C70 116 150 128 232 118M104 62L122 52M118 80L137 69"/>`,
  forschung:`<path d="M9 3h6M10 3v6l-5.4 9.4A1.8 1.8 0 0 0 6.200 21h11.600a1.800 1.800 0 0 0 1.600-2.600L14 9V3"/><path d="M7.500 15h9"/>`, schloss:`<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`,
  linie:`<path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/>`, rivalen:`<circle cx="8" cy="9" r="3.400"/><circle cx="17" cy="9.500" r="2.800"/><path d="M2 20c0-4 2.500-6 6-6s6 2 6 6M15.500 14.500c3.500-.5 6 1.500 6 5"/>`, blitz:`<path d="M13 2L5 14h6l-1 8 9-13h-7z"/>`};
 function navSetzen(id,bild,wort,zeichen,balken){ setzeWennNeu($(id),`<svg viewBox="0 0 24 24">${NAVBILD[bild]}</svg><span>${wort}</span>${zeichen?`<i>${zeichen}</i>`:""}${balken===undefined?"":`<u><s style="width:${balken}%"></s></u>`}`); }
@@ -104,7 +102,7 @@ function navZeigen(){
   navSetzen("tForsch",auf?"forschung":"schloss",TX.research,auf&&!T&&(uhren||!allResearched())?"!":"",auf&&T?(uhren?resPct2():resPct()):undefined); }
 // Wie viel oben und unten von Leisten verdeckt ist. Danach richten sich Turm und Stadt.
 const obenFrei=()=>$("hud2").offsetTop+$("hud2").offsetHeight+6, untenFrei=()=>$("unten").offsetHeight+($("hand").innerHTML?14:26);
-const WAGENBILD=`<svg viewBox="0 0 34 22" width="34" height="22"><rect x="1" y="3" width="19" height="13" rx="2" fill="#FFFDF8" stroke="#2B2450" stroke-width="1.6"/><path d="M20 7h6l5 5v4H20z" fill="#E4572E" stroke="#2B2450" stroke-width="1.6"/><circle cx="8" cy="17.500" r="3" fill="#2B2450"/><circle cx="25" cy="17.500" r="3" fill="#2B2450"/></svg>`;
+const WAGENBILD=`<svg viewBox="0 0 34 22" width="34" height="22"><rect x="1" y="3" width="19" height="13" rx="2" fill="#FFFDF8" stroke="#1E1D1B" stroke-width="1.6"/><path d="M20 7h6l5 5v4H20z" fill="#E0472B" stroke="#1E1D1B" stroke-width="1.6"/><circle cx="8" cy="17.500" r="3" fill="#1E1D1B"/><circle cx="25" cy="17.500" r="3" fill="#1E1D1B"/></svg>`;
 function hud(){
   $("kopf").classList.toggle("lang",zahl(S.money).length+zahl(S.sold).length>11);   // Millionen: kleinere Ziffern, sonst schiebt sich die Kopfzeile aus dem Bild
   if(S.k3) return k3Hud();

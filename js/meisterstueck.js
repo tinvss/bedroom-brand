@@ -40,7 +40,7 @@ function meisterStart(){ if(S.mw||!S.uhr||!RES2().tourbillon) return;
   S.mw={phase:"sammeln", teile:{}, t0:S.t, preis:grossPreis(), lohn:Math.max(50000,Math.round(umsatzProMin()*60/1000)*1000), stufe:1};
   once("mw",TX.x_auftrag,`${TX.a_big_watch_house}`); }
 function werkstattAusbauen(){ const M=S.mw; if(!M||M.stufe>=3) return; const c=ratePreis(); if(S.money<c) return;
-  S.money-=c; M.stufe++; pop(S.uhr.ort,MEISTER_STUFEN[M.stufe-1].n+TX.is_ready,"#7B5BC0");
+  S.money-=c; M.stufe++; pop(S.uhr.ort,MEISTER_STUFEN[M.stufe-1].n+TX.is_ready,"#1E7F86");
   if(M.stufe===2) once("mwstufe2",TX.the_van_is_ready,`${TX.the_armoured_van_is}`);
   if(M.stufe===3) once("mwstufe3",TX.the_bench_is_ready,`${TX.the_workshop_is_finished}`); }
 
@@ -125,7 +125,7 @@ function meisterUeberfall(){ const M=S.mw; if(!M||M.phase!=="bau") return;
   M.phase="sammeln"; delete M.teile.saphir; delete M.teile.werkE; M.sammel={}; M.auftrag={}; M.kaputt=(M.kaputt||0)+1;
   once("mwweg"+M.kaputt,TX.they_took_it,`${TX.while_the_watch_lay}`); }
 function meisterFertig(){ paused=true; setPauseUI();
-  const conf=`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`;
+  const conf=`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E0472B","#2A55B5","#1F6B4F","#E9B03A","#1E7F86"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`;
   const preis=S.mw.lohn||Math.max(50000,Math.round(umsatzProMin()*60/1000)*1000);   // beim Auftrag festgelegt, eine Stunde Umsatz
   S.money+=preis; S.meisterFertig=true;
   $("overlay").innerHTML=`<div class="over"><div class="box win">${conf}${momentBild("uhr")}${TX.the_masterpiece_it_s}${S.mw.zurueckgeholt?TX.your_first_employee_the:TX.your_very_first_employee}.</p>
@@ -159,7 +159,7 @@ function meisterSheet(){ reopen=meisterSheet; const M=S.mw;
       hinweis=mitarbeiterDa()?TX.he_is_still_standing
         :platz?`${TX.you_removed_him_tap}${mitarbeiterPreis().toLocaleString(TX.en_us)}.`
         :`${TX.you_removed_him_and}${mitarbeiterPreis().toLocaleString(TX.en_us)}.`; }
-    const em=da?"✓":T.braucht&&sammeltGerade(M,k)?TX.x_sammelt:"";
+    const em=da?ZEICHEN.haken:T.braucht&&sammeltGerade(M,k)?TX.x_sammelt:"";
     h+=`<div class="opt ${da?"off":""}" ${!da&&kann?`data-mt="${k}"`:""}><div><b>${T.n}${da?TX.x_dot_bereit:""}</b><span>${T.d}</span><span style="display:block;margin-top:3px">${da?"":hinweis}</span></div><em>${em}</em></div>`;
     if(k==="stein"&&!da&&!M.exp) h+= st>=2
       ? `${TX.send_the_expedition_a}`

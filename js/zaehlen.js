@@ -42,6 +42,6 @@ function zaehlRueckkehr(){ if(!zaehlAn()||zaehlWahl.w!=="ja") return; const h=zT
 function zaehlSetze(w){ const neu=w==="ja"&&zaehlWahl.w!=="ja"; if(w==="ja") zaehlWahl=neu?{w,ab:zTag(),zuletzt:zTag()}:zaehlWahl; else zaehlWahl={w};
   zaehlSichern(); if(w==="aus") zaehlReihe.length=0; if(neu) zaehle("rueckkehr-tag-0"); }
 function zaehlSheet(){ reopen=null; const w=zaehlWahl.w, zu=()=>{ $("sheet").innerHTML=""; reopen=null; };
-  const wahl=(k,t,s)=>`<div class="opt ${w===k?"an":""}" data-zw="${k}"><div><b>${t}</b><span>${s}</span></div><em>${w===k?"✓":""}</em></div>`;
+  const wahl=(k,t,s)=>`<div class="opt ${w===k?"an":""}" data-zw="${k}"><div><b>${t}</b><span>${s}</span></div><em>${w===k?ZEICHEN.haken:""}</em></div>`;
   openSheet(`<h3 data-still="1">${TX.x_zl_titel}</h3><p>${TX.x_zl_text}</p>${wahl("ja",TX.x_zl_ja,TX.x_zl_ja_s)}${wahl("nein",TX.x_zl_nein,TX.x_zl_nein_s)}${w?wahl("aus",TX.x_zl_aus,TX.x_zl_aus_s):""}<p>${TX.x_zl_klein}</p>`,()=>
     document.querySelectorAll("[data-zw]").forEach(b=>b.onclick=()=>{ zaehlSetze(b.dataset.zw); zu(); })); }

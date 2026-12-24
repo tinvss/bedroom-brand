@@ -14,7 +14,7 @@ function wiederDa(seit){ if(!S||!seit) return; const min=(Date.now()-seit)/60000
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) wegSeit=Date.now(); else if(wegSeit){ wiederDa(wegSeit); wegSeit=null; } });
 function wegSheet(){ const w=wegWartet; wegWartet=null; if(!w) return; reopen=null; const z=S.k3?null:zDran(), e=S.k3?k3EtDran():null;
   const naechst=z?TX.x_z[z.id][0]:e?TX.k3_et[e.id][0]:"";
-  openSheet(`<div class="wegk" data-still="1"><svg viewBox="0 0 64 64" width="72" height="72"><circle cx="32" cy="32" r="30" fill="#FFE9B8"/><circle cx="32" cy="32" r="20" fill="#F2B441"/><circle cx="32" cy="32" r="14" fill="none" stroke="#C98A1B" stroke-width="3.500"/></svg><h3>${TX.x_weg_titel}</h3><p>${TX.x_weg_dauer(w.min)}</p>${w.geld?`<strong>+${zahl(w.geld)}</strong><p>${TX.x_weg_text}</p>`:""}</div>
+  openSheet(`<div class="wegk" data-still="1"><svg viewBox="0 0 64 64" width="72" height="72"><circle cx="32" cy="32" r="30" fill="#FFE9B8"/><circle cx="32" cy="32" r="20" fill="#E9B03A"/><circle cx="32" cy="32" r="14" fill="none" stroke="#C98A1B" stroke-width="3.500"/></svg><h3>${TX.x_weg_titel}</h3><p>${TX.x_weg_dauer(w.min)}</p>${w.geld?`<strong>+${zahl(w.geld)}</strong><p>${TX.x_weg_text}</p>`:""}</div>
     ${naechst?`<div class="opt haupt" data-weiter="1"><div><b>${naechst}</b><span>${TX.x_weg_weiter}</span></div><em>›</em></div>`:""}${heuteAn()?heuteOpt():""}`,()=>{
     const b=document.querySelector("[data-weiter]"); if(b) b.onclick=()=>{ if(z&&!zStand().da[z.id]) zielZeig(z); else { $("sheet").innerHTML=""; } };
     heuteKnopf(); });
@@ -55,13 +55,13 @@ function tagStep(){ if(!S.factory||!S.tutDone) return; const t=tagHeute();
     if(stempel.tag!==t){ stempel.tag=t; stempel.n++; stempelSichern(); const neu=DAECHER.some(d=>d.ab===stempel.n); meldung(neu?TX.x_tag_dach:TX.x_tag_stempel(stempel.n),TX.x_tag_alle,false,heuteSheet); } } }
 
 // Für die Stempel gibt es Dächer. Die ändern nichts am Spiel, aber jeder sieht sofort, wessen Haus das ist.
-const DAECHER=[{ab:0,f:"#B9503A",d:"#8C3827"},{ab:1,f:"#3F7FB5",d:"#2B5A84"},{ab:3,f:"#3F8F6A",d:"#2A664A"},{ab:6,f:"#7B5BC0",d:"#573E8E"},{ab:10,f:"#D9A02F",d:"#A5741A"},{ab:15,f:"#2B2450",d:"#17122F",sterne:true}];
+const DAECHER=[{ab:0,f:"#B9503A",d:"#8C3827"},{ab:1,f:"#3F7FB5",d:"#2B5A84"},{ab:3,f:"#3F8F6A",d:"#2A664A"},{ab:6,f:"#1E7F86",d:"#1B5E66"},{ab:10,f:"#D9A02F",d:"#A5741A"},{ab:15,f:"#1E1D1B",d:"#131F2E",sterne:true}];
 const dachFarbe=()=>{ const d=DAECHER[stempel.dach]; return d&&d.ab<=stempel.n?d:DAECHER[0]; };
 function heuteOpt(){ const n=S.heute.a.filter(a=>a.da).length; return `<div class="opt" data-heute="1"><div><b>${TX.x_tag_titel}</b><span>${TX.x_tag_von(n,S.heute.a.length)}</span></div><em>›</em></div>`; }
 function heuteKnopf(){ const b=document.querySelector("[data-heute]"); if(b) b.onclick=heuteSheet; }
 function heuteSheet(){ if(!heuteAn()) return; reopen=null; const naechst=DAECHER.find(d=>d.ab>stempel.n);
   openSheet(`<h3 data-still="1">${TX.x_tag_titel}</h3><p>${S.heute.fertig?TX.x_tag_morgen:TX.x_tag_lohn(zahl(tagLohn()))}</p>`+S.heute.a.map(a=>{ const s=a.da?a.n:tagStand(a);
-    return `<div class="tagz ${a.da?"an":""}"><i>${a.da?"✓":""}</i><div><b>${TX.x_tag_text(a.id,a.n)}</b><u><s style="width:${s/a.n*100}%"></s></u></div><em>${zahl(s)}/${zahl(a.n)}</em></div>`; }).join("")+
+    return `<div class="tagz ${a.da?"an":""}"><i>${a.da?ZEICHEN.haken:""}</i><div><b>${TX.x_tag_text(a.id,a.n)}</b><u><s style="width:${s/a.n*100}%"></s></u></div><em>${zahl(s)}/${zahl(a.n)}</em></div>`; }).join("")+
     `<p class="trkap">${TX.x_dach_titel}</p><div class="daecher">${DAECHER.map((d,i)=>{ const auf=d.ab<=stempel.n; return `<button data-dach="${i}" ${auf?"":"disabled"} class="${d===dachFarbe()?"an":""}" aria-label="${TX.x_dach_titel} ${i+1}"><svg viewBox="0 0 48 30"><path d="M2 26L24 4l22 22z" fill="${d.f}"/><path d="M2 26h44v3H2z" fill="${d.d}"/>${d.sterne?`<path d="M20 16h2M28 20h2M23 22h2M24 10h2" stroke="#FFE79A" stroke-width="2"/>`:""}</svg><span>${auf?"":d.ab}</span></button>`; }).join("")}</div>
     <p>${S.k3?TX.x_dach_k3:naechst?TX.x_dach_noch(naechst.ab-stempel.n):TX.x_dach_alle}</p>${appMoeglich()?`<div class="opt" data-app="1"><div><b>${TX.x_app_titel}</b><span>${TX.x_app_s}</span></div><em>›</em></div>`:""}`,()=>{
     document.querySelectorAll("[data-dach]").forEach(b=>b.onclick=()=>{ stempel.dach=+b.dataset.dach; stempelSichern(); heuteSheet(); });

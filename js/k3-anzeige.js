@@ -53,7 +53,7 @@ function k3Tipp(){ const ziel=k3TippZiel(), finale=!!ziel&&ziel.typ==="turm";
 function k3Status(){ const el=$("k3status");
   if(!el.dataset.da){ el.dataset.da="1"; el.innerHTML=`<div class="k3h"><b>HYPE</b><div class="bar"><i id="k3hb"></i></div><span id="k3hx"></span></div><div class="k3e"><span id="k3ein"></span><span id="k3sch"></span></div>`;
     el.onclick=k3HypeSheet; }
-  const h=k3Hype(); $("k3hb").style.width=h+"%"; $("k3hb").style.background=h<25?"var(--bad)":h<60?"#F2B441":"#1F9E6E";
+  const h=k3Hype(); $("k3hb").style.width=h+"%"; $("k3hb").style.background=h<25?"var(--bad)":h<60?"#E9B03A":"#1F6B4F";
   const x="×"+k3Dez(k3HypeFaktor(),1); if($("k3hx").textContent!==x) $("k3hx").textContent=x;
   const e=TX.k3_pro_min(k3Fmt(Math.max(k3ProMin(),perMin('k3_ein')))); if($("k3ein").textContent!==e) $("k3ein").textContent=e;
   const sc=S.k3.schuld>0?TX.k3_schuld(k3Fmt(S.k3.schuld)):""; if($("k3sch").textContent!==sc) $("k3sch").textContent=sc; }
@@ -77,10 +77,10 @@ const k3kv=$("k3karte"), k3kctx=k3kv&&k3kv.getContext?k3kv.getContext("2d"):null
 function k3KarteZeichnen(){ if(!k3kctx) return; const w=k3kv.clientWidth||360, h=k3kv.clientHeight||44, d=K3DPR;
   if(k3kv.width!==Math.round(w*d)||k3kv.height!==Math.round(h*d)){ k3kv.width=Math.round(w*d); k3kv.height=Math.round(h*d); }
   const c=k3kctx, sx=w/K3_WW; c.setTransform(d,0,0,d,0,0);
-  c.fillStyle="#2B2450"; c.fillRect(0,0,w,h); c.fillStyle="#3F9BD0"; c.fillRect(K3_FLUSS.x0*sx,h-8,(K3_FLUSS.x1-K3_FLUSS.x0)*sx,8); c.fillRect(0,h-4,610*sx,4);
+  c.fillStyle="#1E1D1B"; c.fillRect(0,0,w,h); c.fillStyle="#3F9BD0"; c.fillRect(K3_FLUSS.x0*sx,h-8,(K3_FLUSS.x1-K3_FLUSS.x0)*sx,8); c.fillRect(0,h-4,610*sx,4);
   for(const b of K3_GEB){ const o=S.k3.g[b.id].o, bh=Math.max(5,b.h/800*(h-12));
     c.fillStyle=k3Farbe(o); c.fillRect(b.x*sx,h-6-bh,Math.max(2,b.w*sx-1),bh);
-    if(!o){ c.fillStyle="#2B2450"; c.fillRect(b.x*sx+1.5,h-6-bh+1.5,Math.max(0,b.w*sx-4),bh-3); } }
+    if(!o){ c.fillStyle="#1E1D1B"; c.fillRect(b.x*sx+1.5,h-6-bh+1.5,Math.max(0,b.w*sx-4),bh-3); } }
   const cam=S.k3.cam; c.strokeStyle="#FBF8F2"; c.lineWidth=1.5; c.strokeRect(cam*sx+0.75,1,k3Sicht()*sx-1.5,h-2); }
 
 function k3Eingaben(){ if(!k3cv) return;
@@ -106,7 +106,7 @@ function k3GebSheet(id){ reopen=()=>k3GebSheet(id); const b=k3Geb(id), G=S.k3.g[
   const wem = o ? `<div class="k3wem">${k3LogoSvg(o,36)}<div><b>${o==="du"?TX.k3_du_firma:K3_RIVALEN[o].n}</b><span>${o==="du"?TX.k3_gehoert_dir:K3_RIVALEN[o].firma}${k3Skandal(o)?` · <b style="color:var(--bad)">${TX.k3_skandal}</b>`:""}</span></div></div>`
     : `<div class="k3wem frei"><i>%</i><div><b>${TX.k3_zu_verkaufen_lang}</b><span>${TX.k3_frei_d}</span></div></div>`;
   const br=k3Branche(b.typ);
-  let h=`<h3>${b.n}</h3><p style="margin-top:-4px">${v.n} · ${T.n}${T.waffe?` · <b style="color:#7B5BC0">${TX.k3_waffe}</b>`:""}</p>${wem}<p>${T.d}</p>`;
+  let h=`<h3>${b.n}</h3><p style="margin-top:-4px">${v.n} · ${T.n}${T.waffe?` · <b style="color:#1E7F86">${TX.k3_waffe}</b>`:""}</p>${wem}<p>${T.d}</p>`;
   // Drei Zahlen statt drei Absätze: Geld, Viertel, Wirkung auf die Aktien der Branche
   const H=b.typ==="turm"?[]:k3ImViertel(b.v), meine=H.filter(x=>S.k3.g[x.id].o==="du").length, fak=[];
   fak.push(o==="du"?[k3Fmt(k3Rate(b)),TX.x_f_minute]:[k3Fmt(G.wert),TX.x_f_wert]);

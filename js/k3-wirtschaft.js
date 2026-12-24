@@ -22,7 +22,7 @@ const k3ImViertel=v=>K3_GEB.filter(b=>b.v===v&&b.typ!=="turm");
 const k3ViertelKomplett=v=>{ const H=k3ImViertel(v); return H.length>1&&H.every(b=>S.k3.g[b.id].o==="du"); };
 const k3RenoPreis=b=>{ const f=K3_RENO[S.k3.g[b.id].reno||0]; return f===undefined||b.typ==="turm"||K3_TYPEN[b.typ].waffe?null:Math.round(S.k3.g[b.id].wert*f/1000)*1000; };
 function k3Renovieren(id){ const b=k3Geb(id), G=S.k3.g[id], p=k3RenoPreis(b); if(G.o!=="du"||p===null||!k3Zahlen(p)) return false;
-  G.reno=(G.reno||0)+1; S.k3.renoZahl=(S.k3.renoZahl||0)+1; k3Hoch(4); k3Pop(b,TX.k3_pop_reno,"#F2B441"); return true; }
+  G.reno=(G.reno||0)+1; S.k3.renoZahl=(S.k3.renoZahl||0)+1; k3Hoch(4); k3Pop(b,TX.k3_pop_reno,"#E9B03A"); return true; }
 // Was ein Gebäude pro Minute bringt
 function k3Rate(b){ const G=S.k3.g[b.id], T=K3_TYPEN[b.typ]; if(G.aus>S.t) return 0;   // Server weg oder Streik
   let r=T.rate; if(b.typ==="parkhaus") r+=0.08*k3Meine().filter(x=>x.v===b.v&&x!==b).length;
@@ -51,7 +51,7 @@ function k3Kaufen(id,preis){ const b=k3Geb(id), G=S.k3.g[id], p=preis||k3Preis(b
   if(!k3Kaufbar(b)||!k3Zahlen(p)) return false;
   G.o="du"; G.kaufT=S.t; G.zahlT=S.t; G.topf=0; S.k3.kaeufe=(S.k3.kaeufe||0)+1;
   k3Hoch((vorher?18:12)+Math.min(10,4*p/S.k3.budget));
-  k3Pop(b,vorher?TX.k3_pop_uebernommen:TX.k3_pop_gekauft,"#F2B441");
+  k3Pop(b,vorher?TX.k3_pop_uebernommen:TX.k3_pop_gekauft,"#E9B03A");
   if(k3ViertelKomplett(b.v)){ const v=K3_VIERTEL.find(x=>x.id===b.v).n; k3Pop(b,TX.k3_pop_viertel(v),"#7CE0A6"); k3Erklaer("k3viertel",TX.k3_viertel_titel,TX.k3_viertel(v)); }
   if(K3_TYPEN[b.typ].waffe) once("k3w_"+b.typ,K3_TYPEN[b.typ].n,TX["k3_waffe_"+b.typ]);
   return true; }
@@ -61,7 +61,7 @@ function k3Tilgen(){ const n=Math.min(Math.max(0,Math.floor(S.money)),S.k3.schul
 
 // Die Waffen
 function k3Kampagne(){ const n=k3Anz("werbung"); if(!n||k3Cooldown(S.k3.kampagneT,K3_KAMPAGNE_CD,n)>0) return;
-  S.k3.kampagneT=S.t; k3Hoch(30); const b=k3Meine().find(x=>x.typ==="werbung"); if(b) k3Pop(b,TX.k3_pop_kampagne,"#F2B441"); }
+  S.k3.kampagneT=S.t; k3Hoch(30); const b=k3Meine().find(x=>x.typ==="werbung"); if(b) k3Pop(b,TX.k3_pop_kampagne,"#E9B03A"); }
 function k3Schlagzeile(o){ const n=k3Anz("zeitung"); if(!n||!K3_RIVALEN[o]||k3Cooldown(S.k3.zeitungT,K3_SCHLAGZEILE_CD,n)>0) return;
   S.k3.zeitungT=S.t; S.k3.skandal=S.k3.skandal||{}; S.k3.skandal[o]=S.t+K3_SKANDAL; k3AVerdacht(K3A_QUELLEN.schlagzeile);
   K3_GEB.filter(b=>S.k3.g[b.id].o===o).forEach(b=>k3Pop(b,TX.k3_pop_skandal,"#FF6B5B")); }

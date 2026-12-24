@@ -4,7 +4,7 @@ function once(key,title,html){ if(S.seen[key]) return; if(tutOn&&key==="empty") 
   const tooSoon = !urgent && S.t-(S.lastExplain??-99)<25;
   if(!urgent && ((tutOn&&tutI<TUT.length) || tooSoon)){ S.defer=S.defer||[]; if(!S.defer.some(d=>d.key===key)) S.defer.push({key,title,html}); return; }
   S.lastExplain=S.t;
-  if(key==="fac"){ html=`<div class="confetti">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%7)*0.12}s;animation-duration:${1.6+(i%5)*0.25}s"></i>`).join("")}</div>`+html; } S.seen[key]=true; paused=true; setPauseUI();
+  if(key==="fac"){ html=`<div class="confetti">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#E0472B","#2A55B5","#1F6B4F","#E9B03A","#1E7F86"][i%5]};animation-delay:${(i%7)*0.12}s;animation-duration:${1.6+(i%5)*0.25}s"></i>`).join("")}</div>`+html; } S.seen[key]=true; paused=true; setPauseUI();
   $("overlay").innerHTML=`<div class="over"><div class="box">${momentBild(key)}<h2>${title}</h2>${html}${TX.continue}`;
   $("ok").onclick=()=>{ $("overlay").innerHTML=""; paused=false; setPauseUI(); }; }
 
@@ -86,7 +86,7 @@ function tutUpdate(){
   else ring.style.display="none";
   const key=stepKey+"|"+text+"|"+prog;
   if(box.dataset.key!==key){ box.dataset.key=key;
-    box.innerHTML=`<div class="st">${fromQ?(S.k3?"NOVA HARBOR":String(st.id)[0]==="z"?TX.x_z_titel.toUpperCase():TX.what_just_happened):tutKopf()}</div>${text}${prog?`<div style="color:#F2B441;font-weight:800;margin-top:4px">${prog}</div>`:""}${TX.end_tutorial}${st.info?`<button id="tutNext">${st.last?TX.x_los:TX.continue_2}</button>`:""}</div>`;
+    box.innerHTML=`<div class="st">${fromQ?(S.k3?"NOVA HARBOR":String(st.id)[0]==="z"?TX.x_z_titel.toUpperCase():TX.what_just_happened):tutKopf()}</div>${text}${prog?`<div style="color:#E9B03A;font-weight:800;margin-top:4px">${prog}</div>`:""}${TX.end_tutorial}${st.info?`<button id="tutNext">${st.last?TX.x_los:TX.continue_2}</button>`:""}</div>`;
     $("tutEnd").onclick=()=>{ tutOn=false; tutQ=[]; S.tutDone=true; if(S.tapPause||S.alarmPause){ S.tapPause=false; S.alarmPause=false; paused=false; setPauseUI(); } tutUpdate(); };
     if($("tutNext")) $("tutNext").onclick=()=>{ if(fromQ){ const q=tutQ.shift(); if(q&&q.onNext) q.onNext(); } else tutI++; box.dataset.key=""; tutUpdate(); }; }
   box.classList.toggle("ohneende",fromQ&&String(st.id)[0]==="z");   // ein Hinweis zum Ziel ist kein Tutorial, das man beenden müsste

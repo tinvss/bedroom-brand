@@ -11,7 +11,7 @@ function fwStep(){ const F=S.fw; if(!F||F.state!=="live") return;
 function valuation(){ const mins=Math.max(10,(S.t-(S.wakeT||0))/60); const perMinRev=S.earned/Math.max(10,S.t/60);
   return Math.round((perMinRev*45 + S.floors.length*800 + S.districts.filter(d=>d.shop).length*1500)/100)*100; }
 function exitOffer(){ const v=valuation(); S.offer=v; paused=true; setPauseUI();
-  const conf=`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E4572E","#2E6FE4","#1F9E6E","#F2B441","#7B5BC0"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`;
+  const conf=`<div class="confetti">${Array.from({length:40},(_,i)=>`<i style="left:${(i*29)%100}%;background:${["#E0472B","#2A55B5","#1F6B4F","#E9B03A","#1E7F86"][i%5]};animation-delay:${(i%9)*0.1}s;animation-duration:${1.6+(i%5)*0.3}s"></i>`).join("")}</div>`;
   $("overlay").innerHTML=`<div class="over"><div class="box win">${conf}${momentBild("fwgo")}${TX.fashion_week_is_yours}${v.toLocaleString(TX.en_us)}${TX.based_on_your_revenue}${S.sold}${TX.pairs_sold}${S.floors.length}${TX.floors}${S.cleared}${TX.hideouts_cleared}${Math.round(S.t/60)}${TX.minutes_accept_not_yet}`;
   $("acc").onclick=()=>{ S.exited=true; S.exitMoney=v; S.money+=v; S.earned+=v; S.exitBezahlt=true; $("overlay").innerHTML=""; paused=false; setPauseUI();
     kapitelKarte(TX.x_kap2_kap,TX.x_kap2_titel,szKapitel2,()=>once("ch2",TX.x_neues_gebiet,`${TX.with}${v.toLocaleString(TX.en_us)}${TX.behind_you_you_can}`)); };
@@ -60,11 +60,11 @@ function drawZone(c,F,t){ const w=W*T, h=TOPR()*T, st=zoneState();
   const title = st==="open"?TX.x_kap2_bald: st==="ready"?TX.x_fw_starten: st==="live"?TX.fashion_week_running: st==="offer"?TX.x_angebot: st==="wait"?TX.x_neuer_versuch:TX.x_gesperrt;
   const sub = st==="locked"?`${TX.noch}${FW_FORSCHUNGEN-resFertig()}${TX.research_steps_to_go}${resFertig()}${TX.of_2}${FW_FORSCHUNGEN}`: st==="ready"?TX.x_hier_tippen: st==="open"?`${TX.x_startkapital}${S.exitMoney.toLocaleString(TX.en_us)}`: st==="wait"?`in ${Math.ceil(S.fw.retry-S.t)}${TX.x_sekunden}`: "";
   if(st==="ready"||st==="offer"){ c.fillStyle="rgba(242,180,65,"+(0.55+Math.sin(t*4)*0.25)+")"; c.beginPath(); c.roundRect(w/2-T*2.4,h*0.2,T*4.8,h*0.5,10); c.fill(); }
-  if(st==="locked"||st==="wait") rund(c,w/2-T*1.9,h*.3+T*.42,T*3.8,T*.76,T*.2,"rgba(43,36,80,.82)");
+  if(st==="locked"||st==="wait") rund(c,w/2-T*1.9,h*.3+T*.42,T*3.8,T*.76,T*.2,"rgba(30,27,22,.82)");
   // Schloss
   if(st==="locked"||st==="wait"){ const lx=w/2, ly=h*0.3; c.fillStyle="#FBF8F2"; c.beginPath(); c.roundRect(lx-T*0.2,ly,T*0.4,T*0.32,4); c.fill();
     c.strokeStyle="#FBF8F2"; c.lineWidth=3; c.beginPath(); c.arc(lx,ly,T*0.13,Math.PI,0); c.stroke(); }
-  c.fillStyle=(st==="ready"||st==="offer")?"#1B1A17":"#FBF8F2"; c.font=`800 ${T*0.3}px ${F}`;
+  c.fillStyle=(st==="ready"||st==="offer")?"#1E1D1B":"#FBF8F2"; c.font=`800 ${T*0.3}px ${F}`;
   c.fillText(title,w/2,(st==="locked"||st==="wait")?h*0.3+T*0.75:h*0.42);
   if(sub){ c.font=`700 ${T*0.2}px ${F}`; c.fillText(sub,w/2,(st==="locked"||st==="wait")?h*0.3+T*1.05:h*0.42+T*0.32); }
 }
@@ -85,7 +85,7 @@ function drawOberstadt(c,F,t,w,h){ const u=TOPR()-.4, ort=S.uhr&&S.uhr.ort;
     for(let i=0;i<xs.length-1;i++) stadtBlock(k,xs[i]+.4,-.2,xs[i+1]-.4,u-.36,frei,60+i*7,true);
     strassen(k,ROADS_X,[u],TOPR()*100); });
   // Deine Manufaktur
-  if(ort){ feld(c,ort.x,ort.y+TOPR(),c=>manufaktur(c,t)); c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; const b=c.measureText(TX.x_manufaktur).width+T*.2, y=(ort.y+TOPR())*T; rund(c,ort.x*T-b/2,y+T*.03,b,T*.23,T*.115,"#2B2450"); c.fillStyle="#FFE3A0"; c.fillText(TX.x_manufaktur,ort.x*T,y+T*.2); }
+  if(ort){ feld(c,ort.x,ort.y+TOPR(),c=>manufaktur(c,t)); c.font=`800 ${T*0.16}px ${F}`; c.textAlign="center"; const b=c.measureText(TX.x_manufaktur).width+T*.2, y=(ort.y+TOPR())*T; rund(c,ort.x*T-b/2,y+T*.03,b,T*.23,T*.115,"#1E1D1B"); c.fillStyle="#FFE3A0"; c.fillText(TX.x_manufaktur,ort.x*T,y+T*.2); }
 }
 function fwSheet(){ reopen=fwSheet;
   const zeile=m=>{ const habe=(S.fin[m]||0)+(S.fin[m+"_s"]||0), will=FW_NEED[m], ok=habe>=will;

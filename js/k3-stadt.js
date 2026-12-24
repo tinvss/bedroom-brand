@@ -23,12 +23,12 @@ function k3EtHolen(){ const E=k3Et(), e=k3EtDran(); if(!e||!E.da[e.id]) return f
   E.geholt[e.id]=true; const n=k3EtLohn(e); S.money+=n; S.earned+=n; k3Hoch(5); return true; }
 function k3EtZeigen(){ const el=$("k3etappe"), e=k3EtDran(); let h="";
   if(e){ const da=!!k3Et().da[e.id], st=!da&&e.st?e.st():null, nr=K3_ETAPPEN.indexOf(e)+1;
-    h=`<button class="${da?"da":""}" ${da?`data-hol="1"`:`data-was="1"`}><i>${da?"✓":nr}</i><span><b>${TX.k3_et[e.id][0]}</b>${st?` <u>${st[0]}/${st[1]}</u>`:""}</span><em>${da?`<q>${TX.k3_et_holen} </q>`:""}+${k3Fmt(k3EtLohn(e))}</em></button>`; }
+    h=`<button class="${da?"da":""}" ${da?`data-hol="1"`:`data-was="1"`}><i>${da?ZEICHEN.haken:nr}</i><span><b>${TX.k3_et[e.id][0]}</b>${st?` <u>${st[0]}/${st[1]}</u>`:""}</span><em>${da?`<q>${TX.k3_et_holen} </q>`:""}+${k3Fmt(k3EtLohn(e))}</em></button>`; }
   if(el.dataset.h===h) return; el.dataset.h=h; el.innerHTML=h;
   const b=el.querySelector("button"); if(b) b.onclick=()=>{ if(b.dataset.hol){ if(k3EtHolen()){ KLANG.feier(); brumm([20,40,20]); hud(); } } else k3EtSheet(); }; }
 function k3EtSheet(){ reopen=null; const E=k3Et(), dran=k3EtDran();
   openSheet(`<h3>${TX.k3_et_titel}</h3><p>${TX.k3_et_text}</p>${heuteAn()?heuteOpt():""}`+K3_ETAPPEN.map(e=>{ const da=E.da[e.id];
-    return `<div class="k3etz ${da?"an":""} ${e===dran?"dran":""}"><i>${da?"✓":K3_ETAPPEN.indexOf(e)+1}</i><div><b>${TX.k3_et[e.id][0]}</b><span>${TX.k3_et[e.id][1]}</span></div><em>${k3Fmt(k3EtLohn(e))}</em></div>`; }).join(""),heuteKnopf); }
+    return `<div class="k3etz ${da?"an":""} ${e===dran?"dran":""}"><i>${da?ZEICHEN.haken:K3_ETAPPEN.indexOf(e)+1}</i><div><b>${TX.k3_et[e.id][0]}</b><span>${TX.k3_et[e.id][1]}</span></div><em>${k3Fmt(k3EtLohn(e))}</em></div>`; }).join(""),heuteKnopf); }
 
 /* ================= Kapitel 3: Raus aus der Stadt ================= */
 // Wem kein Haus mehr gehört, der geht, und zwar für immer. Er kauft und greift nie wieder an und lässt etwas da.
@@ -72,7 +72,7 @@ const K3_EREIGNISSE={
    nein:E=>{ S.k3.g[E.id].aus=S.t+K3_STREIK; k3Pop(k3Geb(E.id),TX.k3_pop_streik,"#FF6B5B"); }},
  // Ein Star will auf dem Dach feiern
  promi:{ start:()=>k3Hype()>75?null:{id:k3Zufall(k3Meine()).id, preis:k3Rund(S.k3.budget*0.04+k3Skylinewert()*0.03)},
-   ja:E=>{ S.money-=E.preis; k3Hoch(28); k3Pop(k3Geb(E.id),TX.k3_pop_party,"#F2B441"); }, nein:()=>{}},
+   ja:E=>{ S.money-=E.preis; k3Hoch(28); k3Pop(k3Geb(E.id),TX.k3_pop_party,"#E9B03A"); }, nein:()=>{}},
  // Die Bürgermeisterin sammelt für einen Park und hat bei der Aufsicht ein gutes Wort
  park:{ start:()=>k3A().v<30?null:{id:k3Zufall(k3Meine()).id, preis:k3Rund(S.k3.budget*0.05+k3Skylinewert()*0.03)},
    ja:E=>{ S.money-=E.preis; k3A().v=Math.max(0,k3A().v-30); k3Hoch(4); }, nein:()=>{}},
@@ -84,7 +84,7 @@ const K3_EREIGNISSE={
  // Straßenfest: für kurze Zeit doppelte Einnahmen in einem Viertel
  fest:{ start:()=>{ const V=K3_VIERTEL.filter(v=>k3Meine().filter(b=>b.v===v.id&&b.typ!=="turm").length>=2); if(!V.length) return null; const v=k3Zufall(V), H=k3Meine().filter(b=>b.v===v.id);
      return {id:H[0].id, v:v.id, preis:k3Rund(H.reduce((a,b)=>a+k3Rate(b),0)*0.5)}; },
-   ja:E=>{ S.money-=E.preis; S.k3.fest={v:E.v,ende:S.t+K3_FEST}; k3Hoch(8); k3Meine().filter(b=>b.v===E.v).forEach(b=>k3Pop(b,"×2","#F2B441")); }, nein:()=>{}}};
+   ja:E=>{ S.money-=E.preis; S.k3.fest={v:E.v,ende:S.t+K3_FEST}; k3Hoch(8); k3Meine().filter(b=>b.v===E.v).forEach(b=>k3Pop(b,"×2","#E9B03A")); }, nein:()=>{}}};
 const k3EreGeht=E=>{ const D=K3_EREIGNISSE[E.art]; return D.geht?D.geht(E):S.money>=E.preis; };
 function k3EreStart(art){ const E=K3_EREIGNISSE[art].start(); if(!E) return false; S.k3.ereignis=Object.assign({art,ende:S.t+K3_ERE_ZEIT},E); return true; }
 function k3EreAntwort(ja){ const E=S.k3.ereignis; if(!E||(ja&&!k3EreGeht(E))) return false; S.k3.ereignis=null; K3_EREIGNISSE[E.art][ja?"ja":"nein"](E); return true; }

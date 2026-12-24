@@ -5,9 +5,9 @@ const DT=0.1, L=7;
 /* ================= Stammdaten ================= */
 const RAW={leder:{n:TX.tannery,col:"#8A5A35"}, gummi:{n:TX.rubber_plant,col:"#3A3A3A"}, metall:{n:TX.metal_yard,col:"#6C7A89"}, sand:{n:TX.sand_pit,col:"#D8C08A"}};
 const MODELS={
- runner: {n:"Runner",  p0:60,  col:"var(--runner)",  c2:"#E4572E", unlock:0,   need:{schaft:1,sohle:1}},
- court:  {n:"Court",   p0:84,  col:"var(--court)",   c2:"#2E6FE4", unlock:450, need:{schaft:1,sohle:1}},
- hightop:{n:"Hightop", p0:150, col:"var(--hightop)", c2:"#1F9E6E", unlock:1400,need:{schaft:2,sohle:1}}};
+ runner: {n:"Runner",  p0:60,  col:"var(--runner)",  c2:"#E0472B", unlock:0,   need:{schaft:1,sohle:1}},
+ court:  {n:"Court",   p0:84,  col:"var(--court)",   c2:"#2A55B5", unlock:450, need:{schaft:1,sohle:1}},
+ hightop:{n:"Hightop", p0:150, col:"var(--hightop)", c2:"#1F6B4F", unlock:1400,need:{schaft:2,sohle:1}}};
 const MACH_LOCK={lab:TX.needs_a_3rd_floor};
 const MACH={
  bench:{n:TX.workbench_with_an_employee, need:{leder:1,gummi:1}, out:"runner", cool:2, cost:100, d:TX.turns_leather_and_rubber, t:[10,7,5], up:[0,60,300], wage:2},

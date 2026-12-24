@@ -873,7 +873,7 @@ const TX={
  k3_p_platzt_pop: "GEPLATZT",
  k3_p_platzt_titel: "Die Blase ist geplatzt",
  k3_p_platzt_erkl: "<p>Zu heiß. Alle wollten gleichzeitig raus, die Aktie ist nichts mehr wert. Ein Zehntel deines Einsatzes bleibt.</p><p>Die Tafel wackelt vor dem Platzen, aber manchmal nur kurz, und manchmal wackelt sie umsonst. Mit Häusern derselben Branche bist du Insider und siehst die Zone, in der es platzt.</p><p>Das ist das Spiel: früh das kleine sichere Plus, oder noch ein roter Anruf für das Dreifache.</p>",
- k3_p_legende: "<span><b style=\"background:#1F9E6E\"></b>sanft</span><span><b style=\"background:#E0A21F\"></b>mehr</span><span><b style=\"background:#D9372B\"></b>schnell und heiß</span><span><b style=\"background:#7B5BC0\"></b>Gerücht: kühlt ab</span>",
+ k3_p_legende: "<span><b style=\"background:#1F6B4F\"></b>sanft</span><span><b style=\"background:#E0A21F\"></b>mehr</span><span><b style=\"background:#D9372B\"></b>schnell und heiß</span><span><b style=\"background:#1E7F86\"></b>Gerücht: kühlt ab</span>",
  k3_p_erkl: "<p>Hier <b>pumpst du Aktien</b>: billig einsteigen, Anrufe annehmen, verkaufen, bevor die Blase platzt.</p><p><b>Grün</b> steigt sanft, <b>rot</b> schnell, macht die Aktie aber heiß. Je heißer, desto größer jeder Sprung.</p><p>Wackelt die Tafel, wird es knapp. Zu spät verkauft, bleibt ein Zehntel.</p><p>Häuser derselben Branche helfen dir dabei.</p>",
  k3_p_chef_d: "Hier sitzt du. Jeder Anruf ist ein verkauftes Paket der aktuellen Aktie. Tipp auf ein klingelndes Telefon im ganzen Saal und verkauf es selbst, die Farbe zeigt, wie stark der Kurs springt und wie heiß es wird.",
  k3_p_tisch_d: "Ein Tisch mehr heißt ein Telefon mehr. Mehr Telefone, die Aktie steigt schneller. Und wird schneller heiß.",

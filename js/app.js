@@ -12,5 +12,5 @@ function appSheet(){ if(appFrage){ const f=appFrage; appFrage=null; f.prompt(); 
 // Nach dem Laden bekommt der Helfer im Hintergrund die Liste aller Dateien dieser Seite und legt sie für unterwegs ab
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)) addEventListener("load",()=>{
   navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{
-    const da=performance.getEntriesByType("resource").map(e=>e.name).filter(u=>u.startsWith(location.origin)||u.includes("fonts.g"));
+    const da=performance.getEntriesByType("resource").map(e=>e.name).filter(u=>u.startsWith(location.origin));
     r.active.postMessage({art:"merken", seite:location.origin+location.pathname, dateien:da}); }).catch(()=>{}); });
