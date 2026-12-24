@@ -17,6 +17,7 @@ const TROPHAEEN=[
  {id:"forschung", kap:1, ok:()=>allResearched(), st:()=>[resFertig(),TECH.length]},
  {id:"auftrag",   kap:1, ok:()=>(S.ruf||0)>=1},
  {id:"ruf",       kap:1, ok:()=>rufSterne()>=5, st:()=>[S.ruf||0,RUF_STUFEN[4]]},
+ {id:"serie",     kap:1, ok:()=>SERIEN.some(samVoll), st:()=>[Math.max(...SERIEN.map(samIn)),6]},
  {id:"modewoche", kap:1, ok:()=>S.exited||!!(S.fw&&S.fw.state==="won")},
  {id:"uhr",       kap:2, ok:()=>!!S.uhr&&boutiquen().some(b=>b.verkauft>=1)},
  {id:"meister",   kap:2, ok:()=>S.meisterFertig},
@@ -31,6 +32,7 @@ const TROPHAEEN=[
  {id:"finale",    kap:3, ok:trFinale},
  {id:"sauber",    kap:3, ok:()=>trFinale()&&!!S.k3.fin.bilanz&&!S.k3.fin.bilanz.razzien},
  {id:"alles",     kap:3, ok:()=>trFinale()&&k3Meine().length===K3_GEB.length},
+ {id:"sammlung",  kap:3, ok:()=>samZahl()>=SAM_ALLE.length, st:()=>[samZahl(),SAM_ALLE.length]},
  {id:"hart",      kap:3, ok:()=>trFinale()&&!!S.hart}];
 const trZahl=()=>TROPHAEEN.filter(t=>trHat[t.id]).length;
 const TR_POKAL=an=>`<svg width="26" height="26" viewBox="0 0 26 26" style="flex:none"><path d="M7 3h12v7a6 6 0 0 1-12 0z" fill="${an?"#E9B03A":"#D5CCBC"}"/><path d="M7 5H3v2a4 4 0 0 0 4 4M19 5h4v2a4 4 0 0 1-4 4" fill="none" stroke="${an?"#E9B03A":"#D5CCBC"}" stroke-width="2"/><path d="M12 15h2v4h-2zM8 20h10v3H8z" fill="${an?"#8A5A35":"#ABA394"}"/></svg>`;
@@ -72,9 +74,10 @@ function neuSheet(){ reopen=null; const frei=!!trHat.finale;
       b.dataset.sicher="1"; b.style.borderColor="var(--bad)"; b.querySelector("b").textContent=TX.x_neu_sicher; b.querySelector("span").textContent=TX.x_neu_sicher_s; })); }
 // Leiste, solange man selbst pausiert hat. In Kapitel 3 der einzige Weg zu Trophäen und neuem Spiel.
 function pausenLeiste(an){ const el=$("pausenleiste"); el.classList.toggle("an",an); if(!an) return;
-  el.innerHTML=`${S.hart?`<div><i>${TX.x_neu_hart}</i></div>`:""}<button data-pl="t">${TR_POKAL(true)}<span>${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</span></button>${heuteAn()?`<button data-pl="h"><span>${TX.x_tag_titel}</span></button>`:""}${S.factory?`<button data-pl="m">${schuhSvg("runner",30)}<span>${TX.x_ma_titel}</span></button>`:""}${eigeneMarke()?`<button data-pl="b"><span>${TX.x_te_titel}</span></button>`:""}<button data-pl="g"><span>${TX.x_geht_titel}</span></button><button data-pl="n"><span>${TX.x_neu_titel}</span></button>${zaehlOrt&&ZAEHL_KONTO?`<button data-pl="z"><span>${TX.x_zl_titel}</span></button>`:""}`;
+  el.innerHTML=`${S.hart?`<div><i>${TX.x_neu_hart}</i></div>`:""}<button data-pl="t">${TR_POKAL(true)}<span>${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</span></button>${heuteAn()?`<button data-pl="h"><span>${TX.x_tag_titel}</span></button>`:""}${S.factory?`<button data-pl="m">${schuhSvg("runner",30)}<span>${TX.x_ma_titel}</span></button>`:""}${S.factory?`<button data-pl="s"><span>${TX.x_sa_titel} ${samZahl()}/${SAM_ALLE.length}</span></button>`:""}${eigeneMarke()?`<button data-pl="b"><span>${TX.x_te_titel}</span></button>`:""}<button data-pl="g"><span>${TX.x_geht_titel}</span></button><button data-pl="n"><span>${TX.x_neu_titel}</span></button>${zaehlOrt&&ZAEHL_KONTO?`<button data-pl="z"><span>${TX.x_zl_titel}</span></button>`:""}`;
   const zb=el.querySelector('[data-pl="z"]'); if(zb) zb.onclick=zaehlSheet;
   const mb=el.querySelector('[data-pl="m"]'); if(mb) mb.onclick=studioAuf;
+  const sb=el.querySelector('[data-pl="s"]'); if(sb) sb.onclick=samSheet;
   const tb=el.querySelector('[data-pl="b"]'); if(tb) tb.onclick=teilenAuf;
   el.querySelector('[data-pl="t"]').onclick=trSheet; const hb=el.querySelector('[data-pl="h"]'); if(hb) hb.onclick=heuteSheet; el.querySelector('[data-pl="n"]').onclick=neuSheet;
   const g=el.querySelector('[data-pl="g"]'); if(S.k3) g.remove(); else g.onclick=gehtsSheet; }

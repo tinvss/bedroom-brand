@@ -440,3 +440,15 @@ body:has(#sheet:not(:empty)) #trophae,body:has(#overlay:not(:empty)) #trophae{op
 /* Marke herzeigen: das Bild, der Knopf, sonst nichts */
 .teilen #teBild{flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center; padding:10px 20px 20px} .teilen #teBild img{max-width:100%; max-height:100%; display:block; border-radius:4px; box-shadow:0 0 0 1px rgba(30,27,22,.12); -webkit-user-select:auto; user-select:auto; -webkit-touch-callout:default}
 .teilen .ti{width:100%; box-sizing:border-box} .teilen .tt button:disabled{opacity:.45} .teilen #teSichern{background:none; color:#CFC6B5; font-size:15px; font-weight:600; font-stretch:100%; padding:14px 0 2px}
+/* Überraschungskarton und Fund. Solange der Fund offen ist, wartet jede Meldung dahinter. */
+#fund.an~#trophae{opacity:0}
+#paket{position:fixed; left:0; top:0; z-index:17; display:none; appearance:none; border:0; background:none; padding:4px; cursor:pointer; will-change:transform; -webkit-tap-highlight-color:transparent; touch-action:manipulation} #paket.an{display:block} #paket svg{display:block}
+#fund{position:fixed; left:50%; top:calc(var(--oben,120px) + 10px); z-index:24; display:none; width:min(300px,calc(100vw - 48px)); box-sizing:border-box; transform:translateX(-50%); appearance:none; font:inherit; color:var(--ink); text-align:center; background:var(--card); border:0; border-radius:8px; padding:14px 16px 14px; box-shadow:0 10px 34px rgba(30,27,22,.32); cursor:pointer}
+#fund.an{display:block; animation:fund .28s ease-out} #fund .fb{position:relative; height:132px} #fund .kt{position:absolute; left:50%; bottom:0; width:92px; margin-left:-46px} #fund .sch{position:absolute; inset:0 0 28px; display:flex; align-items:center; justify-content:center; animation:fundauf .55s .12s cubic-bezier(.2,1.4,.4,1) both}
+#fund span{display:block; margin-top:8px; font-size:13px; font-weight:600; color:var(--soft)} #fund b{display:block; font-size:24px; font-weight:800; font-stretch:115%; line-height:1.15} #fund p{margin:8px 0 0; font-size:13px; line-height:1.35; color:var(--ink)}
+#fund u{display:flex; justify-content:center; gap:5px; margin-top:9px} #fund i{width:22px; height:4px; background:#DDD3C1} #fund i.an{background:var(--akzent)}
+@keyframes fund{from{opacity:0; transform:translate(-50%,10px)}} @keyframes fundauf{from{opacity:0; transform:translateY(58px) scale(.4)}}
+@media (prefers-reduced-motion:reduce){ #fund.an,#fund .sch{animation:none} }
+.opt[data-sammlung]{justify-content:flex-start; gap:14px} .opt[data-sammlung]>div{flex:1}
+.samk{display:flex; justify-content:space-between; align-items:baseline} .samk span{font-size:13px; font-weight:600; color:var(--soft)} .samk span.an{color:var(--money)}
+.samg{display:grid; grid-template-columns:repeat(3,1fr); gap:14px 8px; padding:10px 0 14px} .samg div{display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0} .samg span{font-size:12px; font-weight:600; color:var(--soft)} .samg .an span{color:var(--ink)}

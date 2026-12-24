@@ -39,7 +39,7 @@ const ST_KEY="bb.stempel"+(testModus()?".test":"");
 let stempel={n:0,tag:"",dach:0}; try{ stempel=Object.assign(stempel,JSON.parse(localStorage.getItem(ST_KEY))||{}); }catch(e){}
 const stempelSichern=()=>{ try{ localStorage.setItem(ST_KEY,JSON.stringify(stempel)); }catch(e){} };
 const heuteAn=()=>!!S&&S.factory&&S.tutDone&&!!S.heute&&S.heute.a.length>0;
-const tagNeu=id=>({id,von:TAGWERK[id].wert(),n:TAGWERK[id].menge()});
+const tagNeu=id=>({id,k3:!!S.k3,von:TAGWERK[id].wert(),n:TAGWERK[id].menge()});
 const tagStand=a=>Math.max(0,Math.min(a.n,TAGWERK[a.id].wert()-a.von));
 const tagLohn=()=>{ const n=wegRate()*1.5; return S.k3?Math.max(50000,Math.round(n/10000)*10000):Math.max(100,Math.round(n/50)*50); };
 function tagStep(){ if(!S.factory||!S.tutDone) return; const t=tagHeute();
@@ -47,8 +47,9 @@ function tagStep(){ if(!S.factory||!S.tutDone) return; const t=tagHeute();
   if(!S.heute||S.heute.tag!==t){ const erst=!S.heute, w=frei([]); if(w.includes("verkauf")) w.sort((a,b)=>(b==="verkauf")-(a==="verkauf"));
     S.heute={tag:t,a:w.slice(0,3).map(tagNeu)}; if(!erst||S.sold>100) meldung(TX.x_tag_neu,TX.x_tag_titel,true,heuteSheet); return; }
   const H=S.heute;
-  // Was nicht mehr geht, etwa nach dem Umzug in ein neues Kapitel, wird getauscht. Fehlt eine Aufgabe, kommt sie nach.
-  H.a.forEach((a,i)=>{ if(!a.da&&!TAGWERK[a.id].geht()&&tagStand(a)<a.n){ const k=frei(H.a.map(x=>x.id))[0]; H.a[i]=k?tagNeu(k):null; } });
+  // Was nicht mehr geht, etwa nach dem Umzug in ein neues Kapitel, wird getauscht. Die Einnahmen immer: Ein Ziel aus der
+  // Werkstatt wäre in Nova Harbor nach einer Sekunde geschafft und brächte trotzdem den großen Lohn. Fehlt eine Aufgabe, kommt sie nach.
+  H.a.forEach((a,i)=>{ if(!a.da&&(!TAGWERK[a.id].geht()&&tagStand(a)<a.n||a.id==="umsatz"&&!!a.k3!==!!S.k3)){ const k=frei(H.a.map(x=>x.id))[0]; H.a[i]=k?tagNeu(k):null; } });
   H.a=H.a.filter(Boolean); if(H.a.length<3){ const k=frei(H.a.map(x=>x.id))[0]; if(k&&!H.fertig) H.a.push(tagNeu(k)); }
   for(const a of H.a) if(!a.da&&tagStand(a)>=a.n){ a.da=true; const n=tagLohn(); S.money+=n; meldung(TX.x_tag_text(a.id,a.n),`${TX.x_tag_geschafft} +${zahl(n)}`,false,heuteSheet); }
   if(!H.fertig&&H.a.length&&H.a.every(a=>a.da)){ H.fertig=true;

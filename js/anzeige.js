@@ -155,7 +155,7 @@ function hud(){
 function melderKnopf(an,text){ const b=$("melder"); b.classList.toggle("an",an); const art=text.replace(/\d+/g,""); if(an&&b.dataset.t!==art){ b.dataset.t=art; b.classList.remove("neu"); void b.offsetWidth; b.classList.add("neu"); } if(!an){ b.dataset.t=""; $("tip").classList.remove("auf"); } }
 /* ================= Schuhe ================= */
 // Preise, neue Modelle und Ruf haben ein eigenes Fenster. Vorher lagen sie immer unter dem Turm.
-function schuheSheet(){ reopen=null; openSheet(`<h3>${aktivesWerk().name==="uhren"?TX.x_tab_uhren:TX.x_tab_schuhe}</h3><p>${aktivesWerk().name==="uhren"?TX.x_uhren_s:TX.x_schuhe_s}</p>${S.factory&&aktivesWerk().name!=="uhren"?markeOpt()+teilenOpt():""}<div class="mk" id="market"></div>${aufOffen()&&aktivesWerk().name!=="uhren"?rufZeile():""}`,()=>{ hud(); const m=document.querySelector("[data-studio]"); if(m) m.onclick=studioAuf; const t=document.querySelector("[data-teilen]"); if(t) t.onclick=teilenAuf; }); }
+function schuheSheet(){ reopen=null; openSheet(`<h3>${aktivesWerk().name==="uhren"?TX.x_tab_uhren:TX.x_tab_schuhe}</h3><p>${aktivesWerk().name==="uhren"?TX.x_uhren_s:TX.x_schuhe_s}</p>${S.factory&&aktivesWerk().name!=="uhren"?markeOpt()+teilenOpt():""}<div class="mk" id="market"></div>${S.factory?samOpt():""}${aufOffen()&&aktivesWerk().name!=="uhren"?rufZeile():""}`,()=>{ hud(); const m=document.querySelector("[data-studio]"); if(m) m.onclick=studioAuf; const t=document.querySelector("[data-teilen]"); if(t) t.onclick=teilenAuf; const sa=document.querySelector("[data-sammlung]"); if(sa) sa.onclick=samSheet; }); }
 // Der Melder zeigt nur den ersten Satz. Wer mehr wissen will, tippt darauf.
 // Katyas Test: Lange Meldungen werden überlesen, kurze nicht.
 function tipKurz(html,mitKnopf){

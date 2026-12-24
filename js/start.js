@@ -18,7 +18,7 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
   $("tTurm").onclick=()=>switchView("turm"); $("tStadt").onclick=()=>switchView("stadt");
   $("tForsch").onclick=()=>{ if(S.uhr&&S.haus==="uhren") forschungSheet2(); else if(S.uhr) openSheet(`${TX.research_complete_sohle_has}`); else if(S.floors.length>=3) researchSheet(); else openSheet(`${TX.research_research_opens_once}`); };
   $("pause").onclick=()=>{ paused=!paused; setPauseUI(); pausenLeiste(paused); };
-  $("fleet").onclick=fleetSheet; $("tSchuhe").onclick=schuheSheet; $("auftrag").onclick=auftragSheet; $("melder").onclick=()=>$("tip").classList.toggle("auf");
+  $("fleet").onclick=fleetSheet; $("tSchuhe").onclick=schuheSheet; $("auftrag").onclick=auftragSheet; $("paket").onclick=paketAuf; $("fund").onclick=()=>{ fundBis=0; $("fund").classList.remove("an"); samSheet(); }; $("melder").onclick=()=>$("tip").classList.toggle("auf");
   tippe(tcv,(cx,cy)=>{ const r=tcv.getBoundingClientRect(), x=(cx-r.left)/TS+TVX, y=(cy-r.top)/TS-TVY;
     for(let k=hits.length-1;k>=0;k--){ const h=hits[k]; if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){ h.act(); return; } } });
   tippe(cv,(cx,cy)=>{ const r=cv.getBoundingClientRect(), y=(cy-r.top)/T-TOPR();
@@ -39,7 +39,7 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
     // und Vergleiche mit S.t (Treffer, Blitze) stimmen weiter.
     animT=S.t+(paused?0:acc);
     if(S.k3){ if(S.k3.ansicht==="par") drawParkett(dt); else drawK3(dt); } else if(view==="stadt") drawCity(); else drawTower(dt); if(!pressing){ tutUpdate(); sheetAuffrischen(dt); } ui+=dt; if(ui>0.2&&!pressing){ ui=0; if(view==="turm"&&!S.k3) renderHand(); hud(); auftragKarte(); }
-    gefuehl(dt); trStep(dt); rueckkehrStep(dt); zaehlStep(dt); markeStep(); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); } })(last);
+    gefuehl(dt); trStep(dt); rueckkehrStep(dt); zaehlStep(dt); markeStep(); sammlungStep(dt); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); } })(last);
   addEventListener("pagehide",saveGame); document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveGame(); else zaehlRueckkehr(); });
   renderTower(); hud(); intro(); zaehle(TX.x_zl_sprache); zaehlRueckkehr();
   // Mit ?test=k3 in der Adresse direkt zum Angebot für Kapitel 3

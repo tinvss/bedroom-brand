@@ -100,7 +100,7 @@ function einLieferStep(v){ const Lp=pathLen(v.weg);
 // Die erste Boutique sitzt am Haus, weitere eröffnest du in Vierteln der Stadt.
 function boutiquen(){ const U=S.uhr; return U ? [U.boutique].concat(U.boutiquen||[]) : []; }
 const replikaLast=(B,m)=>(S.uhr.repliken||[]).filter(r=>r.b===B&&r.m===m).reduce((a,r)=>a+r.str,0);
-const uhrPreisIn=(B,m)=>Math.max(80,Math.round(UHREN[m].p0/(1+(B.s[m]||0)/3)/(1+replikaLast(B,m)/5)));
+const uhrPreisIn=(B,m)=>Math.max(80,Math.round(UHREN[m].p0*samFaktor()/(1+(B.s[m]||0)/3)/(1+replikaLast(B,m)/5)));
 const uhrPreis=(m)=>{ const bs=boutiquen(); return bs.length?Math.max(...bs.map(B=>uhrPreisIn(B,m))):UHREN[m].p0; };
 const boutiquePreis=()=>Math.round(4000*Math.pow(1.6,(S.uhr.boutiquen||[]).length));
 
