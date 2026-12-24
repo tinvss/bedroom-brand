@@ -28,7 +28,7 @@ const TUT=[
  {t:TX.goods_travel_to_the, optT:TX.take_assembly_it_builds, view:"turm", tower:()=>emptySlot(2), opt:'[data-b="asm"]', preis:()=>MACH.asm.cost, ziel:MACH.asm.n, done:()=>hasM("asm")},
  {t:TX.gangs_are_coming_soon, optT:TX.the_gear_shop_turns, view:"turm", tower:()=>emptySlot(6), opt:'[data-b="equip"]', preis:()=>MACH.equip.cost, ziel:MACH.equip.n, done:()=>hasM("equip")},
  {t:TX.the_gear_shop_needs, optT:TX.build_route, view:"stadt", city:()=>S.sources[4], opt:'[data-go="weg"]', preis:()=>routeCost(S.sources[4]), ziel:TX.x_ziel_metall, done:()=>S.sources[4].trucks>0},
- {t:TX.the_green_circle_is, optT:TX.build_a_guard_post, view:"stadt", city:()=>({x:5.5,y:10.5}), opt:'[data-go="posten"]', preis:postCost, ziel:TX.x_ziel_posten, done:()=>S.posts.length>0},
+ {t:TX.the_green_circle_is, optT:TX.build_a_guard_post, view:"stadt", city:()=>erstesFeld(), opt:'[data-go="posten"]', preis:postCost, ziel:TX.x_ziel_posten, done:()=>S.posts.length>0},
  {t:TX.from_here_it_s, el:()=>$("ziel"), info:true, last:true}
 ];
 // Fünfzehn Schritte am Stück schrecken ab. Vier kurze Abschnitte mit Punkten zeigen, dass es gleich weitergeht.
@@ -58,6 +58,7 @@ const tutObenAn=()=>$("tutBox").classList.contains("oben")&&$("tutBox").style.di
 function tutBeenden(){ if(tutZuFrueh()) return;
   if(!tutFragt()){ tutEndeAb=performance.now(); tutUpdate(); return; }
   tutEndeAb=0; tutOn=false; tutQ=[]; S.tutDone=true; if(S.tapPause||S.alarmPause){ S.tapPause=false; S.alarmPause=false; paused=false; setPauseUI(); } tutUpdate(); }
+let tutFensterZu="";
 function tutUpdate(){
   const ring=$("tutRing"), box=$("tutBox");
   if(!tutOn||$("overlay").innerHTML||$("pausenleiste").classList.contains("an")||document.querySelector("#sheet [data-still]")){   // Trophäen und neues Spiel: da redet das Tutorial nicht hinein
@@ -68,6 +69,9 @@ function tutUpdate(){
   if(!st){ if(tutI>=TUT.length&&!S.tutDone){ S.tutDone=true; S.lastExplain=S.t; } tutOn=false; ring.style.display="none"; box.style.display="none"; document.documentElement.style.removeProperty("--fensterhoch"); return; }
   const fromQ=st===tutQ[0], stepKey=fromQ?"q"+st.id:tutI;
   let text=st.t, r=null, hell=!!st.frei, prog=st.prog?st.prog():"";
+  // Hält das Spiel für einen Dieb an, geht das Fenster von eben zu. Sonst verdeckte es den Dieb oder den Reiter zur Stadt, und alles stand.
+  // Nur einmal je Schritt, danach darf man wieder jedes Fenster öffnen.
+  if((S.tapPause||S.alarmPause)&&fromQ&&!st.opt&&tutFensterZu!==stepKey){ tutFensterZu=stepKey; $("sheet").innerHTML=""; reopen=null; }
   const sheetOpen=!!$("sheet").innerHTML;
   // Reicht das Geld noch nicht, zeigt der Ring nicht auf das Ziel. Vorher lief man in ein Fenster, in dem alles grau war,
   // machte es wieder zu und stand vor demselben Ring. Jetzt steht da, worauf man spart und was man solange tun kann.
@@ -120,17 +124,25 @@ function liftRect(f){ if(!aktivesWerk().lifts[f]) return null; const sx=dirOf(f)
 function bandRect(f){ if(!aktivesWerk().floors[f]) return null; const laneY=towerTop(f)+BAND_Y; return {x:X0-6,y:laneY-12,w:SLW*L+12,h:(DURCH_Y-BAND_Y)+24}; }
 function doorRect(f){ if(!aktivesWerk().floors[f]) return null; const side=dirOf(f)===1?18:472, laneY=towerTop(f)+BAND_Y; return {x:side-10,y:laneY-80,w:30,h:40}; }
 function hint(key,steps,force){ if(S.seen[key]) return; if(!S.tutDone&&tutOn&&tutI<TUT.length&&!force) return; if(!force&&(S.t-(S.lastExplain??-99)<25||$("overlay").innerHTML)) return; S.lastExplain=S.t; S.seen[key]=true; if(!tutOn) tutI=TUT.length; tutOn=true; switchView(steps[0].view||"turm"); tutQ.push(...steps); }
+// Öffnet ein Tipp hier wirklich das Fenster für einen neuen Posten? Gleiche Abstände wie in cityTap, etwas Luft dazu.
+// Gemessen zeigte die Hilfe nach dem ersten Überfall in 66 von 71 Fällen auf eine Bude oder das eigene Viertel, und man lief im Kreis.
+const feldFrei=c=>{ const weg=(L,r)=>!L||L.every(q=>dist(q,c)>r);
+  return c.x>0&&c.x<W&&c.y>0&&c.y<H&&dist(c,HQ)>0.95&&!(S.uhr&&S.uhr.ort&&dist(c,S.uhr.ort)<=0.95)&&weg(S.sources,.9)&&weg(S.fakes,.5)&&weg(S.nests.filter(n=>n.alive),.85)&&weg(S.squads,.65)
+    &&weg(S.districts,1)&&weg(S.districts.map(ladenOrt),.55)&&weg(S.districts.map(boutiqueOrt),.55)&&weg(S.decoys,.8)&&weg(S.posts,.8)&&!(S.uhr&&S.uhr.repliken&&!weg(S.uhr.repliken,.5)); };
+// Das freie Feld im grünen Kreis, das am nächsten an diesen Punkten liegt. Wer auf der Straße steht, ist auch erlaubt.
+function freiesFeld(punkte){ let best=null, bw=1e9; for(let x=.5;x<W;x++) for(let y=.5;y<H;y++){ const c={x,y}; if(dist(c,HQ)>SUPPLY_R||!feldFrei(c)) continue;
+    const w=Math.min(...punkte.map(q=>dist(q,c)))+dist(c,HQ)*.05; if(w<bw){ bw=w; best=c; } } return best; }
+// Ein Vorschlag, der stehen bleibt, solange er frei ist
+const feldVorschlag=punkte=>{ let f=null; return ()=>f&&feldFrei(f)?f:(f=freiesFeld(punkte())||f||{x:5.5,y:10.5}); };
+const erstesFeld=feldVorschlag(()=>[{x:5.5,y:10.5}]);
 function robGuide(p,src){
   const nPosts=S.posts.length, name=src.k==="leder"?TX.leather:src.k==="gummi"?TX.rubber:TX.metal;
   // Vorschlag: ein freies Feld an dieser Route, möglichst im grünen Kreis
-  const path=pathOf(src); let spot=null;
-  for(let k=0;k<=20&&!spot;k++){ const q=pointAt(path,pathLen(path)*(1-k/20)); const c={x:Math.floor(q.x)+1.5,y:Math.floor(q.y)+0.5};
-    if(dist(c,HQ)<=SUPPLY_R&&dist(c,HQ)>0.9) spot=c; }
-  spot=spot||{x:HQ.x+1,y:HQ.y-1.5};
+  const spot=feldVorschlag(()=>{ const path=pathOf(src); return Array.from({length:21},(_,k)=>pointAt(path,pathLen(path)*k/20)); });
   paused=true; setPauseUI(); if(!tutOn) tutI=TUT.length; tutOn=true; switchView("stadt");
   tutQ.push({id:1, view:"stadt", city:()=>p, info:true, t:`${TX.raid_your}${name}${TX.truck_was_robbed_the}${name}${TX.will_run_short_in}${name}${TX.will_stand_still}`, onNext:()=>{ paused=false; setPauseUI(); }},
-    {id:2, view:"stadt", city:()=>spot, opt:'[data-go="posten"]', t:TX.this_is_how_you, optT:TX.build_a_guard_post_2, preis:postCost, ziel:TX.x_ziel_posten, done:()=>S.posts.length>nPosts},
-    {id:3, view:"stadt", city:()=>S.posts[S.posts.length-1]||spot, info:true, t:TX.the_yellow_bar_on});
+    {id:2, view:"stadt", city:spot, opt:'[data-go="posten"]', t:TX.this_is_how_you, optT:TX.build_a_guard_post_2, preis:postCost, ziel:TX.x_ziel_posten, done:()=>S.posts.length>nPosts},
+    {id:3, view:"stadt", city:()=>S.posts[S.posts.length-1]||spot(), info:true, t:TX.the_yellow_bar_on});
 }
 
 function shopHint(){ if(S.seen.shopHint||!S.tutDone) return; const fin=Object.values(S.fin).reduce((a,b)=>a+b,0);

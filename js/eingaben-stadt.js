@@ -1,5 +1,9 @@
 // Menüs in der Stadt: Tippen auf die Karte, Fuhrpark
 /* ================= Eingaben: Stadt ================= */
+// Reicht es für eine Razzia? Gemessen über 288 Razzien: Ein Posten mit Ausrüstung schafft rund 30 Verteidigung, ohne nur etwa 12.
+// Ein einzelner Posten verlor am Anfang immer, und das Fenster nannte dazu nur zwei Zahlen, die man nicht vergleichen konnte.
+const razziaPosten=()=>S.posts.filter(p=>!p.away&&p.hp>0), razziaKraft=()=>razziaPosten().reduce((a,p)=>a+(p.stock>=10?30:12.5)*postStufe(p).trupp,0);
+const razziaReicht=n=>!!n&&razziaKraft()>=n.hp;
 function cityTap(x,y){
   const rd=S.raiders.filter(r=>dist(r,{x,y})<0.85).sort((a,b)=>dist(a,{x,y})-dist(b,{x,y}))[0];
   if(rd){ const beimTrupp=S.squads.some(q=>dist(q,rd)<2.2);   // während einer Razzia deckst du deinen Trupp
@@ -41,7 +45,7 @@ function cityTap(x,y){
       S.shots.push({a:{x:HQ.x,y:HQ.y-0.4},b:{x:nest.x,y:nest.y},ttl:0.25,max:0.25});
       if(nest.hp<=0){ nest.alive=false; S.cleared++; S.lastClear=S.t; const dd=S.districts[nest.district]; if(dd) delete dd.nest; pop(nest,TX.x_ausgehoben,"#1F7A55"); beuteZurueck(nest); }
       return; }
-    const avail=S.posts.filter(p=>!p.away&&p.hp>0), mitAus=avail.filter(p=>p.stock>=10).length, str=avail.length*10+mitAus*4;
+    const avail=razziaPosten(), reicht=razziaReicht(nest), fehlt=Math.ceil((nest.hp-razziaKraft())/30), leer=avail.some(p=>p.stock<10);
     const cost=200+S.razzias*100, ok=avail.length>0&&S.money>=cost;
     // Der Netzwerfer ist eine Zeile im Fenster. Vorher fing er jeden Tipp ab, und die Razzia war nicht mehr erreichbar.
     const werfer=RES2().werfer&&S.uhr&&S.uhr.ort&&dist(nest,S.uhr.ort)<=werferWeite();
@@ -49,7 +53,7 @@ function cityTap(x,y){
       :S.t<(S.werferCd||0)?`${TX.still_reloading}${Math.ceil(S.werferCd-S.t)}${TX.seconds_2}`:"";
     const wText=wGrund||`${werferSchaden(nest)}${TX.damage_in_one_throw}${WERFER_LADEN}${TX.seconds_of_reloading_in}`;
     const wZeile=werfer?`<div class="opt ${wGrund?"off":""}" ${wGrund?"":'data-wf="1"'}${TX.throw_a_net_from}${wText}</span></div><em>${WERFER_KOSTEN}${TX.gear_4}`:"";
-    openSheet(`${TX.hideout}${beuteText(nest)?`${TX.your_loot_is_here}${beuteText(nest)}${TX.a_raid_gets_it}`:""}${TX.defence}${Math.round(nest.hp)}${TX.you_can_pull_the}${avail.length}${TX.posts_strength_about}${str}. <b>${mitAus}${TX.posts_have_enough_gear}${wZeile}<div class="opt ${ok?"":"off"}" ${ok?'data-go="1"':""}${TX.raid_with_every_available}${avail.length?"":TX.build_guard_posts_first}</span></div><em>${cost}</em></div>`,
+    openSheet(`${TX.hideout}${beuteText(nest)?`${TX.your_loot_is_here}${beuteText(nest)}${TX.a_raid_gets_it}`:""}<p class="rot"${reicht?` style="color:var(--money)!important"`:""}>${reicht?TX.x_ra_ja:TX.x_ra_nein(fehlt)}${!reicht&&leer?" "+TX.x_ra_leer:""}</p><p>${TX.x_ra_text}</p>${wZeile}<div class="opt ${ok?"":"off"}" ${ok?'data-go="1"':""}${TX.raid_with_every_available}${avail.length?"":TX.build_guard_posts_first}</span></div><em>${cost}</em></div>`,
       ()=>{ const w=document.querySelector("[data-wf]"); if(w) w.onclick=()=>{ werferSchuss(nest); if(nest.alive) cityTap(x,y); else $("sheet").innerHTML=""; };
         const b=document.querySelector("[data-go]"); if(b) b.onclick=()=>{ S.money-=cost; S.razzias++; S.razziaT=S.t; const ni=S.nests.indexOf(nest);
         avail.forEach(po=>{ po.away=true; const eq=po.stock>=10; if(eq) po.stock-=10;   // Ausrüstung kommt mit

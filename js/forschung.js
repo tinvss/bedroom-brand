@@ -33,7 +33,7 @@ function resFehlt(T,prog,namen){ if(!T) return [];
 const resFehltText=(T,prog,namen)=>resFehlt(T,prog,namen).map(x=>x.r+" "+x.n).join(", ");
 function resBlock(){ const T=resTech(); if(!T) return null;
   const need=Object.entries(T.cost).filter(([k,v])=>(S.resProg[k]||0)<v).map(([k])=>k);
-  if(!findM(m=>m.t==="lab")) return {msg:TX.you_don_t_have_2, go:()=>guide({tower:firstEmptyAfterAsm, opt:'[data-b="lab"]', optT:TX.take_the_lab, done:()=>!!findM(m=>m.t==="lab")},TX.tap_this_spot_here)};
+  if(!findM(m=>m.t==="lab")) return {msg:TX.you_don_t_have_2, go:()=>guide({tower:firstEmptyAfterAsm, opt:'[data-b="lab"]', optT:TX.take_the_lab, preis:()=>MACH.lab.cost, ziel:TX.x_ziel_labor, done:()=>!!findM(m=>m.t==="lab")},TX.tap_this_spot_here)};
   for(const k of need){ const n=MODELS[k].n;
     if(!S.open[k]) return {msg:`${TX.you_need}${n}${TX.shoes_for_that_design}`, go:()=>guide({el:()=>document.querySelector(`[data-un="${k}"]`), done:()=>S.open[k]},`${TX.this_is_where_you}${n}${TX.after_that_switch_an}${n}${TX.um}`)};
     if(!findM(m=>m.t==="asm"&&m.model===k)) return {msg:`${TX.your_lab_gets_no}${n}${TX.shoes_switch_an_assembly}${n}${TX.um}`, go:()=>guide({tower:()=>findM(m=>m.t==="asm"), opt:`[data-mo="${k}"]`, optT:`${TX.pick_2}${n}.`, done:()=>!!findM(m=>m.t==="asm"&&m.model===k)},`${TX.tap_this_assembly}`)}; }
