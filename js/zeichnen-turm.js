@@ -161,12 +161,14 @@ function drawDu(c,x,y){ const d=Math.max(0,1-(animT-stichT)*6), arm=d*7;
   c.strokeStyle="#E0472B"; c.lineWidth=4.5; c.lineCap="round"; c.beginPath(); c.moveTo(x+5,y); c.lineTo(x+16,y+8-arm); c.stroke(); c.strokeStyle="#6C7A89"; c.lineWidth=1.4; c.beginPath(); c.moveTo(x+17,y+4-arm); c.lineTo(x+17,y+13-arm); c.stroke(); }
 function drawTower(dt){
   if(!tctx) return; const W=aktivesWerk(); zimmerZoom(dt); sizeTower();
-  const c=tctx, n=W.floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0, H2=towerH(), ob=-TVY, unt=TVH-TVY, grund=H2-6;
+  const c=tctx, n=W.floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0, ob=-TVY, unt=TVH-TVY, grund=towerH()-6;
   c.setTransform(TDPR*TS,0,0,TDPR*TS,-TVX*TDPR*TS,TVY*TDPR*TS); hits=[];
-  const floorTop=f=>ROOF+nextH+(n-1-f)*FH;
   draussen(c,ob,unt,grund,grund-ROOF-nextH);
+  hausMalen(c,W,nextH,dt); }
+// Das Haus allein, vom Dach bis zum Keller. bild: für das Bild zum Teilen, ohne Hinweise, freie Plätze und Anzeigen zum Tippen.
+function hausMalen(c,W,nextH,dt,bild){ const n=W.floors.length, grund=ROOF+nextH+n*FH+kellerH(), floorTop=f=>ROOF+nextH+(n-1-f)*FH;
   // Haus: erst der Schatten, dann Mauer und Dach
-  c.fillStyle="rgba(30,27,22,.14)"; c.fillRect(494,ROOF+nextH+10,14,grund-ROOF-nextH-10);
+  if(!bild){ c.fillStyle="rgba(30,27,22,.14)"; c.fillRect(494,ROOF+nextH+10,14,grund-ROOF-nextH-10); }
   c.fillStyle="#A64B36"; c.fillRect(10,ROOF+nextH-2,480,grund-ROOF-nextH+2); c.fillStyle="#8C3827"; c.fillRect(478,ROOF+nextH-2,12,grund-ROOF-nextH+2);
   dach(c,ROOF+nextH,aktivesHaus().n.toUpperCase(),S.factory&&W.floors.some(F=>F.slots.some(m=>m&&m.busy)));
   // Schild über dem Dach: die nächste Etage. Es füllt sich, während man darauf spart.
@@ -184,13 +186,13 @@ function drawTower(dt){
     if(kid){ c.fillStyle="#7A4E2C"; for(const bx of [112,250,388]) c.fillRect(bx-3,laneY+4,6,24); rund(c,X0-2,laneY-5,SLW*L+4,13,4,"#A8713F"); c.fillStyle="#C48A54"; c.fillRect(X0,laneY-5,SLW*L,5); }
     // Maschinen stehen hinter dem Band
     for(let i=0;i<L;i++){ const x=X0+i*SLW, mx=x+SLW/2, m=F.slots[i];
-      if(!m){ if(kid&&i===2) drawDu(c,x+22,laneY-22); else plusPlatz(c,mx,laneY-(kid?20:32)); }
+      if(!m){ if(kid&&i===2) drawDu(c,x+22,laneY-22); else if(!bild) plusPlatz(c,mx,laneY-(kid?20:32)); }
       else { const need=bedarfVon(W,m), miss=Object.keys(need).find(k=>(m.buf[k]||0)<need[k]);
         m._state=m.busy?"run":(m.blockT>2)?"block":m.full?"full":miss?"wait":"run"; m._miss=miss;
         const pr=m.busy?Math.min(1,(m.p+taktPhase())/speedOf(W,m)):0;
         c.save(); c.translate(mx,laneY-5); maschine(c,m,W,pr); c.restore();
         for(let k=0;k<(m.lvl||0);k++){ kreis(c,x+13+k*9,laneY-12,4,"#8F5E08"); kreis(c,x+13+k*9,laneY-12.8,3.6,"#FFD25A"); }
-        if(m.prio){ c.fillStyle="#E0472B"; cStern(c,x+SLW-11,laneY-65,7); }
+        if(m.prio&&!bild){ c.fillStyle="#E0472B"; cStern(c,x+SLW-11,laneY-65,7); }
         if(m.t==="werkstatt"){ const Mw=S.mw, txt=!Mw?TX.x_auftrag_wartet:Mw.phase==="bau"?Math.ceil(MEISTER_BAUZEIT-(S.t-Mw.bauT))+" S":Mw.phase==="fertig"?TX.x_fertig_gross:Object.keys(Mw.teile).length+TX.of_4_2;
           c.font=`800 9px ${SCHRIFT}`; const w=c.measureText(txt).width+10; rund(c,mx-w/2,laneY-80,w,14,7,Mw&&Mw.phase==="bau"?"#C93A22":"#4C6381"); c.fillStyle="#fff"; c.textAlign="center"; c.fillText(txt,mx,laneY-69.5); }
         if(m.out) cItem(c,m.out.k,x+SLW-14,laneY-68); }
@@ -202,14 +204,14 @@ function drawTower(dt){
     if(f>0){ const py=Y+DURCH_Y; band(c,py,off,true);
       (F.pass||[]).forEach((it,i)=>{ if(!it) return; gleite(it,X0+i*SLW+SLW/2,py-3,dt); c.save(); c.translate(it.dx,py-3); c.scale(.62,.62); cItem(c,it.k,0,0); c.restore(); }); }
     // Blasen zuletzt, damit sie über allem liegen
-    for(let i=0;i<L;i++){ const m=F.slots[i]; if(!m) continue; const x=X0+i*SLW, mx=x+SLW/2;
+    if(!bild) for(let i=0;i<L;i++){ const m=F.slots[i]; if(!m) continue; const x=X0+i*SLW, mx=x+SLW/2;
       const ohneSchuh=m.t==="seal"&&S.t-(m.last||m.born||0)>15&&!W.floors.some(F2=>F2.slots.some(a=>a&&a!==m&&a.t==="seal"&&S.t-(a.last||-99)<10))&&W.floors.some(F2=>F2.slots.some(a=>a&&a.t==="asm"&&S.t-(a.last||-99)<10));
       const st=m._state==="wait"&&m.t==="seal"?(ohneSchuh?"wait":"run"):m._state; if(st==="run"){ m._seit=undefined; } else { if(m._seit===undefined||m._seit>animT) m._seit=animT; if(st!=="wait"||ohneSchuh||animT-m._seit>4) blase(c,mx,laneY-78,st,!m._miss||m._miss==="fertig"?Object.keys(W.models)[0]:m._miss); }
       if(melderZiel&&melderZiel.art==="platz"&&melderZiel.f===f&&melderZiel.i===i) melderRing(c,{x:x+3,y:laneY-72,w:SLW-6,h:72}); }
     // Warenannahme dieser Etage: ein Rolltor in der Außenwand
     { const side=d===1?10:478, has=W.intakes.includes(f), dy=laneY-74;
       if(has){ rund(c,side,dy,12,34,2,"#1F7A55"); c.fillStyle="rgba(255,255,255,.35)"; for(let k=0;k<5;k++) c.fillRect(side+2,dy+5+k*6,8,1.6); kreis(c,side+6,dy-5,3.4,"#7CE0A6"); }
-      else if(S.factory&&f>0){ c.setLineDash([3,3]); c.strokeStyle="rgba(255,255,255,.6)"; c.lineWidth=1.4; c.strokeRect(side+1,dy,10,34); c.setLineDash([]); }
+      else if(S.factory&&f>0&&!bild){ c.setLineDash([3,3]); c.strokeStyle="rgba(255,255,255,.6)"; c.lineWidth=1.4; c.strokeRect(side+1,dy,10,34); c.setLineDash([]); }
       hits.push({x:side-18,y:dy-16,w:50,h:70,act:()=>openIntake(f)}); }
     if(!kid) rutsche(c,d===1?X0+SLW*L:X0,d===1?1:-1,laneY+2,F.ausgang&&S.t-F.ausgang<0.6,F.ausgangK);
   }
@@ -226,7 +228,7 @@ function drawTower(dt){
     hits.push({x:sx-18,y:Yt,w:50,h:Yb-Yt,act:()=>openLift(f)}); }
   if(S.factory){ const Y=floorTop(0)+FH; keller(c,W,Y); hits.push({x:22,y:Y,w:456,h:KELLER,act:overview}); }
   // Zum Schluss der Ring auf die klemmende Stelle, damit er über allem liegt
-  if(melderZiel){
+  if(melderZiel&&!bild){
     if(melderZiel.art==="aufzug") melderRing(c,liftRect(melderZiel.f));
     else if(melderZiel.art==="annahme") melderRing(c,doorRect(melderZiel.f)); }
 }

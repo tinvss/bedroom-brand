@@ -18,6 +18,8 @@ sonst zeigen Handys eine Weile noch die alte Fassung.
 
 `js/marke.js` ist der Sneaker-Designer. Der Entwurf ersetzt den Runner in `js/sneaker.js`, und `{M}` in den Texten wird zum Namen der Marke.
 
+`js/teilen.js` malt das Bild zum Verschicken mit Schuh, Turm und Markenname. Es entsteht auf dem Gerät, hochgeladen wird nichts.
+
 Die anonyme Statistik steckt in `js/zaehlen.js`. Die Zahlen stehen im Konto bei goatcounter.com, dessen Kürzel dort in `ZAEHL_KONTO` steht. Ohne Kürzel ist sie aus.
 
 Zum Testen: `?test` in der Adresse zeigt Testknöpfe, `?test=k3` springt direkt zum Angebot für Kapitel 3,

@@ -55,7 +55,7 @@ function logoG(r,f,L){ L=L||(markeBild||MARKE_START).logo; return L==="abc"?`<te
 // Oben der Schuh auf seinem Karton, unten immer nur eine Frage. Beim ersten Mal führt der Knopf durch alle vier.
 const STUDIO=["farbe","sohle","logo","name"];
 let studio=null;
-function studioAuf(){ if(studio) return; $("sheet").innerHTML=""; reopen=null; const erst=!S.marke;
+function studioAuf(){ if(studio||teilen) return; $("sheet").innerHTML=""; reopen=null; const erst=!S.marke;
   studio={M:markeGueltig(S.marke), i:0, erst, pause:paused}; S.seen.marke=true; paused=true; setPauseUI(); $("pausenleiste").classList.remove("an");
   $("overlay").innerHTML=`<div class="titel studio"><div class="kopfz"><h2>${TX.x_ma_titel}</h2><button id="stZu">${erst?TX.x_ma_spaeter:TX.x_ma_zurueck}</button></div><div id="stBild"></div>
     <div class="tt"><div class="ti"><nav id="stTabs"></nav><div id="stFeld"></div><button id="stOk"></button></div></div></div>`;
@@ -64,7 +64,7 @@ function studioAuf(){ if(studio) return; $("sheet").innerHTML=""; reopen=null; c
   studioZeigen(); }
 function studioZu(nehmen){ const erst=studio.erst, war=studio.pause; if(nehmen){ S.marke=markeGueltig(studio.M); }
   studio=null; zeigeMarke(S.marke); $("overlay").innerHTML=""; paused=war; setPauseUI(); if(war) pausenLeiste(true);
-  if(nehmen){ saveGame(); KLANG.feier(); brumm([20,40,20]); if(erst) meldung(TX.x_ma_da(markeName()),TX.x_ma_da_s,true); }
+  if(nehmen){ saveGame(); KLANG.feier(); brumm([20,40,20]); if(erst) meldung(TX.x_ma_da(markeName()),TX.x_ma_da_s,true,teilenAuf); }
   if(!S.k3) renderHand(); hud(); }
 function studioBild(){ zeigeMarke(studio.M); $("stBild").innerHTML=titelBild(studio.M); }
 function studioZeigen(){ const {M,i,erst}=studio, t=STUDIO[i]; studioBild();
