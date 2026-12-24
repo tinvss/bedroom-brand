@@ -1102,6 +1102,14 @@ const TX={
  x_app_s: "Startet wie eine App und läuft auch ohne Netz.",
  x_app_apple: "Tipp in Safari unten auf <b>Teilen</b> und dann auf <b>Zum Home-Bildschirm</b>.",
  x_app_stand: "Auf dem iPhone hat die App einen eigenen Spielstand. Dein Spiel hier im Browser bleibt, wie es ist.",
+ x_sammler: [
+  ["Sammlerin Voss", "Hat noch eine Lücke in der Vitrine."],
+  ["Kapitän Brandt", "Geht in Rente, seine Crew legt zusammen."],
+  ["Die Oper", "Geschenke zur Premiere."],
+  ["Notar Lindner", "Kommt nie zu spät und will, dass es so bleibt."],
+  ["Das Brautpaar", "Eine für jeden Trauzeugen."],
+  ["Auktionshaus Falk", "Der Katalog geht morgen in Druck."],
+ ],
  x_kunden: [
   ["Die Schulmannschaft", "Großes Spiel am Samstag."],
   ["Rapperin Mira", "Dreht heute ihr Video."],
@@ -1221,6 +1229,7 @@ const TX={
  x_tab_uhren: "Uhren",
  x_tab_rivalen: "Rivalen",
  x_tab_aktionen: "Aktionen",
+ x_uhren_s: "Was eine Uhr gerade bringt. Verkaufst du viele vom selben Modell, sinkt der Preis.",
  x_schuhe_s: "Was ein Paar gerade bringt. Verkaufst du viel vom selben Modell, sinkt der Preis.",
  x_rivalen_s: "Wem die Stadt gehört. Tipp auf jemanden, um die Häuser zu sehen.",
  x_etage_neu: (n,p)=>`+ ${n}. Etage · ${p}`,

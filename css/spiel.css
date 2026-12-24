@@ -1,5 +1,5 @@
 /* Die Schrift liegt beim Spiel (Lizenz in schrift/OFL.txt): kein Aufruf bei Google, und sie ist auch ohne Netz da */
-@font-face{font-family:"Archivo"; src:url("../schrift/archivo.woff2?v=21") format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap}
+@font-face{font-family:"Archivo"; src:url("../schrift/archivo.woff2?v=22") format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap}
 :root{ --bg:#EFE9DE; --wall:#E4DCCD; --ink:#1E1D1B; --soft:#7A7366; --dim:#ABA394; --card:#FBF8F2; --line:#D5CCBC;
   --money:#1F7A55; --bad:#B8432F; --ammo:#C98A1B; --leder:#8A5A35; --gummi:#3A3A3A; --metall:#6C7A89;
   --schaft:#C9824A; --sohle:#EDEDED; --runner:#E0472B; --court:#2A55B5; --hightop:#1F6B4F; --ausr:#C98A1B;
@@ -413,6 +413,11 @@ body.k3 #money{padding-left:27px} body.k3 #pairs{padding-left:0} body:not(.ohnea
 #k3karte{margin:0; border-radius:0}
 @media (max-width:350px){ body.k3 .top{gap:9px} body.k3 #pairs u{display:none} }
 @media (min-width:521px){ html,body{background:#DDD3C0} }
+/* Einnahmen steigen neben dem Geld auf, nicht über dem Ziel. In der Stadt und in Nova Harbor zeigt sie schon die Karte. */
+#plus{position:static; order:0; width:max-content; white-space:nowrap; background:none; color:var(--money); padding:0; font-size:14px; margin-left:-1px} .kn{order:1} body.instadt #plus,body.k3 #plus,.top.lang #plus{display:none}
+/* Eine Meldung verdeckt nie ein offenes Fenster */
+body:has(#sheet:not(:empty)) #trophae,body:has(#overlay:not(:empty)) #trophae{opacity:0; pointer-events:none!important}
+#auftrag svg:not(:first-child){left:50%; top:32px; transform:translate(-50%,-50%)}
 /* Titelbild: ein Paar auf seinem Karton, mehr braucht es nicht */
 .titel{position:fixed; inset:0; z-index:40; background:#EDE4D2; display:flex; flex-direction:column; color:var(--ink)}
 .titel h1{margin:0 auto; width:100%; max-width:520px; padding:calc(clamp(16px,5vh,44px) + env(safe-area-inset-top,0px)) 20px 0; font-size:min(13.3vw,70px,10.5vh); line-height:.86; font-weight:850; font-stretch:125%; letter-spacing:-.045em; text-transform:uppercase}

@@ -59,6 +59,10 @@ function cSchuh(c,k,x,y,sc,farbe,gross,nur){ const T=schuhTon(k,farbe||SCHUH_FAR
 const UMRISS_WEG=typeof Path2D==="undefined"?null:new Path2D(SCHUH_UMRISS);
 function cUmriss(c,x,y,r,strich){ const s=r/110; c.save(); c.translate(x,y); c.scale(s,s); c.translate(-124,-94); if(strich){ c.lineWidth=strich/s; c.lineJoin="round"; c.stroke(UMRISS_WEG); } else c.fill(UMRISS_WEG); c.restore(); }
 const umrissSvg=r=>`<path transform="scale(${(r/110).toFixed(3)}) translate(-124 -94)" fill="currentColor" d="${SCHUH_UMRISS}"/>`;
+// Die Uhr zum Schuh: gleiche Farben, gleiche flache Machart. Der Chrono hat zwei kleine Zifferblätter mehr.
+function uhrSvg(m,w){ const [f,d]=m==="chrono"?["#2A55B5","#1D3D86"]:["#3A3732","#1E1D1B"], chr=m==="chrono";
+  return `<svg width="${Math.round(w*1.25)}" height="${Math.round(w*1.25)}" viewBox="0 0 120 120" style="flex:none;vertical-align:middle"><path d="M42 2H78L82 34H38z" fill="#A5673B"/><path d="M38 86H82L78 118H42z" fill="#A5673B"/><path d="M60 2H78L82 34H60zM60 86H82L78 118H60z" fill="#7E4B28"/><path d="M94 54h9v12h-9z" fill="${d}"/><circle cx="60" cy="60" r="37" fill="${f}"/><path d="M60 23a37 37 0 0 1 0 74z" fill="${d}"/><circle cx="60" cy="60" r="28" fill="#FBF8F1"/>
+   <path d="M60 36v6M60 78v6M36 60h6M78 60h6" stroke="#9A9282" stroke-width="3"/>${chr?`<circle cx="49" cy="66" r="7" fill="none" stroke="#2A55B5" stroke-width="2.500"/><circle cx="71" cy="66" r="7" fill="none" stroke="#2A55B5" stroke-width="2.500"/>`:""}<path d="M60 60V43M60 60L72 53" stroke="#1E1D1B" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M60 60L50 48" stroke="#E0472B" stroke-width="2"/><circle cx="60" cy="60" r="3.500" fill="#E0472B"/></svg>`; }
 // Kleine Zeichen statt Schriftzeichen, die jedes Handy anders malt
 const ZEICHEN={ stern:`<svg viewBox="0 0 20 20" width="1em" height="1em"><path fill="currentColor" d="M10 1.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L10 15.100 4.700 18l1.100-6L1.400 7.800l6-.8z"/></svg>`,
  ziel:`<svg viewBox="0 0 20 20" width="1em" height="1em"><path fill="currentColor" d="M4 2h2v16H4zM7 3h10l-3 3.500L17 10H7z"/></svg>`,

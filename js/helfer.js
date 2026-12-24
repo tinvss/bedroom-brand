@@ -82,7 +82,8 @@ const boutiqueOrt=d=>({x:d.x+(nahHaus(d)?1.3:0.5),y:d.y});
 
 // Preise, die sich am Umsatz orientieren, legen sich einmal fest und bleiben dann stehen.
 // Vorher wanderten sie mit jedem Verkauf, und man konnte nicht darauf sparen.
-const umsatzProMin=()=>Math.max(200,Math.round(S.earned/Math.max(2,S.t/60)));
+// Ohne den Bonus aus Aufträgen: Sonst macht jede Bestellung die Werkstatt teurer und frisst sich selbst auf
+const umsatzProMin=()=>Math.max(200,Math.round((S.earned-(S.aufBonus||0))/Math.max(2,S.t/60)));
 function festPreis(k,rechne){ S.preise=S.preise||{}; if(S.preise[k]===undefined) S.preise[k]=rechne(); return S.preise[k]; }
 const grossPreis=()=>festPreis("gross",()=>Math.max(5000,Math.round(umsatzProMin()*20/500)*500));
 const grossOffen=()=>!S.flagship&&(S.curRes||Object.keys(S.research||{}).length>0);

@@ -90,13 +90,14 @@ function anfangsUI(){ const B=document.body.classList, da=S.awake||S.posts.lengt
 const NAVBILD={
  zimmer:`<path d="M3 11l9-7 9 7v9H3z"/><path d="M9.5 20v-6h5v6"/>`, turm:`<path d="M5 21V6l7-3 7 3v15z"/><path d="M9 9h2M13 9h2M9 13h2M13 13h2M10.5 21v-4h3v4"/>`,
  stadt:`<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>`, schuhe:`<path transform="translate(-.6 1.700) scale(.101)" stroke-width="19" d="${SCHUH_UMRISS}M20 120C70 116 150 128 232 118M104 62L122 52M118 80L137 69"/>`,
+ uhr:`<circle cx="12" cy="12" r="6"/><path d="M9 6.500L9.800 2h4.400l.8 4.500M9 17.500l.8 4.500h4.400l.8-4.500M12 9v3l2 1.200"/>`,
  forschung:`<path d="M9 3h6M10 3v6l-5.4 9.4A1.8 1.8 0 0 0 6.200 21h11.600a1.800 1.800 0 0 0 1.600-2.600L14 9V3"/><path d="M7.500 15h9"/>`, schloss:`<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`,
  linie:`<path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/>`, rivalen:`<circle cx="8" cy="9" r="3.400"/><circle cx="17" cy="9.500" r="2.800"/><path d="M2 20c0-4 2.500-6 6-6s6 2 6 6M15.500 14.500c3.500-.5 6 1.500 6 5"/>`, blitz:`<path d="M13 2L5 14h6l-1 8 9-13h-7z"/>`};
 function navSetzen(id,bild,wort,zeichen,balken){ setzeWennNeu($(id),`<svg viewBox="0 0 24 24">${NAVBILD[bild]}</svg><span>${wort}</span>${zeichen?`<i>${zeichen}</i>`:""}${balken===undefined?"":`<u><s style="width:${balken}%"></s></u>`}`); }
 function navZeigen(){
   navSetzen("tTurm",S.factory?"turm":"zimmer",S.factory?TX.x_tab_turm:TX.x_tab_zimmer);
   navSetzen("tStadt","stadt",TX.city,S.raiders.length||"");
-  navSetzen("tSchuhe","schuhe",TX.x_tab_schuhe,S.factory&&S.haus!=="uhren"&&Object.keys(MODELS).some(k=>!S.open[k]&&S.money>=MODELS[k].unlock)?"!":"");
+  navSetzen("tSchuhe",S.haus==="uhren"?"uhr":"schuhe",S.haus==="uhren"?TX.x_tab_uhren:TX.x_tab_schuhe,S.factory&&S.haus!=="uhren"&&Object.keys(MODELS).some(k=>!S.open[k]&&S.money>=MODELS[k].unlock)?"!":"");
   const auf=S.uhr?S.haus==="uhren":S.floors.length>=3, uhren=S.uhr&&S.haus==="uhren", T=uhren?resTech2():resTech();
   $("tForsch").classList.toggle("zu",!auf);
   navSetzen("tForsch",auf?"forschung":"schloss",TX.research,auf&&!T&&(uhren||!allResearched())?"!":"",auf&&T?(uhren?resPct2():resPct()):undefined); }
@@ -154,7 +155,7 @@ function hud(){
 function melderKnopf(an,text){ const b=$("melder"); b.classList.toggle("an",an); const art=text.replace(/\d+/g,""); if(an&&b.dataset.t!==art){ b.dataset.t=art; b.classList.remove("neu"); void b.offsetWidth; b.classList.add("neu"); } if(!an){ b.dataset.t=""; $("tip").classList.remove("auf"); } }
 /* ================= Schuhe ================= */
 // Preise, neue Modelle und Ruf haben ein eigenes Fenster. Vorher lagen sie immer unter dem Turm.
-function schuheSheet(){ reopen=null; openSheet(`<h3>${aktivesWerk().name==="uhren"?TX.x_tab_uhren:TX.x_tab_schuhe}</h3><p>${TX.x_schuhe_s}</p><div class="mk" id="market"></div>${aufOffen()&&aktivesWerk().name!=="uhren"?rufZeile():""}`,hud); }
+function schuheSheet(){ reopen=null; openSheet(`<h3>${aktivesWerk().name==="uhren"?TX.x_tab_uhren:TX.x_tab_schuhe}</h3><p>${aktivesWerk().name==="uhren"?TX.x_uhren_s:TX.x_schuhe_s}</p><div class="mk" id="market"></div>${aufOffen()&&aktivesWerk().name!=="uhren"?rufZeile():""}`,hud); }
 // Der Melder zeigt nur den ersten Satz. Wer mehr wissen will, tippt darauf.
 // Katyas Test: Lange Meldungen werden überlesen, kurze nicht.
 function tipKurz(html,mitKnopf){

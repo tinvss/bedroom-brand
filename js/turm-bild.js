@@ -12,13 +12,13 @@ const linie=(c,f,w,...p)=>{ c.strokeStyle=f; c.lineWidth=w; c.lineCap="round"; c
 const FERNE=(()=>{ let r=11; const z=()=>(r=(r*16807)%2147483647)/2147483647, a=[]; for(const [n,h0,h1] of [[17,60,190],[14,40,110]]){ const R=[]; let x=-20; for(let i=0;i<n;i++){ const w=26+z()*22; R.push([x,w,h0+z()*(h1-h0),z()]); x+=w+z()*8; } a.push(R); } return a; })();
 const L0=(500-540)/2, LB=540;   // die Welt reicht links und rechts über das Haus hinaus
 function draussen(c,ob,unt,boden,haus){
-  const g=c.createLinearGradient(0,ob,0,boden); g.addColorStop(0,"#A5CAD8"); g.addColorStop(1,"#E3EBE3"); c.fillStyle=g; c.fillRect(L0,ob,LB,unt-ob);
-  const sy=ob+Math.min(190,(boden-ob)*.32); kreis(c,432,sy,20,"#F6E3AE");
+  const g=c.createLinearGradient(0,ob,0,boden); g.addColorStop(0,"#4FA8E8"); g.addColorStop(.5,"#A9DBF5"); g.addColorStop(1,"#FFEBC9"); c.fillStyle=g; c.fillRect(L0,ob,LB,unt-ob);
+  const sy=ob+Math.min(190,(boden-ob)*.32); kreis(c,432,sy,20,"#FFE79A");
   c.fillStyle="rgba(255,255,255,.85)"; for(const [x0,dy,s,v] of [[60,-46,1.2,5],[330,-14,.8,3],[210,38,.9,4]]){ const x=(x0+animT*v)%(LB+160)-100; for(const [dx,y,r] of [[-15,3,10],[0,-3,14],[16,3,9]]){ c.beginPath(); c.ellipse(x+dx*s,sy+dy+y*s,r*1.3*s,r*.75*s,0,0,7); c.fill(); } }
   if(boden-haus-ob>230) luftschiff(c,ob,boden-haus);
   // Zwei Reihen Häuser in der Ferne. Dorthin will man.
-  FERNE.forEach((R,q)=>{ for(const [x,w,h1,z] of R){ const h=Math.min(boden-ob-150,h1*(q?1:1.5)+Math.max(0,haus-(q?50:40))); c.fillStyle=q?"#8FB0BE":"#B4CDD5"; c.fillRect(x,boden-h,w,h); if(z>.6) c.fillRect(x+w*.35,boden-h-9,w*.3,9); if(q){ c.fillStyle="rgba(255,255,255,.22)"; for(let yy=boden-h+8;yy<boden-10;yy+=13) for(let xx=x+5;xx<x+w-5;xx+=9) c.fillRect(xx,yy,4,6); } } });
-  for(const [x,s] of [[-14,1.1],[514,1.25]]){ c.fillStyle="#7A5230"; c.fillRect(x-2,boden-30*s,4,30*s); kreis(c,x,boden-42*s,17*s,"#4B7A56"); kreis(c,x-5*s,boden-48*s,10*s,"#5F8F66"); }
+  FERNE.forEach((R,q)=>{ for(const [x,w,h1,z] of R){ const h=Math.min(boden-ob-150,h1*(q?1:1.5)+Math.max(0,haus-(q?50:40))); c.fillStyle=q?"#86A9DC":"#A9C6EC"; c.fillRect(x,boden-h,w,h); if(z>.6) c.fillRect(x+w*.35,boden-h-9,w*.3,9); if(q){ c.fillStyle="rgba(255,255,255,.22)"; for(let yy=boden-h+8;yy<boden-10;yy+=13) for(let xx=x+5;xx<x+w-5;xx+=9) c.fillRect(xx,yy,4,6); } } });
+  for(const [x,s] of [[-2,1.1],[499,1.25]]){ c.fillStyle="#7A5230"; c.fillRect(x-2,boden-30*s,4,30*s); kreis(c,x,boden-42*s,17*s,"#5E9A4C"); kreis(c,x-5*s,boden-48*s,10*s,"#7DB765"); }
   // Gehweg und Straße, ab und zu fährt der eigene Wagen vorbei
   c.fillStyle="#E4DBC8"; c.fillRect(L0,boden,LB,13); c.fillStyle="#C7BCA6"; c.fillRect(L0,boden+13,LB,4); c.fillStyle="#565B63"; c.fillRect(L0,boden+17,LB,Math.max(0,unt-boden-17));
   c.fillStyle="rgba(255,255,255,.55)"; for(let x=-14;x<LB;x+=46) c.fillRect(x,boden+42,24,3);
@@ -40,10 +40,10 @@ function dach(c,y,name,arbeitet){
   if(D.sterne) for(let k=0;k<16;k++){ const x=70+(k*83)%360, h=60-Math.abs(x-250)*.24; c.globalAlpha=.5+.5*Math.sin(animT*2+k*1.7); kreis(c,x,y-8-(k*37%100)/100*(h-14),1.7,"#FFE79A"); } c.globalAlpha=1;
   rund(c,0,y-4,VW,9,4,D.d);
   c.font=`800 15px ${SCHRIFT}`; const w=Math.max(118,c.measureText(name).width+40); rund(c,250-w/2,y-40,w,27,3,"#FBF8F1"); c.fillStyle="#1E1D1B"; c.textAlign="center"; c.fillText(name,250,y-21); }
-const WAND=[["#EFE4CE","#DDCDB0"],["#DBE3DA","#C2CEC2"],["#E8DACB","#D3BFAB"],["#D8E1E5","#BCCAD1"]];
+const WAND=[["#FBEBD0","#F0D9B4"],["#D3ECE0","#B7DAC9"],["#FCE0D2","#F2C8B4"],["#D6E8F7","#BAD4EA"],["#F9EBBE","#E8D397"]];
 function raum(c,f,Y){ const [a,b]=WAND[f%WAND.length]; c.fillStyle=a; c.fillRect(22,Y+4,456,FH-4); c.fillStyle="rgba(30,27,22,.07)"; c.fillRect(22,Y+4,456,5);
   c.fillStyle=b; c.fillRect(22,Y+BAND_Y-14,456,FH-BAND_Y+14); c.fillStyle="rgba(255,255,255,.45)"; c.fillRect(22,Y+BAND_Y-15,456,1.5);
-  for(const lx of [130,250,370]){ c.fillStyle="#1E1D1B"; c.fillRect(lx-.8,Y+4,1.6,6); c.beginPath(); c.moveTo(lx-10,Y+15); c.quadraticCurveTo(lx,Y+4,lx+10,Y+15); c.fill(); rund(c,lx-6,Y+15,12,2.4,1,"#F6DFA0"); } }
+  for(const lx of [130,250,370]){ c.fillStyle="#1E1D1B"; c.fillRect(lx-.8,Y+4,1.6,6); c.fillStyle="#E0472B"; c.beginPath(); c.moveTo(lx-10,Y+15); c.quadraticCurveTo(lx,Y+4,lx+10,Y+15); c.fill(); rund(c,lx-6,Y+15,12,2.4,1,"#F6DFA0"); } }
 function band(c,y,off,klein){ const h=klein?8:13, o=klein?-4:-5;
   if(!klein) for(let x=X0+18;x<X0+SLW*L;x+=96){ c.fillStyle="#8A93A3"; c.fillRect(x-2,y+6,4,14); }
   rund(c,X0-4,y+o,SLW*L+8,h,h/2,klein?"#5A6172":"#3A4152"); c.fillStyle=klein?"#757D90":"#565F73"; for(let k=-1;k<SLW*L/14+1;k++){ const x=X0+k*14+off; if(x>X0&&x<X0+SLW*L-4) c.fillRect(x,y+o+1.5,3,h-3); }
@@ -61,9 +61,9 @@ function keller(c,W,Y){ c.fillStyle="#6A4634"; c.fillRect(22,Y,456,KELLER-4); c.
 
 /* ---------- Maschinen ---------- */
 // Alle stehen mit dem Fuß bei 0/0 hinter dem Band, etwa 50 breit und 62 hoch. p ist der Fortschritt von 0 bis 1.
-// Wenige Lacke wie in einer echten Halle: Stahlblau schneidet und presst, Grün forscht, Ocker siegelt. Bunt ist nur die Ware.
-const MFARBE={cut:["#4A6A84","#354F65"],press:["#4A6A84","#354F65"],seal:["#D9A441","#AD7C22"],equip:["#A9683F","#80492A"],lab:["#3F7566","#2B574B"],
-  giess:["#7A4A3A","#593327"],ofen:["#4A6A84","#354F65"],fein:["#A9853F","#7E612A"],werk:["#3F7566","#2B574B"],atelier:["#3F7566","#2B574B"],zert:["#D9A441","#AD7C22"]};
+// Jede Maschinenart hat ihren eigenen Lack, so findet man sie auch in einem vollen Turm wieder
+const MFARBE={cut:["#2FA39A","#1F7C75"],press:["#4F7BD6","#3459AE"],seal:["#E9B63A","#BF8D1C"],equip:["#E08A3C","#B3651F"],lab:["#2B8C93","#176369"],
+  giess:["#C8553A","#96391F"],ofen:["#4E8FB5","#356B8C"],fein:["#C79A3B","#96702A"],werk:["#3F8F7A","#2B6B5A"],atelier:["#2B8C93","#176369"],zert:["#E9B63A","#BF8D1C"]};
 const dunkler=(h,f)=>{ const n=parseInt(h.slice(1),16); return `rgb(${[16,8,0].map(s=>Math.round(((n>>s)&255)*f)).join()})`; };
 function kasten(c,x,y,w,h,f,d,r){ rund(c,x,y,w,h,r||3,f); c.save(); c.clip(); c.fillStyle=d; c.fillRect(x+w*.78,y,w*.22,h); c.fillRect(x,y+h-4,w,4); c.fillStyle="rgba(255,255,255,.18)"; c.fillRect(x,y,w,2); c.restore(); }
 function maschine(c,m,W,p){ const t=animT, an=m.busy, w=an?Math.sin(t*30)*.35:0;
