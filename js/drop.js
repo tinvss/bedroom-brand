@@ -12,16 +12,16 @@ const dropOffen=()=>!!S&&!S.k3&&S.factory&&S.tutDone&&extraDa("drop");
 const dropRuhm=()=>S.dropRuhm||0;
 const dropWartet=()=>Math.max(0,Math.ceil((S.dropT||0)-S.t));
 // Der Schuh, der gerade am meisten verkauft wird. Neun von zehn Mal ist das der eigene Entwurf.
-const dropModell=()=>Object.keys(MODELS).filter(m=>S.open[m]).sort((a,b)=>perMin("sold_"+b)-perMin("sold_"+a))[0]||"runner";
+const dropModell=()=>premiere()||Object.keys(MODELS).filter(m=>S.open[m]).sort((a,b)=>perMin("sold_"+b)-perMin("sold_"+a))[0]||"runner";
 const dropGeht=()=>dropOffen()&&!S.drop&&!dropWartet()&&!(S.auftrag&&S.auftrag.phase==="laeuft")&&!(S.fw&&S.fw.state==="live")&&perMin("sold")>=4;
-const dropName=m=>m==="runner"&&eigeneMarke()?markeName():MODELS[m].n;
+const dropName=m=>m==="runner"&&eigeneMarke()?markeName():entwurfName(m);
 const dropStueck=m=>MODELS[m].p0*hart("preis")*rufFaktor()*samFaktor();
 const dropPreis=(D,i)=>Math.round(dropStueck(D.m)*DROP_PREIS[i]);
 const dropMenge=(D,i)=>Math.max(1,Math.round(D.got*DROP_MENGE[i]));
 const dropKaeufer=(D,i)=>Math.round(D.leute*DROP_LEUTE[D.wer][i]);
 
-function dropStart(){ if(!dropGeht()) return false; const m=dropModell();
-  const leute=Math.round(Math.max(9,Math.min(70,perMin("sold_"+m)*1.2))*(1+DROP_RUHM_PLUS*dropRuhm())*(.9+Math.random()*.2)), arten=Object.keys(DROP_LEUTE);
+function dropStart(){ if(!dropGeht()) return false; const m=dropModell(), prem=premiere()===m; if(prem) S.premiere=null;
+  const leute=Math.round((prem?PREMIERE_PLUS:1)*Math.max(9,Math.min(70,perMin("sold_"+m)*1.2))*(1+DROP_RUHM_PLUS*dropRuhm())*(.9+Math.random()*.2)), arten=Object.keys(DROP_LEUTE);
   S.auftrag=null; S.drop={phase:"schlange", m, leute, got:0, wer:S.dropZahl?arten[Math.floor(Math.random()*arten.length)]:"gemischt", ende:S.t+DROP_DAUER}; return true; }
 // So viele stehen gerade an. Am Anfang kommen wenige, zum Schluss rennen sie.
 const dropDa=D=>D.phase==="schlange"?Math.round(D.leute*Math.pow(Math.max(0,Math.min(1,1-(D.ende-S.t)/DROP_DAUER)),1.4)):D.leute;
@@ -63,8 +63,8 @@ const drRuhmHtml=r=>`<div class="ruf"><b>${TX.x_dr_ruhm} <span class="stern">${[
 let dropWahl=null, dropLief=0;
 function dropSheet(){ if(!dropOffen()) return; reopen=null; const D=S.drop, kopf=(t,s)=>`<h3 data-still="1">${t}</h3><p>${s}</p>`;
   if(!D){ const m=dropModell(), w=dropWartet(), ok=dropGeht();
-    openSheet(`<div data-drop="ruhe">${drBild({m},0)}</div>${kopf(TX.x_dr_titel,TX.x_dr_text(dropName(m)))}
-      <div class="opt haupt ${ok?"":"off"}" ${ok?`data-los="1"`:""}><div><b>${ok?TX.x_dr_los:w?TX.x_dr_pause(Math.ceil(w/60)):S.auftrag&&S.auftrag.phase==="laeuft"?TX.x_dr_auftrag:S.fw&&S.fw.state==="live"?TX.x_dr_fw:TX.x_dr_zuwenig}</b></div><em>›</em></div>${drRuhmHtml(dropRuhm())}`,()=>{
+    openSheet(`<div data-drop="ruhe">${drBild({m},0)}</div>${kopf(premiere()===m?TX.x_en_premiere:TX.x_dr_titel,TX.x_dr_text(dropName(m)))}
+      <div class="opt haupt ${ok?"":"off"}" ${ok?`data-los="1"`:""}><div><b>${ok?TX.x_dr_los:w?TX.x_dr_pause(Math.ceil(w/60)):S.auftrag&&S.auftrag.phase==="laeuft"?TX.x_dr_auftrag:S.fw&&S.fw.state==="live"?TX.x_dr_fw:TX.x_dr_zuwenig}</b></div><em>›</em></div>${drRuhmHtml(dropRuhm())}${entwurfNeu()?entwurfOpt(entwurfNeu()):""}`,()=>{ entwurfKnopf();
       const b=document.querySelector("[data-los]"); if(b) b.onclick=()=>{ if(dropStart()){ KLANG.feier(); brumm(15); dropSheet(); hud(); } }; }); return; }
   if(D.phase==="schlange"){ const da=dropDa(D);
     openSheet(`<div data-drop="schlange" data-da="${da}">${drBild(D,da)}</div><h3 data-still="1">${TX.x_dr_steht(da)}</h3><p>${TX.x_dr_sammeln}</p><div class="drz"><span><b class="drn">${D.got}</b> ${TX.x_dr_paare}</span><span><b class="drt">${aufZeit(D)}</b> ${TX.x_dr_bis}</span></div>`); dropWahl=null; return; }
@@ -76,7 +76,7 @@ function dropSheet(){ if(!dropOffen()) return; reopen=null; const D=S.drop, kopf
 // Tür auf: Die Zahl läuft hoch, dann kommt der Stempel
 function dropErgebnis(E){ const lauf=++dropLief; reopen=null; hud();
   openSheet(`<div data-drop="fertig" class="drf">${drBild(E,E.leute,E.n)}<b class="drst ${E.aus?"aus":""}">${E.aus?TX.x_dr_aus:TX.x_dr_n(E.n)}</b></div><p class="drg">+<span>0</span></p>
-    <p>${TX.x_dr_ergebnis(E.n,zahl(E.p))} ${E.knapp?TX.x_dr_knapp(E.wollen-E.angebot):E.rest?TX.x_dr_rest(E.rest):TX.x_dr_satt}</p>${drRuhmHtml(E.ruhm)}`);
+    <p>${TX.x_dr_ergebnis(E.n,zahl(E.p))} ${E.knapp?TX.x_dr_knapp(E.wollen-E.angebot):E.rest?TX.x_dr_rest(E.rest):TX.x_dr_satt}</p>${drRuhmHtml(E.ruhm)}${entwurfNeu()?entwurfOpt(entwurfNeu()):""}`,entwurfKnopf);
   const el=document.querySelector("#sheet .drg span"), f=document.querySelector("#sheet .drf"), t0=performance.now(), ruhig=matchMedia("(prefers-reduced-motion:reduce)").matches, dauer=ruhig?1:1100; let ton=0;
   const tick=()=>{ if(lauf!==dropLief||!el.isConnected) return; const q=Math.min(1,(performance.now()-t0)/dauer); el.textContent=zahl(E.geld*q); if(q<1){ if(performance.now()-ton>130){ ton=performance.now(); KLANG.kasse(); } setTimeout(tick,30); return; }
     f.classList.add("fertig"); if(E.aus){ KLANG.feier(); brumm([20,40,20]); } }; tick(); }
