@@ -10,21 +10,23 @@ const linie=(c,f,w,...p)=>{ c.strokeStyle=f; c.lineWidth=w; c.lineCap="round"; c
 
 /* ---------- Draußen ---------- */
 const FERNE=(()=>{ let r=11; const z=()=>(r=(r*16807)%2147483647)/2147483647, a=[]; for(const [n,h0,h1] of [[17,60,190],[14,40,110]]){ const R=[]; let x=-20; for(let i=0;i<n;i++){ const w=26+z()*22; R.push([x,w,h0+z()*(h1-h0),z()]); x+=w+z()*8; } a.push(R); } return a; })();
-const L0=(500-540)/2, LB=540;   // die Welt reicht links und rechts über das Haus hinaus
+let L0=-20, LB=540;   // die Welt reicht links und rechts über das Haus hinaus
+const wegBaum=(c,x,boden,s)=>{ c.fillStyle="#7A5230"; c.fillRect(x-2,boden-30*s,4,30*s); kreis(c,x,boden-42*s,17*s,"#5E9A4C"); kreis(c,x-5*s,boden-48*s,10*s,"#7DB765"); };
 function draussen(c,ob,unt,boden,haus){
   const g=c.createLinearGradient(0,ob,0,boden); g.addColorStop(0,"#4FA8E8"); g.addColorStop(.5,"#A9DBF5"); g.addColorStop(1,"#FFEBC9"); c.fillStyle=g; c.fillRect(L0,ob,LB,unt-ob);
   const sy=ob+Math.min(190,(boden-ob)*.32); kreis(c,432,sy,20,"#FFE79A");
-  c.fillStyle="rgba(255,255,255,.85)"; for(const [x0,dy,s,v] of [[60,-46,1.2,5],[330,-14,.8,3],[210,38,.9,4]]){ const x=(x0+animT*v)%(LB+160)-100; for(const [dx,y,r] of [[-15,3,10],[0,-3,14],[16,3,9]]){ c.beginPath(); c.ellipse(x+dx*s,sy+dy+y*s,r*1.3*s,r*.75*s,0,0,7); c.fill(); } }
+  c.fillStyle="rgba(255,255,255,.85)"; for(const [x0,dy,s,v] of [[60,-46,1.2,5],[330,-14,.8,3],[210,38,.9,4]]){ const x=(x0+animT*v)%(LB+160)-80+L0; for(const [dx,y,r] of [[-15,3,10],[0,-3,14],[16,3,9]]){ c.beginPath(); c.ellipse(x+dx*s,sy+dy+y*s,r*1.3*s,r*.75*s,0,0,7); c.fill(); } }
   if(boden-haus-ob>230) luftschiff(c,ob,boden-haus);
   // Zwei Reihen Häuser in der Ferne. Dorthin will man.
-  FERNE.forEach((R,q)=>{ for(const [x,w,h1,z] of R){ const h=Math.min(boden-ob-150,h1*(q?1:1.5)+Math.max(0,haus-(q?50:40))); c.fillStyle=q?"#86A9DC":"#A9C6EC"; c.fillRect(x,boden-h,w,h); if(z>.6) c.fillRect(x+w*.35,boden-h-9,w*.3,9); if(q){ c.fillStyle="rgba(255,255,255,.22)"; for(let yy=boden-h+8;yy<boden-10;yy+=13) for(let xx=x+5;xx<x+w-5;xx+=9) c.fillRect(xx,yy,4,6); } } });
-  for(const [x,s] of [[-2,1.1],[499,1.25]]){ c.fillStyle="#7A5230"; c.fillRect(x-2,boden-30*s,4,30*s); kreis(c,x,boden-42*s,17*s,"#5E9A4C"); kreis(c,x-5*s,boden-48*s,10*s,"#7DB765"); }
+  FERNE.forEach((R,q)=>{ const E=R[R.length-1], P=E[0]+E[1]+28; for(let o=-Math.ceil((-20-L0)/P)*P;o<L0+LB;o+=P) for(const [x1,w,h1,z] of R){ const x=x1+o; if(x>L0+LB||x+w<L0) continue; const h=Math.min(boden-ob-150,h1*(q?1:1.5)+Math.max(0,haus-(q?50:40))); c.fillStyle=q?"#86A9DC":"#A9C6EC"; c.fillRect(x,boden-h,w,h); if(z>.6) c.fillRect(x+w*.35,boden-h-9,w*.3,9); if(q){ c.fillStyle="rgba(255,255,255,.13)"; for(let yy=boden-h+8;yy<boden-10;yy+=13) for(let xx=x+5;xx<x+w-5;xx+=9) c.fillRect(xx,yy,4,6); } } });
+  wegBaum(c,-2,boden,1.1); wegBaum(c,499,boden,1.25);
+  for(let x=-120,k=0;x>L0-20;x-=96,k++) wegBaum(c,x,boden,1+k%3*.16); for(let x=600,k=1;x<L0+LB+20;x+=96,k++) wegBaum(c,x,boden,1+k%3*.16);
   // Gehweg und Straße, ab und zu fährt der eigene Wagen vorbei
   c.fillStyle="#E4DBC8"; c.fillRect(L0,boden,LB,13); c.fillStyle="#C7BCA6"; c.fillRect(L0,boden+13,LB,4); c.fillStyle="#565B63"; c.fillRect(L0,boden+17,LB,Math.max(0,unt-boden-17));
-  c.fillStyle="rgba(255,255,255,.55)"; for(let x=-14;x<LB;x+=46) c.fillRect(x,boden+42,24,3);
-  if(S.factory){ const x=(animT*38)%1100-60; if(x<LB+60) wagen(c,x,boden+34); } }
+  c.fillStyle="rgba(255,255,255,.55)"; for(let x=L0+6;x<L0+LB;x+=46) c.fillRect(x,boden+42,24,3);
+  if(S.factory){ const x=(animT*38)%(LB+560)-40+L0; if(x<L0+LB+60) wagen(c,x,boden+34); } }
 // Ist über dem Dach viel Himmel, zieht dort ein Luftschiff mit deinem Schuh vorbei
-function luftschiff(c,ob,dach){ const x=((animT*9)%(VW+300))-150, y=ob+Math.min(215,(dach-ob)*.5)+Math.sin(animT*.7)*4;
+function luftschiff(c,ob,dach){ const x=((animT*9)%(LB+300))-130+L0, y=ob+Math.min(215,(dach-ob)*.5)+Math.sin(animT*.7)*4;
   c.fillStyle="#D9482F"; c.beginPath(); c.moveTo(x-44,y-4); c.lineTo(x-74,y-22); c.lineTo(x-66,y); c.lineTo(x-74,y+22); c.closePath(); c.fill(); rund(c,x-16,y+22,34,13,[2,2,7,7],"#1E1D1B"); for(let k=0;k<3;k++) kreis(c,x-7+k*9,y+28,2.4,"#FFE3A0");
   c.save(); c.beginPath(); c.ellipse(x,y,62,26,0,0,7); c.fillStyle="#FFFDF8"; c.fill(); c.clip(); const e=eigeneMarke(), f=e?S.marke.f:"#E0472B", d=e?3:0; c.fillStyle="rgba(30,27,22,.08)"; c.fillRect(x-70,y+6-d,140,24); c.fillStyle=f; c.fillRect(x-70,y+13-d,140,17);
   // Mit eigener Marke steht der Name auf dem Bauch
@@ -48,7 +50,7 @@ function raum(c,f,Y){ const [a,b]=WAND[f%WAND.length]; c.fillStyle=a; c.fillRect
   for(const lx of [130,250,370]){ c.fillStyle="#1E1D1B"; c.fillRect(lx-.8,Y+4,1.6,6); c.fillStyle="#E0472B"; c.beginPath(); c.moveTo(lx-10,Y+15); c.quadraticCurveTo(lx,Y+4,lx+10,Y+15); c.fill(); rund(c,lx-6,Y+15,12,2.4,1,"#F6DFA0"); } }
 function band(c,y,off,klein){ const h=klein?8:13, o=klein?-4:-5;
   if(!klein) for(let x=X0+18;x<X0+SLW*L;x+=96){ c.fillStyle="#8A93A3"; c.fillRect(x-2,y+6,4,14); }
-  rund(c,X0-4,y+o,SLW*L+8,h,h/2,klein?"#5A6172":"#3A4152"); c.fillStyle=klein?"#757D90":"#565F73"; for(let k=-1;k<SLW*L/14+1;k++){ const x=X0+k*14+off; if(x>X0&&x<X0+SLW*L-4) c.fillRect(x,y+o+1.5,3,h-3); }
+  rund(c,X0-4,y+o,SLW*L+8,h,h/2,klein?"#5A6172":"#3A4152"); c.fillStyle=klein?"#757D90":"#565F73"; for(let k=-1;k<SLW*L/28+1;k++){ const x=X0+k*28+off; if(x>X0&&x<X0+SLW*L-4) c.fillRect(x,y+o+1.5,3,h-3); }   // wenige Streifen: Das Band soll laufen, aber nicht flimmern
   if(!klein){ c.fillStyle="rgba(255,255,255,.22)"; c.fillRect(X0,y+o,SLW*L,2); } }
 function rutsche(c,x,ri,y,frisch,was){ c.fillStyle="#8A93A3"; c.beginPath(); c.moveTo(x,y-11); c.quadraticCurveTo(x+ri*18,y-9,x+ri*19,y+20); c.lineTo(x+ri*7,y+20); c.quadraticCurveTo(x+ri*7,y+4,x,y+3); c.fill(); c.strokeStyle="rgba(255,255,255,.45)"; c.lineWidth=1.5; c.beginPath(); c.moveTo(x,y-10); c.quadraticCurveTo(x+ri*17,y-8,x+ri*18,y+18); c.stroke();
   if(frisch){ c.save(); c.translate(x+ri*12,y+3); c.scale(.7,.7); cItem(c,was||"runner",0,0); c.restore(); } }
@@ -114,4 +116,5 @@ function blase(c,x,y,art,was){ const h=Math.sin(animT*4)*1.5; c.save(); c.transl
   if(art==="wait"){ c.scale(.85,.85); cItem(c,was,0,0); c.scale(1/.85,1/.85); kreis(c,10,-10,6,"#C93A22"); c.fillStyle="#fff"; c.font=`800 9px ${SCHRIFT}`; c.textAlign="center"; c.fillText("?",10,-6.8); }
   else if(art==="full") linie(c,"#5B3A06",2.6,-5,0,-1.5,4,5.5,-4);
   else { c.fillStyle="#fff"; c.font=`800 17px ${SCHRIFT}`; c.textAlign="center"; c.fillText("!",0,6); } c.restore(); }
-function plusPlatz(c,x,y){ c.strokeStyle="rgba(30,27,22,.22)"; c.lineWidth=1.4; c.setLineDash([4,4]); c.strokeRect(x-17,y-17,34,34); c.setLineDash([]); linie(c,"rgba(30,27,22,.5)",2,x-5,y,x+5,y); linie(c,"rgba(30,27,22,.5)",2,x,y-5,x,y+5); }
+// Nur der nächste freie Platz ist ein Kasten, die anderen ein leises Plus. Sieben Kästen je Etage waren Unruhe ohne Aussage.
+function plusPlatz(c,x,y,gross){ if(!gross){ linie(c,"rgba(30,27,22,.2)",2,x-4,y,x+4,y); linie(c,"rgba(30,27,22,.2)",2,x,y-4,x,y+4); return; }  c.strokeStyle="rgba(30,27,22,.22)"; c.lineWidth=1.4; c.setLineDash([4,4]); c.strokeRect(x-17,y-17,34,34); c.setLineDash([]); linie(c,"rgba(30,27,22,.5)",2,x-5,y,x+5,y); linie(c,"rgba(30,27,22,.5)",2,x,y-5,x,y+5); }

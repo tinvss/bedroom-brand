@@ -1404,4 +1404,5 @@ const TX={
  x_tn_text: "Dein Spielstand bleibt erhalten. Über Pause kommst du zurück.",
  x_tn_zurueck: "Zurück zu deinem Spielstand",
  x_tn_geht_nicht: "Dein Browser kann den Spielstand gerade nicht sichern. Deshalb bleibt alles, wie es ist.",
+ k3_p_waehl_tafel_pc: "WÄHL RECHTS EINE AKTIE",
 };

@@ -13,8 +13,8 @@ function alarmCheck(){ releaseDeferred(); marketHint(); fwHint(); shopHint(); in
   let hot = near>=2 || S.t-(S.alarmT||-99)<5;
   // Solange das Meisterstück in Gefahr ist, flackerte die Karte im Sekundentakt an und aus. Jetzt bleibt sie zwischen zwei Überfällen stehen.
   if(hot||S.t<alarmHeiss) alarmHeiss=S.t; else if(S.mw&&(S.mw.phase==="bau"||S.mw.exp)&&S.t-alarmHeiss<15) hot=true;
-  $("tStadt").classList.toggle("alarm", hot && view!=="stadt");
-  if(!hot||view==="stadt"||$("overlay").innerHTML){ $("alarm").style.display="none"; return; }
+  $("tStadt").classList.toggle("alarm", hot && view!=="stadt" && !PC);
+  if(!hot||view==="stadt"||PC||$("overlay").innerHTML){ $("alarm").style.display="none"; return; }
   if(!S.seen.alarm1){ S.seen.alarm1=true; paused=true; S.alarmPause=true; setPauseUI(); if(!tutOn) tutI=TUT.length; tutOn=true;
     tutQ.push({id:"alarm1", el:()=>$("tStadt"), done:()=>view==="stadt",
       t:TX.alarm_while_you_re}); return; }
@@ -92,7 +92,7 @@ function setzeWennNeu(el,html){ if(!el||el.dataset.h===html) return; el.dataset.
 // Am Anfang zählt nur Nähen, Verkaufen und die erste Werkbank. Was erst später Sinn ergibt, kommt erst dann ins Bild.
 function anfangsUI(){ const B=document.body.classList, da=S.awake||S.posts.length>0||S.ammo>0||S.floors.some(F=>F.slots.some(m=>m&&m.t==="equip"));
   B.toggle("anfang",!S.factory); B.toggle("ohneausr",!da);
-  B.toggle("ohnestadt",!S.factory&&view==="turm"&&!S.sources.some(q=>q.trucks>0)&&Math.min(S.lager.leder,S.lager.gummi)>3&&(tutOn?tutI<4:!S.tutDone)); }
+  B.toggle("ohnestadt",!S.factory&&(view==="turm"||PC)&&!S.sources.some(q=>q.trucks>0)&&Math.min(S.lager.leder,S.lager.gummi)>3&&(tutOn?tutI<4:!S.tutDone)); }
 // Die Leiste unten: Bild, Wort und höchstens ein Zeichen, dass dort etwas wartet
 const NAVBILD={
  zimmer:`<path d="M3 11l9-7 9 7v9H3z"/><path d="M9.5 20v-6h5v6"/>`, turm:`<path d="M5 21V6l7-3 7 3v15z"/><path d="M9 9h2M13 9h2M9 13h2M13 13h2M10.5 21v-4h3v4"/>`,
@@ -109,7 +109,7 @@ function navZeigen(){
   $("tForsch").classList.toggle("zu",!auf);
   navSetzen("tForsch",auf?"forschung":"schloss",TX.research,auf&&!T&&(uhren||!allResearched())?"!":"",auf&&T?(uhren?resPct2():resPct()):undefined); }
 // Wie viel oben und unten von Leisten verdeckt ist. Danach richten sich Turm und Stadt.
-const obenFrei=()=>$("hud2").offsetTop+$("hud2").offsetHeight+6, untenFrei=()=>$("unten").offsetHeight+($("hand").innerHTML?14:26);
+const obenFrei=()=>PC?$("kopf").offsetHeight+8:$("hud2").offsetTop+$("hud2").offsetHeight+6, untenFrei=()=>PC?30:$("unten").offsetHeight+($("hand").innerHTML?14:26);
 const WAGENBILD=`<svg viewBox="0 0 34 22" width="34" height="22"><rect x="1" y="3" width="19" height="13" rx="2" fill="#FFFDF8" stroke="#1E1D1B" stroke-width="1.6"/><path d="M20 7h6l5 5v4H20z" fill="#E0472B" stroke="#1E1D1B" stroke-width="1.6"/><circle cx="8" cy="17.500" r="3" fill="#1E1D1B"/><circle cx="25" cy="17.500" r="3" fill="#1E1D1B"/></svg>`;
 function hud(){
   $("kopf").classList.toggle("lang",zahl(S.money).length+zahl(S.sold).length>11);   // Millionen: kleinere Ziffern, sonst schiebt sich die Kopfzeile aus dem Bild
@@ -118,7 +118,7 @@ function hud(){
   $("money").innerHTML=zahl(S.money); $("money").style.color=S.money<0?"var(--bad)":"";
   $("ammo").innerHTML=S.ammo+`<small>/${S.ammoCap}</small>`;
   { const st=S.trucks.map(truckState), steht=st.filter(x=>x==="voll"||x==="leer").length;
-    setzeWennNeu($("fleet"),`${WAGENBILD}<b>${fleetUsed()}/${S.fleet}</b>${steht?`<i>${steht}</i>`:""}`); $("fleet").setAttribute("aria-label",TX.x_fuhrpark); }
+    setzeWennNeu($("fleet"),`${WAGENBILD}<em>${TX.x_fuhrpark}</em><b>${fleetUsed()}/${S.fleet}</b>${steht?`<i>${steht}</i>`:""}`); $("fleet").setAttribute("aria-label",TX.x_fuhrpark); }
   { const hs=haeuser(), el=$("haeuser");
     const html = hs.length<2 ? "" : hs.map(h=>{ const n=hausSorgen(h);
       return `<button data-haus="${h.id}" class="${h.id===aktivesHaus().id?"on":""}">${h.n}${n?`<i>${n}</i>`:""}</button>`; }).join("");
@@ -310,7 +310,7 @@ function guideCity(ziel,text){ $("sheet").innerHTML=""; if(!tutOn) tutI=TUT.leng
 function guideEl(el,text){ $("sheet").innerHTML=""; if(!tutOn) tutI=TUT.length; tutOn=true;
   tutQ.push({id:"s"+Math.round(S.t*10), view:"stadt", el, info:true, t:text}); }
 function switchView(v){ view=v; if(v==="stadt") alarmWeg=0; if(v==="stadt"&&S&&S.alarmPause){ S.alarmPause=false; paused=false; setPauseUI(); } $("tTurm").classList.toggle("on",v==="turm"); $("tStadt").classList.toggle("on",v==="stadt");
-  $("turmView").style.display=v==="turm"?"":"none"; $("stadtView").style.display=v==="stadt"?"":"none"; document.body.classList.toggle("instadt",v==="stadt"); $("tip").classList.remove("auf");
+  ansichtZeigen(); $("tip").classList.remove("auf");
   if(v==="stadt"){ hud(); size(); window.scrollTo(0,1e6); } else window.scrollTo(0,0); }   // die eigene Ecke der Stadt liegt unten
 // Zeichen statt Wort: So passt der Tonknopf auch auf schmale Handys
 function setPauseUI(){ $("pause").innerHTML=paused?`<svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1l12 7-12 7z" fill="currentColor"/></svg>`:`<svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1h4v14H1zM9 1h4v14H9z" fill="currentColor"/></svg>`;

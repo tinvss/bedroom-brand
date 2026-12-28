@@ -175,7 +175,7 @@ function k3PTafel(c,t,P){ const A=P.akt, warn=k3PWarnung(A), wx=warn?Math.sin(t*
     for(let r=0;r<3;r++) for(const q of kurse){ const auf=Math.sin(t*0.4+q.n.length+r)>-0.2;
       c.fillStyle=q.k==="du"?"#E9B03A":"#FBF8F2"; c.fillText(q.n,x,46); x+=c.measureText(q.n).width+8;
       c.fillStyle=auf?"#4ADE80":"#F87171"; const z=(auf?"▲ ":"▼ ")+(q.p*100).toFixed(1)+"%"; c.fillText(z,x,46); x+=c.measureText(z).width+26; }
-    c.font="800 11px Archivo, sans-serif"; c.fillStyle=Math.sin(t*4)>0?"#E9B03A":"#ABA394"; c.fillText(TX.k3_p_waehl_tafel,52,67); }
+    c.font="800 11px Archivo, sans-serif"; c.fillStyle=Math.sin(t*4)>0?"#E9B03A":"#ABA394"; c.fillText(PC?TX.k3_p_waehl_tafel_pc:TX.k3_p_waehl_tafel,52,67); }
   else { k3BrIcon(c,A.br,62,40,10,"#FBF8F2"); c.textAlign="left"; c.fillStyle="#FBF8F2"; c.font="800 14px Archivo, sans-serif"; c.fillText(A.name.toUpperCase(),78,45);
     c.textAlign="right"; c.font="800 24px Archivo, sans-serif"; c.fillStyle=A.kurs>=1?"#4ADE80":"#F87171"; c.fillText("×"+k3Dez(A.kurs,2),448,47);
     // Hitze: Balken, bei Insidern mit der Linie, an der es knallt

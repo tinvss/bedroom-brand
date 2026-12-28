@@ -1404,4 +1404,5 @@ const TX={
  x_tn_text: "Your game is kept. Use pause to go back to it.",
  x_tn_zurueck: "Back to your game",
  x_tn_geht_nicht: "Your browser can’t keep your game safe right now, so nothing was changed.",
+ k3_p_waehl_tafel_pc: "PICK A STOCK ON THE RIGHT",
 };

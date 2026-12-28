@@ -24,11 +24,11 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
   tippe(cv,(cx,cy)=>{ const r=cv.getBoundingClientRect(), y=(cy-r.top)/T-TOPR();
     if(y<0&&zoneState()!=="open"){ zoneTap(); return; }
     cityTap((cx-r.left)/T,y); });
-  addEventListener("resize",()=>{ if(S.k3){ k3Groesse(); if(S.k3.ansicht==="par") k3PGroesse(); } else if(view==="stadt") size(); });
+  pcPruefen(); pcEingaben(); addEventListener("resize",()=>{ pcPruefen(); if(S.k3){ k3Groesse(); if(S.k3.ansicht==="par") k3PGroesse(); } else if(view==="stadt"||PC) size(); });
   k3Eingaben(); k3PEingaben();
   pruefeSpeicher(); gefuehlStart(); setPauseUI();
   // Ziel und Hinweise sitzen direkt unter der Kopfzeile, deren Höhe hängt an Schrift und Zifferngröße
-  if(window.ResizeObserver){ const D=document.documentElement.style, ro=new ResizeObserver(()=>{ D.setProperty("--kopfhoch",$("kopf").offsetHeight+"px"); D.setProperty("--oben",obenFrei()+"px"); D.setProperty("--untenhoch",$("unten").offsetHeight+"px"); });
+  if(window.ResizeObserver){ const D=document.documentElement.style, ro=new ResizeObserver(()=>{ D.setProperty("--kopfhoch",$("kopf").offsetHeight+"px"); D.setProperty("--oben",obenFrei()+"px"); D.setProperty("--hudhoch",$("hud2").offsetHeight+"px"); D.setProperty("--untenhoch",$("unten").offsetHeight+"px"); });
     ["kopf","hud2","unten"].forEach(k=>ro.observe($(k))); }
   addEventListener("pointerdown",()=>{ pressing=true; if(speicherGeht===false) speicherFreigeben(); },true); const loslassen=()=>setTimeout(()=>pressing=false,120); addEventListener("pointerup",loslassen,true); addEventListener("pointercancel",loslassen,true);
   let acc=0,last=performance.now(),ui=0,saveT=0;
@@ -38,7 +38,7 @@ if(typeof window!=="undefined" && typeof requestAnimationFrame!=="undefined"){
     // Zeichenuhr: Spielzeit plus der angefangene Rechenschritt. Damit läuft alles weich,
     // und Vergleiche mit S.t (Treffer, Blitze) stimmen weiter.
     animT=S.t+(paused?0:acc);
-    if(S.k3){ if(S.k3.ansicht==="par") drawParkett(dt); else drawK3(dt); } else if(view==="stadt") drawCity(); else drawTower(dt); if(!pressing){ tutUpdate(); sheetAuffrischen(dt); } ui+=dt; if(ui>0.2&&!pressing){ ui=0; if(view==="turm"&&!S.k3) renderHand(); hud(); auftragKarte(); }
+    if(S.k3){ if(S.k3.ansicht==="par") drawParkett(dt); else drawK3(dt); } else { if(PC){ drawTower(dt); if(!document.body.classList.contains("ohnestadt")) zeichneStadtPC(); } else if(view==="stadt") drawCity(); else drawTower(dt); } if(!pressing){ tutUpdate(); sheetAuffrischen(dt); } ui+=dt; if(ui>0.2&&!pressing){ ui=0; if((view==="turm"||PC)&&!S.k3) renderHand(); hud(); auftragKarte(); }
     gefuehl(dt); dichteStep(dt); trStep(dt); extraStep(dt); rueckkehrStep(dt); zaehlStep(dt); markeStep(); sammlungStep(dt); saveT+=dt; if(saveT>2){ saveT=0; saveGame(); } })(last);
   addEventListener("pagehide",saveGame); document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveGame(); else zaehlRueckkehr(); });
   renderTower(); hud(); intro(); zaehle(TX.x_zl_sprache); zaehlRueckkehr();

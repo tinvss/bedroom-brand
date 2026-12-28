@@ -44,6 +44,7 @@ function k3Tipp(){ const ziel=k3TippZiel(), finale=!!ziel&&ziel.typ==="turm";
     : ziel ? TX.k3_tipp_ziel(ziel.n)
     : TX.k3_tipp_sparen;
   melderKnopf(true,h); $("melder").classList.toggle("ruhig",k3A().v<75); $("melder").textContent=k3A().v<75?"?":"!";
+  $("tip").classList.toggle("stumm",S.k3.ansicht==="par"&&h===TX.k3_tipp_start); // am Parkett gibt es keine Stadt zum Wischen
   const html=tipKurz(h,false)+(ziel&&k3Meine().length?`<div class="knopfzeile"><button id="k3zeig">${TX.k3_zeig}</button></div>`:"");
   if($("tip").dataset.h!==html){ $("tip").dataset.h=html; $("tip").innerHTML=html;
     const z=$("k3zeig"); if(z) z.onclick=e=>{ e.stopPropagation(); $("tip").classList.remove("auf"); if(k3A().v>=75){ k3ASheet(); return; } const b=k3TippZiel(); if(!b) return;

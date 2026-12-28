@@ -34,10 +34,7 @@ function drawCity(){
     if(d.flagship) feld(c,(d.flagship==="uhren"?b:l).x,d.y,c=>flagship(c,d.flagship==="uhren"));
     if(d.shop&&d.flagship!=="sohle") feld(c,l.x,d.y,laden);
     else if(!d.shop&&!d.flagship&&d.nest===undefined) feld(c,l.x,d.y,c=>bauplatz(c,false));
-    if(S.uhr&&!d.boutique&&d.nest===undefined&&d.flagship!=="uhren") feld(c,b.x,d.y,c=>bauplatz(c,true));
-    c.font=`800 ${T*0.17}px ${F}`; c.textAlign="center"; { const tw=c.measureText(viertelName(d.n).toUpperCase()).width+T*.2; c.fillStyle=d.shop?"#178A5E":"#FFFDF8"; c.beginPath(); c.roundRect(x-tw/2,y+T*.29,tw,T*.24,T*.12); c.fill(); }
-    c.fillStyle=d.shop?"#fff":"#1E1D1B";
-    c.fillText(viertelName(d.n).toUpperCase(),x,y+T*0.46); });
+    if(S.uhr&&!d.boutique&&d.nest===undefined&&d.flagship!=="uhren") feld(c,b.x,d.y,c=>bauplatz(c,true)); });
   // Solange Wachleute auf Razzia sind, steht die Stadt offen. Das zeigt der Kreis.
   const leer=S.posts.some(p=>p.away);
   c.strokeStyle=leer?"rgba(184,67,47,.75)":"rgba(31,122,85,.6)"; c.fillStyle=leer?"rgba(184,67,47,.07)":"rgba(31,122,85,.06)"; c.lineWidth=leer?3:2; c.setLineDash([8,6]); c.lineDashOffset=-t*6;
@@ -59,8 +56,8 @@ function drawCity(){
     c.fillStyle="#E7DDCC"; c.fillRect(x-w/2,y-w/2,w,w*0.7);
     c.fillStyle="#B8432F"; c.font=`800 ${T*0.12}px ${F}`; c.textAlign="center"; c.fillText(TX.x_kopie,x,y-w/2-2); });
   // Reichweite der Wachen
-  S.posts.forEach(po=>{ if(po.away) return; c.strokeStyle="rgba(31,122,85,.28)"; c.fillStyle="rgba(31,122,85,.05)"; c.lineWidth=1.2; c.setLineDash([3,5]);
-    c.beginPath(); c.arc(X(po.x),X(po.y),X(RES().fern?3.4:2.6),0,7); c.fill(); c.stroke(); c.setLineDash([]); });
+  S.posts.forEach(po=>{ if(po.away) return; c.strokeStyle="rgba(31,122,85,.28)"; c.fillStyle="rgba(31,122,85,.08)"; c.lineWidth=1.2; c.setLineDash([3,5]);
+    c.beginPath(); c.arc(X(po.x),X(po.y),X(RES().fern?3.4:2.6),0,7); c.fill(); c.setLineDash([]); });
   // Rohstoffquellen als Gebäude
   S.sources.forEach(s=>feld(c,s.x,s.y,c=>fabrik(c,s,t)));
   // Verstecke: Hütte mit Wellblech, Glut und Rauch
@@ -85,10 +82,15 @@ function drawCity(){
     c.fillStyle="#E7DDCC"; c.fillRect(x-w/2,y-h/2,w,h);
     for(let k=0;k<4;k++){ c.fillStyle=k%2?"#E7DDCC":"#B8432F"; c.fillRect(x-w/2+k*w/4,y-h/2,w/4,h*0.3); }
     c.fillStyle=MODELS[f.m].c2; c.beginPath(); c.ellipse(x,y+h*0.12,w*0.26,h*0.16,0,0,7); c.fill();
-    c.fillStyle="#B8432F"; c.font=`800 ${T*0.13}px ${F}`; c.textAlign="center"; c.fillText("FAKE",x,y-h/2-3);
+    c.fillStyle="#B8432F"; c.font=`800 ${T*0.13}px ${F}`; c.textAlign="center"; if(S.fakes.find(q=>q.d===f.d)===f) c.fillText("FAKE",x,y-h/2-3);   // einmal je Viertel reicht, sonst liegt Schrift auf Schrift
     for(let q=0;q<Math.round(f.str);q++){ c.fillStyle="#4E4A42"; c.beginPath(); c.arc(x-w/2+q*T*0.1,y+h/2+T*0.08+Math.sin(t*4+q)*1,T*0.045,0,7); c.fill(); }
     c.fillStyle="rgba(0,0,0,.25)"; c.fillRect(x-w/2,y+h/2+T*0.16,w,3); c.fillStyle="#B8432F"; c.fillRect(x-w/2,y+h/2+T*0.16,w*Math.min(1,f.str/4),3);
     if(hit){ c.strokeStyle="#E9B03A"; c.lineWidth=3; c.beginPath(); c.arc(x,y,T*0.35*(1+(t-f.hit)*2),0,7); c.stroke(); } });
+  // Namen zuletzt, sonst liegen die Buden der Fälscher darauf
+  S.districts.forEach(d=>{ const x=X(d.x), y=X(d.y);
+    c.font=`800 ${T*0.17}px ${F}`; c.textAlign="center"; { const tw=c.measureText(viertelName(d.n).toUpperCase()).width+T*.2; c.fillStyle=d.shop?"#178A5E":"#FFFDF8"; c.beginPath(); c.roundRect(x-tw/2,y+T*.29,tw,T*.24,T*.12); c.fill(); }
+    c.fillStyle=d.shop?"#fff":"#1E1D1B";
+    c.fillText(viertelName(d.n).toUpperCase(),x,y+T*0.46); });
   if(leer){ const n=S.posts.filter(p=>p.away).length, seit=Math.round(S.t-(S.razziaT||S.t));
     const txt=n+TX.posts_standing_empty+(seit>3?", seit "+seit+" s":""), yy=X(HQ.y)-X(SUPPLY_R)-T*0.16;
     c.font=`800 ${T*0.2}px ${F}`; c.textAlign="center"; const w=c.measureText(txt).width+T*0.3;
