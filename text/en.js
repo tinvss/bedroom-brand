@@ -1400,4 +1400,8 @@ const TX={
  x_z_verstaerken: "Your guards are too weak for a raid. Build one more post first.",
  x_z_forsch_lauf: "Research is running. Tap here to see what the lab still needs.",
  x_z_forsch_wahl: "Your lab is ready. Tap here and pick a research project.",
+ x_tn_titel: "Play the tutorial again",
+ x_tn_text: "Your game is kept. Use pause to go back to it.",
+ x_tn_zurueck: "Back to your game",
+ x_tn_geht_nicht: "Your browser can’t keep your game safe right now, so nothing was changed.",
 };

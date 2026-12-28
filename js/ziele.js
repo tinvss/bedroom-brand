@@ -61,7 +61,7 @@ const GEHTS_BILD={
  turm:`<circle cx="0" cy="0" r="15" fill="#1E7F86"/><path d="M-6-4H6V9H-6z" fill="#fff"/><path d="M-8-4L0-10 8-4z" fill="#E9B03A"/><path d="M-3-1h2v3h-2zM1-1h2v3H1zM-3 4h2v3h-2zM1 4h2v3H1z" fill="#1E7F86"/>`,
  schild:`<circle cx="0" cy="0" r="15" fill="#B8432F"/><path d="M0-9l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10v-5z" fill="#fff"/><path d="M-3 0l2.4 2.4L3.6-2" fill="none" stroke="#B8432F" stroke-width="2"/>`};
 const gBild=(k,w)=>`<svg viewBox="-16 -16 32 32" width="${w||38}" height="${w||38}" style="flex:none">${GEHTS_BILD[k]}</svg>`;
-function gehtsSheet(){ reopen=null; openSheet(`<h3 data-still="1">${TX.x_geht_titel}</h3>`+["wagen","nadel","laden","turm","schild"].map(k=>`<div class="gz">${gBild(k)}<div><b>${TX.x_geht[k][0]}</b><span>${TX.x_geht[k][1]}</span></div></div>`).join("")); }
+function gehtsSheet(){ reopen=null; openSheet(`<h3 data-still="1">${TX.x_geht_titel}</h3>`+["wagen","nadel","laden","turm","schild"].map(k=>`<div class="gz">${gBild(k)}<div><b>${TX.x_geht[k][0]}</b><span>${TX.x_geht[k][1]}</span></div></div>`).join("")+tutNeuOpt(), tutNeuKnopf); }
 
 /* ================= Titelbild ================= */
 // Der erste Eindruck ist das Produkt selbst: ein Runner auf seinem Karton, mit Etikett wie im Laden.

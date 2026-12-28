@@ -1400,4 +1400,8 @@ const TX={
  x_z_verstaerken: "Für eine Razzia sind deine Wachleute noch zu schwach. Stell erst noch einen Posten auf.",
  x_z_forsch_lauf: "Die Forschung läuft. Tipp hier, dann siehst du, was dem Labor noch fehlt.",
  x_z_forsch_wahl: "Dein Labor steht. Tipp hier und such dir eine Forschung aus.",
+ x_tn_titel: "Tutorial noch mal spielen",
+ x_tn_text: "Dein Spielstand bleibt erhalten. Über Pause kommst du zurück.",
+ x_tn_zurueck: "Zurück zu deinem Spielstand",
+ x_tn_geht_nicht: "Dein Browser kann den Spielstand gerade nicht sichern. Deshalb bleibt alles, wie es ist.",
 };
