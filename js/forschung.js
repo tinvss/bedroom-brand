@@ -31,12 +31,17 @@ const findM=(pred)=>{ for(let f=0;f<S.floors.length;f++) for(let i=0;i<L;i++){ c
 function resFehlt(T,prog,namen){ if(!T) return [];
   return Object.entries(T.cost).map(([m,v])=>[m,v-((prog||{})[m]||0)]).filter(([,r])=>r>0).map(([m,r])=>({m,r,n:namen[m].n})); }
 const resFehltText=(T,prog,namen)=>resFehlt(T,prog,namen).map(x=>x.r+" "+x.n).join(", ");
+// Ein freier Platz, an dem dieses Modell vorbeikommt: hinter seiner Montage, sonst eine Etage höher
+const laborZahl=()=>S.floors.reduce((n,F)=>n+F.slots.filter(m=>m&&m.t==="lab").length,0);
+function laborPlatz(k){ const a=findM(m=>m.t==="asm"&&m.model===k); if(!a) return null;
+  for(let f=a[0];f<S.floors.length;f++) for(let i=f===a[0]?a[1]+dirOf(f):entryOf(f);i>=0&&i<L;i+=dirOf(f)) if(!S.floors[f].slots[i]) return [f,i];
+  return null; }
 function resBlock(){ const T=resTech(); if(!T) return null;
   const need=Object.entries(T.cost).filter(([k,v])=>(S.resProg[k]||0)<v).map(([k])=>k);
   if(!findM(m=>m.t==="lab")) return {msg:TX.you_don_t_have_2, go:()=>guide({tower:firstEmptyAfterAsm, opt:'[data-b="lab"]', optT:TX.take_the_lab, preis:()=>MACH.lab.cost, ziel:TX.x_ziel_labor, done:()=>!!findM(m=>m.t==="lab")},TX.tap_this_spot_here)};
   for(const k of need){ const n=MODELS[k].n;
-    if(!S.open[k]) return {msg:`${TX.you_need}${n}${TX.shoes_for_that_design}`, go:()=>guide({el:()=>document.querySelector(`[data-un="${k}"]`), done:()=>S.open[k]},`${TX.this_is_where_you}${n}${TX.after_that_switch_an}${n}${TX.um}`)};
-    if(!findM(m=>m.t==="asm"&&m.model===k)) return {msg:`${TX.your_lab_gets_no}${n}${TX.shoes_switch_an_assembly}${n}${TX.um}`, go:()=>guide({tower:()=>findM(m=>m.t==="asm"), opt:`[data-mo="${k}"]`, optT:`${TX.pick_2}${n}.`, done:()=>!!findM(m=>m.t==="asm"&&m.model===k)},`${TX.tap_this_assembly}`)}; }
-  for(const k of need) if(S.t-(S.resStart||0)>25 && sampRate(k)===0 && findM(m=>m.t==="lab")) return {msg:`${TX.no}${MODELS[k].n}${TX.shoes_reach_your_labs}${MODELS[k].n}${TX.assembly_in_the_direction}`, go:()=>guide({tower:()=>findM(m=>m.t==="asm"&&m.model===k)},`${TX.that_s_a}${MODELS[k].n}${TX.assembly_a_lab_has}`)};
+    if(!S.open[k]) return {msg:`${TX.you_need}${n}${TX.shoes_for_that_design}`, go:()=>guide(Object.assign(zModell(k)[0],{done:()=>S.open[k]}),`${TX.this_is_where_you}${n}${TX.after_that_switch_an}${n}${TX.um}`)};
+    if(!findM(m=>m.t==="asm"&&m.model===k)) return {msg:`${TX.your_lab_gets_no}${n}${TX.shoes_switch_an_assembly}${n}${TX.um}`, go:()=>guide({tower:()=>montageDoppelt(k)||findM(m=>m.t==="asm"), opt:`[data-mo="${k}"]`, optT:`${TX.pick_2}${n}.`, done:()=>!!findM(m=>m.t==="asm"&&m.model===k)},`${TX.tap_this_assembly}`)}; }
+  for(const k of need) if(S.t-(S.resStart||0)>25 && sampRate(k)===0 && findM(m=>m.t==="lab")) return {msg:`${TX.no}${MODELS[k].n}${TX.shoes_reach_your_labs}${MODELS[k].n}${TX.assembly_in_the_direction}`, go:()=>{ const p=laborPlatz(k), n0=laborZahl(); if(p) return guide({tower:()=>p, opt:'[data-b="lab"]', optT:TX.take_the_lab, preis:()=>MACH.lab.cost, ziel:TX.x_ziel_labor, done:()=>laborZahl()>n0},TX.x_labor_hier(MODELS[k].n)); guide({tower:()=>findM(m=>m.t==="asm"&&m.model===k)},`${TX.that_s_a}${MODELS[k].n}${TX.assembly_a_lab_has}`); }};
   if(S.t-(S.resStart||0)>25 && need.every(k=>sampRate(k)===0)) return {msg:TX.your_lab_gets_no_2, go:()=>guide({tower:()=>findM(m=>m.t==="lab"), opt:"[data-mv]", optT:TX.tap_move_then_an},TX.this_lab_sits_before)};
   return null; }

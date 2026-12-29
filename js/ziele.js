@@ -11,6 +11,20 @@ const zRazzia=()=>{ const los={view:"stadt", city:zHuette, opt:'[data-go="1"]', 
 // Ohne Labor führt der Weg erst zu einem freien Platz. Läuft schon eine Forschung, reicht der Blick auf den Reiter.
 const zForschen=()=>{ const wahl={view:"turm", el:()=>$("tForsch")}; if(S.curRes&&hasM("lab")) return Object.assign(wahl,{t:TX.x_z_forsch_lauf}); Object.assign(wahl,{opt:"[data-rs]", optT:TX.x_z_forsch_opt, t:TX.x_z_forsch_wahl, fertig:()=>!!S.curRes});
   return hasM("lab")?wahl:[{view:"turm", tower:()=>firstEmptyAfterAsm()||zFreierPlatz(), opt:'[data-b="lab"]', optT:TX.x_z_labor_opt, preis:()=>MACH.lab.cost, ziel:TX.x_ziel_labor, fertig:()=>hasM("lab")},wahl]; };
+// Ein Modell bis aufs Band bringen: entwerfen, dann eine Montage darauf umstellen. Am liebsten eine, deren Modell doppelt läuft,
+// sonst erst eine neue bauen. So geht dabei nie ein anderes Modell verloren.
+const montagen=()=>S.floors.flatMap((F,f)=>F.slots.map((m,i)=>m&&m.t==="asm"?{f,i,k:m.model}:null).filter(Boolean));
+const montageDoppelt=k=>{ const A=montagen(), d=A.find(a=>a.k!==k&&A.filter(b=>b.k===a.k).length>1); return d?[d.f,d.i]:null; };
+const zModell=k=>{ const n=MODELS[k].n, d=montageDoppelt(k), zahl=montagen().length, W=[];
+  if(!S.open[k]) W.push({view:"turm", el:()=>$("tSchuhe"), t:TX.x_z_entwurf(n), opt:`[data-un="${k}"]`, optT:TX.x_z_entwurf_opt(n), preis:()=>MODELS[k].unlock, ziel:TX.x_ziel_entwurf(n), fertig:()=>!!S.open[k]});
+  if(!montagen().some(a=>a.k===k)){ if(!d) W.push({view:"turm", t:TX.x_z_montage(n), tower:()=>firstEmptyAfterAsm()||zFreierPlatz(), opt:'[data-b="asm"]', optT:TX.take_the_assembly, preis:()=>MACH.asm.cost, ziel:TX.x_ziel_montage, fertig:()=>montagen().length>zahl});
+    W.push({view:"turm", t:TX.x_z_umstellen(n), tower:()=>d||montageDoppelt(k), opt:`[data-mo="${k}"]`, optT:TX.pick_2+n+".", fertig:()=>montagen().some(a=>a.k===k)}); }
+  return W; };
+// Die erste Uhr: ins neue Haus wechseln, dann Maschine für Maschine
+const zUhr=()=>{ const t=uhrFehlt(), haus={view:"turm", el:()=>document.querySelector('[data-haus="uhren"]')||$("haeuser"), fertig:()=>S.haus==="uhren"};
+  return !t?{view:"turm", el:()=>$("haeuser")}:[haus,Object.assign(uhrSchritt(t),{t:TX.x_reihe_hier(MACH2[t].n), fertig:()=>uhrFehlt()!==t})]; };
+// Zur Fashion Week gehören alle drei Modelle. Erst wenn jedes vom Band läuft, geht es zum Start.
+const zMode=()=>{ const fehlt=Object.keys(FW_NEED).find(k=>!S.open[k]||!montagen().some(a=>a.k===k)); return fehlt?zModell(fehlt):{view:"stadt", el:()=>zKarte("tStadt")}; };
 const ZIELE=[
  {id:"werkstatt", lohn:50,  ok:()=>S.factory, st:()=>[S.sold,FACTORY_AT], an:()=>({view:"turm", el:()=>$("sew")||$("ziel")})},
  {id:"kette",     lohn:80,  ok:()=>hasM("cut")&&hasM("press")&&hasM("asm"), st:()=>[["cut","press","asm"].filter(hasM).length,3], an:()=>({view:"turm", tower:zFreierPlatz})},
@@ -22,9 +36,9 @@ const ZIELE=[
  {id:"etage3",    lohn:300, ok:()=>S.floors.length>=3, st:()=>[S.floors.length,3], an:()=>({view:"turm", dach:true, preis:()=>FLOOR_COST[S.floors.length]||0, ziel:TX.x_ziel_etage})},
  {id:"forschung", lohn:400, ok:()=>resFertig()>=1, an:zForschen},
  {id:"fuenf",     lohn:800, ok:()=>fwOffen()||!!S.fw||S.exited, st:()=>[Math.min(5,resFertig()),5], an:zForschen},
- {id:"modewoche", lohn:1500,ok:()=>S.exited||!!(S.fw&&S.fw.state==="won"), an:()=>({view:"stadt", el:()=>zKarte("tStadt")})},
- {id:"manufaktur",lohn:2000,ok:()=>!!S.uhr, an:()=>({view:"stadt", zone:true})},
- {id:"uhr",       lohn:3000,ok:()=>!!S.uhr&&boutiquen().some(b=>b.verkauft>=1), an:()=>({view:"turm", el:()=>$("haeuser")})},
+ {id:"modewoche", lohn:1500,ok:()=>S.exited||!!(S.fw&&S.fw.state==="won"), an:zMode},
+ {id:"manufaktur",lohn:2000,ok:()=>!!S.uhr, an:()=>S.exited&&$("region").innerHTML?{view:"stadt", el:()=>$("region"), opt:"[data-gr]", optT:TX.x_z_grund_opt, fertig:()=>!!S.uhr}:{view:"stadt", zone:true}},
+ {id:"uhr",       lohn:3000,ok:()=>!!S.uhr&&boutiquen().some(b=>b.verkauft>=1), an:zUhr},
  {id:"meister",   lohn:0,   ok:()=>!!S.meisterFertig, an:()=>({view:"stadt", el:()=>zKarte("tForsch")})}];
 // Die Karte über der Stadt ist manchmal leer (Pause nach einer verlorenen Fashion Week, Forschung fehlt noch).
 const zKarte=sonst=>$("region").innerHTML?$("region"):$(sonst);
@@ -49,6 +63,8 @@ function zielSheet(){ const z=zDran(); if(!z) return; reopen=null; if(tutOn&&!tu
     document.querySelector("[data-gehts]").onclick=gehtsSheet; heuteKnopf();
     const b=document.querySelector("[data-zeig]"); if(b) b.onclick=()=>zielZeig(z); }); }
 function zielZeig(z){ $("sheet").innerHTML=""; reopen=null; if(paused&&!$("overlay").innerHTML){ paused=false; setPauseUI(); }
+  // Steht die Uhrenkette, weiß der Melder am besten, was der ersten Uhr noch fehlt
+  if(z.id==="uhr"&&!uhrFehlt()){ S.haus="uhren"; const s=stockungUhren(); if(s&&s.go){ s.go(); return; } }
   // Wie im Tutorial: bis zum richtigen Knopf, und wer noch sparen muss, sieht das statt eines Rings
   const wege=[].concat(z.an()); if(wege[0].view==="turm"&&z.id!=="uhr"&&S.haus==="uhren") S.haus="sohle";
   if(!tutOn) tutI=TUT.length; tutOn=true; switchView(wege[0].view);

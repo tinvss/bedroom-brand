@@ -17,8 +17,8 @@ function draussen(c,ob,unt,boden,haus){
   const sy=ob+Math.min(190,(boden-ob)*.32); kreis(c,432,sy,20,"#FFE79A");
   c.fillStyle="rgba(255,255,255,.85)"; for(const [x0,dy,s,v] of [[60,-46,1.2,5],[330,-14,.8,3],[210,38,.9,4]]){ const x=(x0+animT*v)%(LB+160)-80+L0; for(const [dx,y,r] of [[-15,3,10],[0,-3,14],[16,3,9]]){ c.beginPath(); c.ellipse(x+dx*s,sy+dy+y*s,r*1.3*s,r*.75*s,0,0,7); c.fill(); } }
   if(boden-haus-ob>230) luftschiff(c,ob,boden-haus);
-  // Zwei Reihen Häuser in der Ferne. Dorthin will man.
-  FERNE.forEach((R,q)=>{ const E=R[R.length-1], P=E[0]+E[1]+28; for(let o=-Math.ceil((-20-L0)/P)*P;o<L0+LB;o+=P) for(const [x1,w,h1,z] of R){ const x=x1+o; if(x>L0+LB||x+w<L0) continue; const h=Math.min(boden-ob-150,h1*(q?1:1.5)+Math.max(0,haus-(q?50:40))); c.fillStyle=q?"#86A9DC":"#A9C6EC"; c.fillRect(x,boden-h,w,h); if(z>.6) c.fillRect(x+w*.35,boden-h-9,w*.3,9); if(q){ c.fillStyle="rgba(255,255,255,.13)"; for(let yy=boden-h+8;yy<boden-10;yy+=13) for(let xx=x+5;xx<x+w-5;xx+=9) c.fillRect(xx,yy,4,6); } } });
+  // Zwei Reihen Häuser in der Ferne. Dorthin will man. Am PC ist neben dem Turm viel zu sehen, da bleiben sie verschieden hoch.
+  FERNE.forEach((R,q)=>{ const E=R[R.length-1], P=E[0]+E[1]+28; for(let o=-Math.ceil((-20-L0)/P)*P;o<L0+LB;o+=P) for(const [x1,w,h1,z] of R){ const x=x1+o; if(x>L0+LB||x+w<L0) continue; const h=Math.min(PC?(boden-ob)*h1*(q?.0054:.0046):boden-ob-150,h1*(q?1:1.5)+Math.max(0,haus-(q?50:40))); c.fillStyle=q?"#86A9DC":"#A9C6EC"; c.fillRect(x,boden-h,w,h); if(z>.6) c.fillRect(x+w*.35,boden-h-9,w*.3,9); if(q){ c.fillStyle="rgba(255,255,255,.13)"; for(let yy=boden-h+8;yy<boden-10;yy+=13) for(let xx=x+5;xx<x+w-5;xx+=9) c.fillRect(xx,yy,4,6); } } });
   wegBaum(c,-2,boden,1.1); wegBaum(c,499,boden,1.25);
   for(let x=-120,k=0;x>L0-20;x-=96,k++) wegBaum(c,x,boden,1+k%3*.16); for(let x=600,k=1;x<L0+LB+20;x+=96,k++) wegBaum(c,x,boden,1+k%3*.16);
   // Gehweg und Straße, ab und zu fährt der eigene Wagen vorbei

@@ -41,8 +41,9 @@ function musterVor(W,m,f,i,k){ if(m.t!=="seal"&&m.t!=="zert") return false;
 // Steht weiter hinten auf der Etage noch eine Maschine, die dieses Teil gerade braucht? Ohne Teilen nahm die erste
 // Montage fast alle Schäfte: gemessen 1900 Paare vorne, 116 hinten, ein Hightop auf dem zweiten Platz kam nie.
 const hungrigDahinter=(W,F,f,i,k)=>F.slots.some((s,j)=>s&&(dirOf(f)===1?j>i:j<i)&&(s.buf[k]||0)<((bedarfVon(W,s)||{})[k]||0));
+// Auch das Labor lässt jedes zweite Paar durch. Vorher nahm es alle: Wer forschte, verkaufte nichts mehr und lief ins Minus.
 // Jedes zweite Teil geht nach hinten. vorbei merkt sich am Teil, wer es schon durchgelassen hat, falls das Band kurz steht.
-function gibtAb(W,F,f,i,m,x){ if(!W.teile.includes(x.k)||!hungrigDahinter(W,F,f,i,x.k)){ m.gibAb=null; return false; }
+function gibtAb(W,F,f,i,m,x){ const muster=m.t==="lab"&&W.models[x.k]; if(!muster&&(!W.teile.includes(x.k)||!hungrigDahinter(W,F,f,i,x.k))){ m.gibAb=null; return false; }
   const ich=f+"/"+i; if(x.vorbei===ich) return true;
   if(m.gibAb===x.k){ m.gibAb=null; x.vorbei=ich; return true; }
   m.gibAb=x.k; return false; }

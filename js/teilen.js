@@ -52,6 +52,7 @@ async function teilenAuf(){ if(teilen||studio||!eigeneMarke()) return; const ich
   const cv=document.createElement("canvas"); cv.width=TB_W; cv.height=TB_H; tbMalen(cv.getContext("2d"));
   // Die Datei muss vor dem Tipp fertig sein: Safari öffnet das Teilen-Fenster nur direkt aus dem Tipp heraus
   const blob=await new Promise(r=>cv.toBlob(r,"image/png")); if(teilen!==ich||!blob) return;
+  if(!$("teBild")){ teilen=null; return; }   // inzwischen hat sich ein anderes Fenster davorgesetzt
   const datei=tbDatei(blob), kann=tbKann(datei); ich.url=URL.createObjectURL(blob);
   const img=new Image(); img.src=ich.url; img.alt=TX.x_te_alt(markeName()); $("teBild").replaceChildren(img);
   const sichern=()=>{ const a=document.createElement("a"); a.href=ich.url; a.download=datei.name; document.body.append(a); a.click(); a.remove(); zaehle("marke-gesichert"); };

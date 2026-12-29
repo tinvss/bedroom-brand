@@ -164,8 +164,9 @@ function cityStep(){
         r.flee=true; }
       else if(best.k==="hq"){ S.alarmT=S.t; const st=beuteGeld(40); S.money-=st; const k=Object.keys(S.fin).find(m=>S.fin[m]>0); if(k) S.fin[k]--; popBeute(HQ,st,TX.x_geklaut); r.loot={money:st, fin:k}; r.flee=true; } } }
   }
+  // Nur mit einem Dieb in Wurfweite: Das Spiel steht dabei still, einen weiter weg könnte man nie treffen
   if(S.money<0&&!S.seen.notbremse&&S.awake&&!$("overlay").innerHTML){
-    const nah=S.raiders.filter(r=>!r.flee).sort((a,b)=>dist(a,HQ)-dist(b,HQ))[0];
+    const nah=S.raiders.filter(r=>!r.flee&&dist(r,HQ)<SUPPLY_R-0.4).sort((a,b)=>dist(a,HQ)-dist(b,HQ))[0];
     if(nah){ S.seen.notbremse=true; S.lastExplain=S.t; if(!tutOn) tutI=TUT.length; tutOn=true; switchView("stadt"); paused=true; S.tapPause=true; setPauseUI();
       tutQ.push({id:"not1", view:"stadt", city:()=>S.raiders.includes(nah)?nah:HQ, done:()=>S.seen.tapped||!S.raiders.includes(nah),
         t:TX.you_re_in_the},

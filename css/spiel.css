@@ -507,3 +507,7 @@ body.pc .titel:not(.studio){display:grid; grid-template:auto minmax(0,1fr)/1fr 4
 /* Parkett am PC: Raum links, Aktien daneben, kein Scrollen zwischen beiden */
 body.pc #k3par:not([style*="none"]){display:grid!important; grid-template-columns:minmax(0,1.15fr) minmax(330px,1fr); gap:22px; align-items:start; align-content:start} body.pc #k3pc,body.pc #k3parinfo{max-width:none; width:100%; margin:0}
 body.pc #tip.stumm{visibility:hidden}
+.sheet #k3aktionen{margin-bottom:18px}
+/* Flacher Laptop: Menü enger, damit das Auftragszeichen nicht unter den Hinweis rutscht */
+@media (max-height:680px){ body.pc .tabs .tab,body.pc .k3tabs .tab,body.pc .fleet{min-height:44px} body.pc #auftrag{margin-top:8px} body.pc #haeuser{margin-bottom:0} body.pc #tip:not(:empty){padding-top:10px; bottom:14px} }
+body.pc #tip:not(:empty){margin:0} .frow span b{display:inline; font-size:inherit}

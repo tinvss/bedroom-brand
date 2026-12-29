@@ -173,6 +173,11 @@ function tipKurz(html,mitKnopf){
   return `<span class="kurz">${ersterSatz}</span>${rest?`<span class="rest">${rest}</span>`:""}`
     +(mitKnopf?`<div class="knopfzeile"><button id="tipGo">${TX.x_zeig_wo}</button></div>`:"");
 }
+// Was oben für eine eigene Reihe noch fehlt: Zuschnitt, Presse, Montage, in Laufrichtung hintereinander
+function reiheFehlt(){ for(let f=1;f<S.floors.length;f++){ const F=S.floors[f], d=dirOf(f);
+    for(const [k,t] of ["cut","press","asm"].entries()){ if(F.slots.some(m=>m&&m.t===t)) continue;
+      for(let i=entryOf(f)+k*d;i>=0&&i<L;i+=d) if(!F.slots[i]) return {f,i,t}; } }
+  return null; }
 // Der Melder: sucht die erste Ursache, die gerade bremst, und liefert Text und Ziel für "Zeig mir wo"
 function stockung(){
   if(aktivesWerk().name==="uhren") return stockungUhren();
@@ -184,6 +189,18 @@ function stockung(){
   if(S.money<40&&S.trucks.length){ const kosten=Math.round((fleetUsed()-S.trucks.filter(t=>t.wait).length*2/3)*truckUpkeep*60), ein=perMin("sold")*Math.round(MODELS.runner.p0*0.6);
     if(kosten>ein) return {t:`${TX.you_re_paying_out}${kosten}${TX.per_minute_and_you}${ein}${TX.pull_a_truck_or}`,
       go:()=>{ switchView("stadt"); guideEl(()=>$("fleet"),TX.this_is_where_you_2); }}; }
+  // 1b. Die Forschung steht oder kriecht, weil kaum jemand das Modell baut, dessen Muster fehlt
+  // Steht weit vorn: Ohne sie geht es nie zur Fashion Week, und irgendein Lagerfach ist fast immer voll.
+  { const T=resTech(), e=T?resEta():null, block=T&&findM(m=>m.t==="lab")&&resBlock();
+    if(block) return {t:block.msg, go:()=>{ switchView("turm"); block.go(); }};
+    if(T&&findM(m=>m.t==="lab")&&e!==null&&e!==-1&&e>240){
+      const f=resFehlt(T,S.resProg,MODELS)[0];
+      const stelle=f&&findM(m=>m.t==="asm"&&m.model!==f.m);
+      if(f&&stelle&&S.open[f.m]){ const jetzt=MODELS[S.floors[stelle[0]].slots[stelle[1]].model].n;
+        const wie = e===Infinity ? `${TX.not_a_single_one}` : `${TX.so_few_reach_your}${Math.ceil(e/60)}${TX.minutes}`;
+        return {t:`<b>${T.n}${TX.still_needs}${f.r} ${f.n}.</b> ${wie}${TX.switch_an_assembly_from}${jetzt}${TX.to}${f.n}${TX.um}`,
+          go:()=>{ switchView("turm"); guide({tower:()=>stelle, opt:`[data-mo="${f.m}"]`, optT:`${TX.pick_2}${f.n}.`, done:()=>!!findM(m=>m.t==="asm"&&m.model===f.m)},
+            `${TX.this_assembly_builds}${jetzt}${TX.switch_it_to}${f.n}${TX.then_your_lab_gets}`); }}; } } }
   // 1. Nachschub reicht nicht: Lager leer und jemand wartet darauf
   for(const k of ["leder","gummi","metall"]){ const rein=perMin("in_"+k), raus=perMin("use_"+k);
     if(S.lager[k]<2 && wartet(k) && quelle(k))
@@ -193,8 +210,27 @@ function stockung(){
   // 2. Fuhrpark ist voll, deshalb kommt nichts nach
   if(fleetUsed()>=S.fleet && ["leder","gummi","metall"].some(k=>S.lager[k]<2&&wartet(k)))
     return {t:`${TX.your_fleet_is_full}`, go:()=>{ switchView("stadt"); guideEl(()=>$("fleet"),TX.this_is_where_you_4); }};
+  // 2b. Warenannahme zu langsam: Im Lager liegt genug, und oben warten die Maschinen. Kommt vor "Lager voll",
+  // sonst riet das Spiel, Wagen abzuziehen, während drei Reihen auf Leder warteten.
+  if(lagerSum()>20){ const hungrig=["leder","gummi","metall"].some(k=>S.lager[k]>5&&wartet(k)), langsam=S.intakes.find(fi=>((S.intakeLvl||{})[fi]||0)<2);
+    if(hungrig&&langsam!==undefined)
+      return {t:`${TX.your_goods_intake_can}`,
+        zeig:{art:"annahme", f:langsam},
+        go:()=>{ switchView("turm"); const n=((S.intakeLvl||{})[langsam]||0)+1;
+          guide(S.money>=[0,350,900][n]?{tw:()=>doorRect(langsam), opt:"[data-up]", optT:TX.upgrade, done:()=>((S.intakeLvl||{})[langsam]||0)>=n}:{tw:()=>doorRect(langsam)},TX.that_s_the_goods); }};
+    // Alle ausgebaut: Weiter oben passt noch eine hin, dann muss nicht alles durch den Aufzug
+    const neu=hungrig&&!S.uhr?S.floors.findIndex((F,f)=>!S.intakes.includes(f)&&F.slots.some(m=>m&&braucht[m.t])&&S.money>=(INTAKE_COST[f]||4000)):-1;
+    if(neu>0) return {t:TX.x_annahme_oben,
+      zeig:{art:"annahme", f:neu},
+      go:()=>{ switchView("turm"); guide({tw:()=>doorRect(neu), opt:'[data-go="1"]', optT:TX.x_annahme_ein+".", done:()=>S.intakes.includes(neu)},TX.x_annahme_oben_hier); }}; }
+  // 3a. Lager voll, eine Etage oben steht halb leer und das Geld reicht: die zweite Reihe bauen. Vorher hieß es nur "zieh Wagen ab",
+  // und wer den Hinweisen folgte, saß eine Stunde auf leeren Etagen und Tausenden Geld.
+  { const n=reiheFehlt(); if(n&&S.money>=MACH[n.t].cost*RUHEGELD&&["leder","gummi"].some(fachVoll)) return {t:TX.x_reihe(MACH[n.t].n),
+      zeig:{art:"platz", f:n.f, i:n.i},
+      go:()=>{ switchView("turm"); guide({tower:()=>[n.f,n.i], opt:`[data-b="${n.t}"]`, optT:TX.x_reihe_nimm(MACH[n.t].n), done:()=>!!(S.floors[n.f].slots[n.i])},TX.x_reihe_hier(MACH[n.t].n)); }}; }
   // 3. Lagerfach voll, Transporter stehen
-  for(const k of ["leder","gummi","metall"]) if(fachVoll(k)&&S.trucks.some(t=>t.wait&&S.sources[t.src].k===k))
+  // Metall nicht: Das braucht nur der Ausrüster, sein Fach ist fast immer voll, und die Meldung verdeckte alles Wichtigere
+  for(const k of ["leder","gummi"]) if(fachVoll(k)&&S.trucks.some(t=>t.wait&&S.sources[t.src].k===k))
     return {t:`${TX.the}${rohNamen[k]}${TX.bay_is_full_its}${rohNamen[k]}${TX.or_pull_one_from}`,
       zeig:{art:"fuhrpark"},
       go:()=>{ switchView("stadt"); guideEl(()=>$("fleet"),TX.in_the_fleet_you); }};
@@ -204,12 +240,6 @@ function stockung(){
     if(f>=0) return {t:`${TX.your_lift_can_t}`,
       zeig:{art:"aufzug", f},
       go:()=>{ switchView("turm"); guide({tw:()=>liftRect(f)},TX.that_is_the_lift); }}; }
-  // 4. Warenannahme zu langsam
-  { const f=S.intakes.find(fi=>((S.intakeLvl||{})[fi]||0)<2 && ["leder","gummi","metall"].some(k=>wartet(k)));
-    if(f!==undefined && lagerSum()>20)
-      return {t:`${TX.your_goods_intake_can}`,
-        zeig:{art:"annahme", f},
-        go:()=>{ switchView("turm"); guide({tw:()=>doorRect(f)},TX.that_s_the_goods); }}; }
   // 4b. Zu viele Maschinen auf einer Etage: Das Band schafft nur etwa ein Teil pro Takt
   { const W2=aktivesWerk();
     for(let f=0;f<W2.floors.length;f++){ const F=W2.floors[f];
@@ -239,16 +269,6 @@ function stockung(){
         go:()=>{ switchView("turm"); const frei=firstEmptyAfterAsm()||[0,S.floors[0].slots.findIndex(m=>!m)];
           guide({tower:()=>frei, opt:'[data-b="asm"]', optT:TX.take_the_assembly, done:()=>S.floors.some(F=>F.slots.some(m=>m&&m.t==="asm"))},
             TX.an_assembly_fits_here); }}; }
-  // 6. Die Forschung kriecht, weil kaum jemand das Modell baut, dessen Muster fehlt
-  { const T=resTech(), e=T?resEta():null;
-    if(T&&findM(m=>m.t==="lab")&&e!==null&&e!==-1&&e>240){
-      const f=resFehlt(T,S.resProg,MODELS)[0];
-      const stelle=f&&findM(m=>m.t==="asm"&&m.model!==f.m);
-      if(f&&stelle&&S.open[f.m]){ const jetzt=MODELS[S.floors[stelle[0]].slots[stelle[1]].model].n;
-        const wie = e===Infinity ? `${TX.not_a_single_one}` : `${TX.so_few_reach_your}${Math.ceil(e/60)}${TX.minutes}`;
-        return {t:`<b>${T.n}${TX.still_needs}${f.r} ${f.n}.</b> ${wie}${TX.switch_an_assembly_from}${jetzt}${TX.to}${f.n}${TX.um}`,
-          go:()=>{ switchView("turm"); guide({tower:()=>stelle, opt:`[data-mo="${f.m}"]`, optT:`${TX.pick_2}${f.n}.`, done:()=>!!findM(m=>m.t==="asm"&&m.model===f.m)},
-            `${TX.this_assembly_builds}${jetzt}${TX.switch_it_to}${f.n}${TX.then_your_lab_gets}`); }}; } } }
   // 5b2. Fälscher drücken den Preis, und niemand versiegelt
   { const buden=S.fakes.length, siegel=S.floors.some(F=>F.slots.some(m=>m&&m.t==="seal"));
     if(buden>=5&&!siegel)
@@ -269,26 +289,37 @@ function stockung(){
 }
 const RUHEGELD=2;   // erst empfehlen, wenn doppelt so viel da ist, wie der Ausbau kostet
 // Der Melder für die Manufaktur: sagt, welches Glied der Kette fehlt
+// Die Uhrenkette von links nach rechts. Platz 3 bleibt für eine zweite Feinmechanik frei, Platz 6 fürs Atelier.
+const UHR_PLATZ={giess:0,ofen:1,fein:2,werk:4,endm:5};
+const uhrFehlt=()=>Object.keys(UHR_PLATZ).find(t=>!findMW(S.uhr,m=>m.t===t));
+const uhrSchritt=t=>({view:"turm", tower:()=>{ const F=S.uhr.floors; if(!F[0].slots[UHR_PLATZ[t]]) return [0,UHR_PLATZ[t]]; for(let f=0;f<F.length;f++){ const i=F[f].slots.findIndex(x=>!x); if(i>=0) return [f,i]; } return null; },
+  opt:`[data-b="${t}"]`, optT:TX.x_reihe_nimm(MACH2[t].n), preis:()=>MACH2[t].cost, ziel:MACH2[t].n});
+// Ein Wagen mehr zu dieser Quelle. Ist der Fuhrpark voll, zuerst den Fuhrpark vergrößern.
+const wagenSchritt=q=>{ const n=q.trucks, f=S.fleet, voll=fleetUsed()>=S.fleet;
+  return {view:"stadt", city:()=>q, opt:voll?'[data-fl="1"]':'[data-go="weg"]', optT:voll?TX.x_u_fuhrpark:TX.x_u_wagen, done:()=>q.trucks>n||S.fleet>f}; };
 function stockungUhren(){ const W=aktivesWerk(), U=S.uhr;
   const hat=t=>W.floors.some(F=>F.slots.some(m=>m&&m.t===t));
   const namen={metall:TX.metal,sand:TX.x_sand,band:TX.leather_straps,gehaeuse:TX.cases,glas:TX.x_glas,zahnrad:TX.gears,uhrwerk:TX.x_uhrwerke};
   const quelle=k=>S.sources.find(s=>s.k===k&&s.left>0);
-  // Kette von hinten: Was fehlt der Endmontage?
-  if(!hat("endm")) return {t:`${TX.no_watch_without_final}`, go:()=>guide({tower:()=>[0,W.floors[0].slots.findIndex(x=>!x)]},TX.place_a_final_assembly)};
-  if(!hat("werk")) return {t:`${TX.the_movement_assembly_is}`, go:()=>guide({tower:()=>[0,W.floors[0].slots.findIndex(x=>!x)]},TX.the_movement_assembly_fits)};
-  if(!hat("fein")) return {t:`${TX.the_precision_shop_is}`, go:()=>guide({tower:()=>[0,W.floors[0].slots.findIndex(x=>!x)]},TX.the_precision_shop_fits)};
-  if(!hat("giess")) return {t:`${TX.the_foundry_is_missing}`, go:()=>guide({tower:()=>[0,W.floors[0].slots.findIndex(x=>!x)]},TX.the_foundry_fits_here)};
-  if(!hat("ofen")) return {t:`${TX.the_glass_furnace_is}`, go:()=>guide({tower:()=>[0,W.floors[0].slots.findIndex(x=>!x)]},TX.the_glass_furnace_fits)};
-  // Rohstoffe
+  // Kette von vorn, in Laufrichtung. Jede Maschine bekommt ihren Platz und das Fenster zeigt gleich die richtige.
+  // Vorher kam die Endmontage zuerst dran, und alles landete auf dem ersten freien Platz.
+  { const texte={giess:[TX.the_foundry_is_missing,TX.the_foundry_fits_here],ofen:[TX.the_glass_furnace_is,TX.the_glass_furnace_fits],fein:[TX.the_precision_shop_is,TX.the_precision_shop_fits],
+      werk:[TX.the_movement_assembly_is,TX.the_movement_assembly_fits],endm:[TX.no_watch_without_final,TX.place_a_final_assembly]}, t=uhrFehlt();
+    if(t) return {t:texte[t][0], go:()=>{ switchView("turm"); guide(Object.assign(uhrSchritt(t),{done:()=>hat(t)}),texte[t][1]); }}; }
+  // Rohstoffe. Metall fährt anfangs nur zu Sohle: erst die Route umstellen, dann mehr Wagen
   for(const k of ["metall","sand"]) if(U.lager[k]<2 && quelle(k)){
-    const falsch = k==="metall" && S.sources.some(s=>s.k==="metall"&&s.trucks>0&&zielVon(s)==="sohle");
+    const nah=S.sources.filter(s=>s.k===k&&s.left>0).sort((a,b)=>(zielVon(b)==="uhren")-(zielVon(a)==="uhren")||dist(a,U.ort)-dist(b,U.ort))[0], falsch=zielVon(nah)!=="uhren";
     return {t:`${TX.not_enough_2}${namen[k]}.</b> ${falsch?TX.your_metal_route_delivers:TX.your_machines_are_waiting_2}`,
-      go:()=>{ switchView("stadt"); guideCity(quelle(k),`${TX.von_hier_kommt}${namen[k]}${TX.comes_from_here_tap}${k==="metall"?TX.and_set_which_house:TX.and_build_a_route}.`); }}; }
-  if(U.lager.band<2){ const anteil=Math.round((S.bandAnteil||0)*100);
+      go:()=>{ guide(falsch?{view:"stadt", city:()=>nah, opt:'[data-zl="uhren"]', optT:TX.x_u_umstellen, done:()=>zielVon(nah)==="uhren"}:wagenSchritt(nah),
+        `${TX.von_hier_kommt}${namen[k]}${TX.comes_from_here_tap}${k==="metall"?TX.and_set_which_house:TX.and_build_a_route}.`); switchView("stadt"); }}; }
+  if(U.lager.band<2){ const anteil=Math.round((S.bandAnteil||0)*100), mehr=Math.min(100,anteil+25);
     return {t:`${TX.no_leather_straps}${anteil?TX.the_delivery_van_is:TX.the_straps_come_from}${TX.without_straps_final_assembly_2}`,
       zeig:{art:"haus", id:"sohle"},
-      go:()=>{ S.haus="sohle"; switchView("turm"); const c=findM(m=>m.t==="cut"); if(c) guide({tower:()=>c},TX.tap_a_cutter_and); }};
+      go:()=>{ S.haus="sohle"; switchView("turm"); const c=findM(m=>m.t==="cut"); if(c) guide(anteil<50?{tower:()=>c, opt:`[data-band="${mehr}"]`, optT:TX.x_u_band(mehr), done:()=>(S.bandAnteil||0)*100>=mehr}:{tower:()=>c},TX.tap_a_cutter_and); }};
   }
+  // Fertige Uhren, aber keine Boutique: Verkauft wird nur dort
+  if(!boutiquen().length&&Object.values(U.fin).some(n=>n>0)){ const d=S.districts.filter(x=>x.nest===undefined).sort((a,b)=>dist(a,U.ort)-dist(b,U.ort))[0];
+    if(d) return {t:TX.x_u_boutique, go:()=>{ guide({view:"stadt", city:()=>d, opt:'[data-bt="1"]', optT:TX.x_u_boutique_opt, preis:boutiquePreis, ziel:TX.x_ziel_boutique, done:()=>boutiquen().length>0},TX.x_u_boutique_hier); switchView("stadt"); }}; }
   // Zwischenteile
   const fehlt=["zahnrad","gehaeuse","glas","uhrwerk"].find(k=>W.floors.some(F=>F.slots.some(m=>m&&!m.busy&&!m.out&&(bedarfVon(W,m)||{})[k]&&!(m.buf[k]>0))));
   if(fehlt) return {t:`${TX.es_fehlen}${namen[fehlt]}${TX.are_missing}${fehlt==="zahnrad"?TX.a_movement_assembly_needs:TX.place_one_more_machine}`, go:null};
