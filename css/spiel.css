@@ -510,4 +510,4 @@ body.pc #tip.stumm{visibility:hidden}
 .sheet #k3aktionen{margin-bottom:18px}
 /* Flacher Laptop: Menü enger, damit das Auftragszeichen nicht unter den Hinweis rutscht */
 @media (max-height:680px){ body.pc .tabs .tab,body.pc .k3tabs .tab,body.pc .fleet{min-height:44px} body.pc #auftrag{margin-top:8px} body.pc #haeuser{margin-bottom:0} body.pc #tip:not(:empty){padding-top:10px; bottom:14px} }
-body.pc #tip:not(:empty){margin:0} .frow span b{display:inline; font-size:inherit}
+body.pc #tip:not(:empty){margin:0!important} .frow span b{display:inline; font-size:inherit}
