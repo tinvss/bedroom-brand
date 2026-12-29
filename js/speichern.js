@@ -28,7 +28,7 @@ function lieseStand(){
   try{ const t=sessionStorage.getItem(SAVE_KEY); if(t) return t; }catch(e){}
   try{ if(window.name&&window.name.startsWith(NAME_KOPF)) return window.name.slice(NAME_KOPF.length); }catch(e){}
   return null; }
-function saveGame(){ try{ if(!S) return; statsPutzen();
+function saveGame(){ try{ if(!S||standFest) return; statsPutzen();
   const data=Object.assign({},S,{
     fakes:S.fakes.map(f=>Object.assign({},f,{d:S.districts.indexOf(f.d)})),
     vans:S.vans.map(v=>({state:"home",cargo:v.cargo||0,pos:{x:HQ.x,y:HQ.y},d:0,stops:[]})),
@@ -45,3 +45,12 @@ function loadGame(){ try{ const raw=lieseStand(); if(!raw) return false; const o
 const hasSave=()=>!!lieseStand();
 function loescheStand(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
   try{ sessionStorage.removeItem(SAVE_KEY); }catch(e){} try{ window.name=""; }catch(e){} }
+// Tutorial von vorn, ohne dass der eigene Stand verloren geht: Er wartet unter eigenem Namen, bis man über Pause zurückgeht.
+// standFest hält den Wechsel fest, sonst schreibt das Speichern beim Verlassen der Seite die alte Runde wieder darüber.
+const WARTE_KEY=SAVE_KEY+".warte"; let standFest=false;
+const standWartet=()=>{ try{ return !!localStorage.getItem(WARTE_KEY); }catch(e){ return false; } };
+// Läuft schon eine Tutorialrunde, bleibt der wartende Stand, wie er ist. false heißt: nicht gesichert, dann auch nichts anfassen.
+function standParken(){ if(standWartet()) return true; saveGame();
+  try{ const t=lieseStand(); if(!t) return false; localStorage.setItem(WARTE_KEY,t); return localStorage.getItem(WARTE_KEY)===t; }catch(e){ return false; } }
+function standHolen(){ let t=null; try{ t=localStorage.getItem(WARTE_KEY); }catch(e){} if(!t||!schreibeStand(t).includes("dauerhaft")) return;
+  standFest=true; try{ localStorage.removeItem(WARTE_KEY); }catch(e){} location.reload(); }

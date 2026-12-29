@@ -66,16 +66,21 @@ const hart=k=>S&&S.hart?HART[k]:1;
 function neuesSpiel(schwer){ const M=S.marke; loescheStand(); newGame(); if(M) S.marke=M; if(schwer) S.hart=true;
   if(trHat.finale){ S.tutDone=true; tutOn=false; tutI=TUT.length; } else { tutOn=true; tutI=0; }   // wer schon durch war, braucht das Tutorial nicht
   tutQ=[]; saveGame(); location.reload(); }
+function tutorialNeu(){ if(!standParken()){ openSheet(`<h3 data-still="1">${TX.x_tn_titel}</h3><p>${TX.x_tn_geht_nicht}</p>`); return; }
+  const M=S.marke; newGame(); if(M) S.marke=M; tutOn=true; tutI=0; tutQ=[]; saveGame(); location.reload(); }
+const tutNeuOpt=()=>S.k3||S.factory||S.tutDone||!tutOn||standWartet()?`<div class="opt" data-tn="1"><div><b>${TX.x_tn_titel}</b><span>${TX.x_tn_text}</span></div><em>›</em></div>`:"";
+const tutNeuKnopf=()=>{ const b=document.querySelector("#sheet [data-tn]"); if(b) b.onclick=tutorialNeu; };
 function neuSheet(){ reopen=null; const frei=!!trHat.finale;
-  openSheet(`<h3 data-still="1">${TX.x_neu_titel}</h3><p>${TX.x_neu_text}</p>
+  openSheet(`<h3 data-still="1">${TX.x_neu_titel}</h3>${tutNeuOpt()}<p>${TX.x_neu_text}</p>
     <div class="opt" data-rn="0"><div><b>${TX.x_neu_normal}</b><span>${TX.x_neu_normal_s}</span></div></div>
     <div class="opt ${frei?"":"off"}" ${frei?'data-rn="1"':""}><div><b>${TX.x_neu_hart}</b><span>${frei?TX.x_neu_hart_s:TX.x_neu_hart_zu}</span></div></div>`,
-    ()=>document.querySelectorAll("[data-rn]").forEach(b=>b.onclick=()=>{
+    ()=>{ tutNeuKnopf(); document.querySelectorAll("[data-rn]").forEach(b=>b.onclick=()=>{
       if(b.dataset.sicher){ neuesSpiel(b.dataset.rn==="1"); return; }
-      b.dataset.sicher="1"; b.style.borderColor="var(--bad)"; b.querySelector("b").textContent=TX.x_neu_sicher; b.querySelector("span").textContent=TX.x_neu_sicher_s; })); }
+      b.dataset.sicher="1"; b.style.borderColor="var(--bad)"; b.querySelector("b").textContent=TX.x_neu_sicher; b.querySelector("span").textContent=TX.x_neu_sicher_s; }); }); }
 // Leiste, solange man selbst pausiert hat. In Kapitel 3 der einzige Weg zu Trophäen und neuem Spiel.
 function pausenLeiste(an){ const el=$("pausenleiste"); el.classList.toggle("an",an); if(!an) return;
-  el.innerHTML=`${S.hart?`<div><i>${TX.x_neu_hart}</i></div>`:""}<button data-pl="t">${TR_POKAL(true)}<span>${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</span></button>${heuteAn()?`<button data-pl="h"><span>${TX.x_tag_titel}</span></button>`:""}${S.factory?`<button data-pl="m">${schuhSvg("runner",30)}<span>${TX.x_ma_titel}</span></button>`:""}${S.factory&&extraDa("karton")?`<button data-pl="s"><span>${TX.x_sa_titel} ${samZahl()}/${SAM_ALLE.length}</span></button>`:""}${eigeneMarke()?`<button data-pl="b"><span>${TX.x_te_titel}</span></button>`:""}<button data-pl="g"><span>${TX.x_geht_titel}</span></button><button data-pl="n"><span>${TX.x_neu_titel}</span></button>${zaehlOrt&&ZAEHL_KONTO?`<button data-pl="z"><span>${TX.x_zl_titel}</span></button>`:""}`;
+  el.innerHTML=`${standWartet()?`<button data-pl="w"><span>${TX.x_tn_zurueck}</span></button>`:""}${S.hart?`<div><i>${TX.x_neu_hart}</i></div>`:""}<button data-pl="t">${TR_POKAL(true)}<span>${TX.x_tr_titel} ${trZahl()}/${TROPHAEEN.length}</span></button>${heuteAn()?`<button data-pl="h"><span>${TX.x_tag_titel}</span></button>`:""}${S.factory?`<button data-pl="m">${schuhSvg("runner",30)}<span>${TX.x_ma_titel}</span></button>`:""}${S.factory&&extraDa("karton")?`<button data-pl="s"><span>${TX.x_sa_titel} ${samZahl()}/${SAM_ALLE.length}</span></button>`:""}${eigeneMarke()?`<button data-pl="b"><span>${TX.x_te_titel}</span></button>`:""}<button data-pl="g"><span>${TX.x_geht_titel}</span></button><button data-pl="n"><span>${TX.x_neu_titel}</span></button>${zaehlOrt&&ZAEHL_KONTO?`<button data-pl="z"><span>${TX.x_zl_titel}</span></button>`:""}`;
+  const wb=el.querySelector('[data-pl="w"]'); if(wb) wb.onclick=standHolen;
   const zb=el.querySelector('[data-pl="z"]'); if(zb) zb.onclick=zaehlSheet;
   const mb=el.querySelector('[data-pl="m"]'); if(mb) mb.onclick=studioAuf;
   const sb=el.querySelector('[data-pl="s"]'); if(sb) sb.onclick=samSheet;

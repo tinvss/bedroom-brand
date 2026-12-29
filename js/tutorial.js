@@ -38,7 +38,7 @@ function tutKopf(){ let i=tutI, k=0; while(k<TUT_TEILE.length-1&&i>=TUT_TEILE[k]
 function rectOf(st){
   if(st.el){ const e=st.el(); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height}; }
   if(st.tower){ const t=st.tower(); if(!t) return null; const r=tcv.getBoundingClientRect(), n=aktivesWerk().floors.length, nextH=S.factory&&etagenPreis(n)!==undefined?60:0;
-    const Y=ROOF+nextH+(n-1-t[0])*FH, laneY=Y+BAND_Y; return {x:r.left+(X0+t[1]*SLW-TVX)*TS, y:r.top+(laneY-76+TVY)*TS, w:SLW*TS, h:84*TS}; }
+    const Y=ROOF+nextH+(n-1-t[0])*FH, laneY=Y+BAND_Y; return {x:r.left+(X0+t[1]*SLW-TVX)*TS, y:r.top+(laneY-88+TVY)*TS, w:SLW*TS, h:96*TS}; }
   if(st.tw){ const q=st.tw(); if(!q) return null; const r=tcv.getBoundingClientRect(); return {x:r.left+(q.x-TVX)*TS, y:r.top+(q.y+TVY)*TS, w:q.w*TS, h:q.h*TS}; }
   if(st.k3){ const b=k3Geb(st.k3()); if(!b||!S.k3) return null; const r=k3cv.getBoundingClientRect(), sw=k3Sicht();
     // Zu Beginn des Schritts fährt die Kamera hin, falls nötig. Danach darf man frei wischen.
@@ -78,10 +78,10 @@ function tutUpdate(){
   // Ein paar Münzen Luft, sonst kippt der Hinweis beim nächsten Lohn gleich wieder zurück.
   const knapp=st.preis&&!paused&&S.money<st.preis()+(tutKnapp?5:0); tutKnapp=knapp;
   if(knapp) prog=Math.max(0,Math.round(S.money))+TX.of+st.preis()+TX.in_cash;
-  if(knapp&&!sheetOpen){ hell=true; const naehen=view==="turm"&&$("sew")&&!$("sew").disabled;
+  if(knapp&&!sheetOpen){ hell=true; const naehen=(view==="turm"||PC)&&$("sew")&&!$("sew").disabled;
     text=st.ziel+TX.x_kostet+st.preis()+". "+(naehen?TX.x_solange_naehen:TX.x_solange_warten);
     if(naehen){ const b=$("sew").getBoundingClientRect(); r={x:b.left,y:b.top,w:b.width,h:b.height}; } }
-  else if(st.view&&view!==st.view&&!sheetOpen){ const tab=st.view==="stadt"?$("tStadt"):$("tTurm"); const b=tab.getBoundingClientRect();
+  else if(!PC&&st.view&&view!==st.view&&!sheetOpen){ const tab=st.view==="stadt"?$("tStadt"):$("tTurm"); const b=tab.getBoundingClientRect();
     r={x:b.left,y:b.top,w:b.width,h:b.height};
     text=(st.view==="stadt"?TX.switch_to_the_city:TX.switch_to_the_tower)+st.t; }
   else if(sheetOpen){ const o=st.opt&&document.querySelector(st.opt);
@@ -94,7 +94,7 @@ function tutUpdate(){
       text=locked?TX.that_s_still_locked:knapp?TX.you_don_t_have_3:TX.x_anderes_fenster; }
     else r=null; }
   else { r=rectOf(st);
-    if(r&&tutScrolled!==stepKey&&!st.el&&(r.y<obenFrei()||r.y>innerHeight-190)){ tutScrolled=stepKey; window.scrollBy({top:r.y-innerHeight*0.3,behavior:"smooth"}); } }
+    if(r&&tutScrolled!==stepKey&&!st.el&&(r.y<obenFrei()||r.y>innerHeight-190)){ tutScrolled=stepKey; (PC?$("turmView"):window).scrollBy({top:r.y-innerHeight*0.3,behavior:"smooth"}); } }
   ring.classList.toggle("hell",hell);   // beim Warten nicht abdunkeln, man soll dem Betrieb zusehen können
   if(r){ ring.style.display="block"; ring.style.left=(r.x+window.scrollX-6)+"px"; ring.style.top=(r.y+window.scrollY-6)+"px"; ring.style.width=(r.w+12)+"px"; ring.style.height=(r.h+12)+"px"; }
   else ring.style.display="none";
@@ -106,6 +106,7 @@ function tutUpdate(){
     if($("tutNext")) $("tutNext").onclick=()=>{ if(tutZuFrueh()) return; if(fromQ){ const q=tutQ.shift(); if(q&&q.onNext) q.onNext(); } else tutI++; box.dataset.key=box.dataset.satz=""; tutUpdate(); }; }
   box.classList.toggle("ohneende",fromQ&&String(st.id)[0]==="z");   // ein Hinweis zum Ziel ist kein Tutorial, das man beenden müsste
   box.style.display="block";
+  if(PC){ tutBoxPC(box,r); return; } box.style.left=box.style.right="";
   // Unter die Kopfzeile, damit das Geld sichtbar bleibt. Das Fenster macht darunter Platz, sonst verdeckt der Hinweis die Überschrift.
   document.documentElement.style.setProperty("--fensterhoch", sheetOpen ? (innerHeight-$("kopf").offsetHeight-box.offsetHeight-14)+"px" : "85vh");
   if(sheetOpen){ box.style.top=($("kopf").getBoundingClientRect().bottom+4)+"px"; box.style.bottom="auto"; return; }

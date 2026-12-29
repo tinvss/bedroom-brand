@@ -8,7 +8,7 @@ const DICHTE=[2,1.6,1.25], DICHTE_LAHM=0.038, DICHTE_ZEIT=3, DICHTE_GEWINN=0.88;
 const DICHTE_ANLAUF=8;
 let dichteStufe=0, dichteT=0, dichteN=0, dichteLauf=0, dichteLahm=0, dichteVorher=0, dichteFest=false;
 const bildDichte=()=>Math.min(DICHTE[dichteStufe],window.devicePixelRatio||1);
-function dichteSetze(i){ dichteStufe=i; if(S&&!S.k3&&view==="stadt") size(); }   // Turm und Skyline messen sich vor jedem Bild selbst
+function dichteSetze(i){ dichteStufe=i; if(S&&!S.k3&&(view==="stadt"||PC)) size(); }   // Turm und Skyline messen sich vor jedem Bild selbst
 function dichteStep(dt){ if(dichteLauf<DICHTE_ANLAUF){ dichteLauf+=dt; return; }
   if(dichteFest||dt>=0.25){ dichteT=dichteN=0; return; }   // Lücken über 0,25 s sind Pausen des Browsers
   dichteT+=dt; dichteN++; if(dichteT<DICHTE_ZEIT) return;
